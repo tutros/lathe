@@ -36,7 +36,7 @@ pub const FINDING: &str = "### IMP-";
 const TASK_PREFIX: &str = "spec-improvement-";
 const MARK: &str = "-improvement-";
 const DAY: u64 = 24 * 60 * 60;
-const TEMPLATE: &str = include_str!("../../prompts/improvement-review.md");
+const TEMPLATE: &str = include_str!("../../../prompts/improvement-review.md");
 const TEMPLATE_NAME: &str = "improvement-review.md";
 const KNOWN: [&str; 7] = [
     "slug", "date", "paths", "output", "since", "run_data", "left_out",

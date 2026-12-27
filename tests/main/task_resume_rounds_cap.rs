@@ -6,10 +6,10 @@ use crate::common;
 use common::task_fixture::{
     CLAUDE_DONE, CODEX_DONE, Fixture, Play, fixture_with, ok, play_reviews, play_tasks, worked_task,
 };
+use lathe::commands::task_resume::{Options, Target, run};
+use lathe::task::gates::FakeHostRunner;
+use lathe::task::record::{self, ProcessProbe, Stopped};
 use sbxm::backend::FakeBackend;
-use sbxm::commands::task_resume::{Options, Target, run};
-use sbxm::task::gates::FakeHostRunner;
-use sbxm::task::record::{self, ProcessProbe, Stopped};
 
 const ONE: &str = "Must-fix findings: 1\n\n## Must fix\n\n### M-1 - a.txt:1 wrong.\n";
 
@@ -57,8 +57,8 @@ fn backend(f: &Fixture, reviews: &[&str]) -> FakeBackend {
 fn stopped(f: &Fixture) {
     let first = backend(f, &[ONE, ONE]);
     let mut prepared = worked_task(f, &first);
-    let env = sbxm::task::pipeline::TaskEnv {
-        progress: &sbxm::task::pipeline::quiet,
+    let env = lathe::task::pipeline::TaskEnv {
+        progress: &lathe::task::pipeline::quiet,
         config_dir: &f.env.config_dir(),
         config: &f.config,
         backend: &first,
@@ -71,7 +71,7 @@ fn stopped(f: &Fixture) {
         clone_source: None,
         hold: None,
     };
-    sbxm::task::pipeline::review_issue(&env, &mut prepared).unwrap();
+    lathe::task::pipeline::review_issue(&env, &mut prepared).unwrap();
 }
 
 fn task_json(f: &Fixture) -> std::path::PathBuf {
@@ -93,7 +93,7 @@ fn resume(f: &Fixture, rounds: u32, backend: &FakeBackend) -> String {
         &f.env.config_dir(),
         &opts,
         backend,
-        &sbxm::github::fake::FakeGitHub::default(),
+        &lathe::github::fake::FakeGitHub::default(),
         &Gone,
         &FakeHostRunner::default(),
         &mut out,
@@ -148,8 +148,7 @@ fn a_rounds_exhausted_stop_gets_the_cap_it_had_plus_n() {
 
 #[test]
 fn the_rounds_help_says_n_more_from_now_whatever_the_stop() {
-    let output = assert_cmd::Command::cargo_bin("sbxm")
-        .unwrap()
+    let output = common::lathe_command()
         .args(["task", "resume", "--help"])
         .assert()
         .success()

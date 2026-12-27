@@ -8,13 +8,13 @@ use std::fs;
 use std::path::PathBuf;
 
 use common::task_fixture::{CLAUDE_DONE, Fixture, Play, Probe, backend, fixture, ok, play, source};
+use lathe::commands::task_start::{self, SpecOptions};
+use lathe::github::fake::FakeGitHub;
+use lathe::task::finish::plan_removal;
+use lathe::task::record;
+use lathe::task::repo::Identity;
 use sbxm::backend::FakeBackend;
-use sbxm::commands::task_start::{self, SpecOptions};
-use sbxm::github::fake::FakeGitHub;
 use sbxm::sandbox_name::MAX_LEN;
-use sbxm::task::finish::plan_removal;
-use sbxm::task::record;
-use sbxm::task::repo::Identity;
 
 /// A spec file whose name is the longest a spec id allows (40 characters), so the worker's
 /// `sbxm-task-<id>-claude` would be 69 characters.

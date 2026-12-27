@@ -7,11 +7,11 @@ use common::task_fixture::{
     CLAUDE_DONE, CODEX_DONE, Fixture, Play, Probe, fixture_with, ok, play_reviews, play_tasks,
     worked_task,
 };
+use lathe::commands::task_review::{Options, Target, run};
+use lathe::github::fake::FakeGitHub;
+use lathe::task::gates::FakeHostRunner;
+use lathe::task::record::{self, ReviewResult};
 use sbxm::backend::FakeBackend;
-use sbxm::commands::task_review::{Options, Target, run};
-use sbxm::github::fake::FakeGitHub;
-use sbxm::task::gates::FakeHostRunner;
-use sbxm::task::record::{self, ReviewResult};
 
 const UNKNOWN_WARNING: &str = "its not-run list is unknown";
 

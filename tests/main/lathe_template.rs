@@ -7,9 +7,9 @@ use std::path::PathBuf;
 use crate::common::{self, Env};
 use crate::template_ls_rm::{TAG, backend_with, task_uses, write_record};
 
+use lathe::factory;
 use sbxm::backend::{FakeBackend, SandboxBackend};
 use sbxm::cli::TemplateCommand;
-use sbxm::factory;
 use sbxm::harness::Harness;
 use sbxm::template::Record;
 

@@ -11,16 +11,16 @@ use common::task_fixture::{
     CLAUDE_DONE, CODEX_DONE, Fixture, Play, Probe, add_pr_head, ctx, fixture, ok, play,
     play_reviews, source,
 };
+use lathe::github::fake::{FakeGitHub, GhCall};
+use lathe::github::{PrComment, PrInfo, PrState, StatusState};
+use lathe::task::config::Prompts;
+use lathe::task::finish::finish_fix;
+use lathe::task::pipeline::{self, Prepared};
+use lathe::task::pr_fix::review_to_fix;
+use lathe::task::prompts::{self, Role};
+use lathe::task::record::{self, Stage, Status};
+use lathe::task::review::pr_comment;
 use sbxm::backend::{FakeBackend, Location};
-use sbxm::github::fake::{FakeGitHub, GhCall};
-use sbxm::github::{PrComment, PrInfo, PrState, StatusState};
-use sbxm::task::config::Prompts;
-use sbxm::task::finish::finish_fix;
-use sbxm::task::pipeline::{self, Prepared};
-use sbxm::task::pr_fix::review_to_fix;
-use sbxm::task::prompts::{self, Role};
-use sbxm::task::record::{self, Stage, Status};
-use sbxm::task::review::pr_comment;
 
 fn pr7(head: &str) -> PrInfo {
     PrInfo {

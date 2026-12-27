@@ -15,10 +15,10 @@ use std::time::Duration;
 use anyhow::{Result, anyhow};
 use common::Env as TestEnv;
 use common::task_fixture::{Probe, issue_text, ready_open_issue};
-use sbxm::commands::task_loop::{self, Env, Options, Steps};
-use sbxm::github::fake::{FakeGitHub, GhCall};
-use sbxm::github::{Issue, PrInfo, PrState};
-use sbxm::task::record::{
+use lathe::commands::task_loop::{self, Env, Options, Steps};
+use lathe::github::fake::{FakeGitHub, GhCall};
+use lathe::github::{Issue, PrInfo, PrState};
+use lathe::task::record::{
     self, Kind, NewTask, PrBranch, Process, ProcessProbe, Record, ReviewResult, Stage, Status,
 };
 
@@ -219,7 +219,7 @@ impl Script {
                     write_record(&self.base, issue, Stage::Working, None, None);
                 }
                 Err(
-                    sbxm::task::pipeline::NotSignedIn::new("Not authenticated to Docker")
+                    lathe::task::pipeline::NotSignedIn::new("Not authenticated to Docker")
                         .then(vec![format!("sbxm task run --issue {issue}")])
                         .into(),
                 )
@@ -232,8 +232,12 @@ impl Script {
             Act::Held => {
                 plant_lock(&self.base, issue, true);
                 let dir = record::task_dir(&self.base, &format!("issue-{issue}"));
-                sbxm::task::lock::ProcessLock::acquire(&dir, &format!("task issue-{issue}"), &Probe)
-                    .map(drop)
+                lathe::task::lock::ProcessLock::acquire(
+                    &dir,
+                    &format!("task issue-{issue}"),
+                    &Probe,
+                )
+                .map(drop)
             }
         }
     }
@@ -1731,7 +1735,7 @@ fn the_first_task_refused_before_any_write_is_reported_and_the_loop_goes_on() {
     let gh = FakeGitHub::default()
         .with_user("me")
         .with_default_branch("main")
-        .with_issue_text(sbxm::github::IssueText {
+        .with_issue_text(lathe::github::IssueText {
             number: 3,
             title: "Fix 3".into(),
             state: "OPEN".into(),
@@ -1902,8 +1906,7 @@ fn a_stop_request_ends_the_loop_after_the_current_task() {
 
 #[test]
 fn task_loop_is_a_command_with_cap_and_issue() {
-    let output = assert_cmd::Command::cargo_bin("sbxm")
-        .unwrap()
+    let output = common::lathe_command()
         .args(["task", "loop", "--help"])
         .output()
         .unwrap();
@@ -1917,8 +1920,7 @@ fn task_loop_is_a_command_with_cap_and_issue() {
 #[test]
 fn task_loop_with_cap_0_runs_nothing_from_the_command_line() {
     let f = fixture();
-    let output = assert_cmd::Command::cargo_bin("sbxm")
-        .unwrap()
+    let output = common::lathe_command()
         .current_dir(&f.repo_root)
         .env("SBXM_CONFIG_DIR", f.env.config_dir())
         .args(["task", "loop", "--cap", "0"])
@@ -2090,7 +2092,7 @@ fn the_real_file_findings_step_files_only_should_fix_findings() {
         .with_labels(&["must-fix", "should-fix", "question", "size:S", "size:M"])
         .with_next_issue_number(40);
     let backend = sbxm::backend::FakeBackend::default();
-    let host = sbxm::task::gates::FakeHostRunner::default();
+    let host = lathe::task::gates::FakeHostRunner::default();
     let steps = task_loop::TaskSteps {
         config_dir: &f.env.config_dir(),
         repo_root: f.repo_root.clone(),
@@ -2134,7 +2136,7 @@ fn the_real_file_findings_step_files_nothing_for_a_review_without_should_fix() {
     .unwrap();
     let gh = FakeGitHub::default().with_user("me");
     let backend = sbxm::backend::FakeBackend::default();
-    let host = sbxm::task::gates::FakeHostRunner::default();
+    let host = lathe::task::gates::FakeHostRunner::default();
     let steps = task_loop::TaskSteps {
         config_dir: &f.env.config_dir(),
         repo_root: f.repo_root.clone(),
@@ -2179,7 +2181,7 @@ fn resume_locked(
     }
     let gh = FakeGitHub::default().with_user("me");
     let backend = sbxm::backend::FakeBackend::default();
-    let host = sbxm::task::gates::FakeHostRunner::default();
+    let host = lathe::task::gates::FakeHostRunner::default();
     let children = common::child::InProcess::new(
         f.env.config_dir(),
         &backend,
@@ -2221,7 +2223,7 @@ fn the_real_release_skips_a_task_whose_lock_a_live_command_holds() {
     };
     assert_eq!(
         o.end,
-        sbxm::task::outcome::Kind::Held,
+        lathe::task::outcome::Kind::Held,
         "the lock's refusal, not task resume's: {error}"
     );
     assert!(error.contains(&format!("process {HAND}")), "{error}");

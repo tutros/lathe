@@ -9,9 +9,9 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use common::task_fixture::{CLAUDE_DONE, Fixture, Play, Probe, backend, fixture, ok, play};
+use lathe::task::finish::{plan_removal, remove_with_delete};
+use lathe::task::record;
 use sbxm::backend::FakeBackend;
-use sbxm::task::finish::{plan_removal, remove_with_delete};
-use sbxm::task::record;
 
 fn worked(f: &Fixture) -> FakeBackend {
     let b = backend().with_exec_output_matching("claude", ok(CLAUDE_DONE));
@@ -80,7 +80,7 @@ fn run(
     f: &Fixture,
     b: &FakeBackend,
     flaky: &FlakyDelete,
-) -> (sbxm::task::finish::RemovalReport, Vec<Duration>) {
+) -> (lathe::task::finish::RemovalReport, Vec<Duration>) {
     let plan = plan_removal(&f.env.base_dir(), "issue-41", &Probe).unwrap();
     let sleeps = RefCell::new(Vec::new());
     let report = remove_with_delete(&plan, b, &|d| sleeps.borrow_mut().push(d), &|folder| {

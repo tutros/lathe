@@ -5,14 +5,14 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use super::{Env, git, git_origin};
+use lathe::github::fake::FakeGitHub;
+use lathe::github::{Issue, IssueText};
+use lathe::task::config::TaskConfig;
+use lathe::task::gates::{FakeHostRunner, HostRunner};
+use lathe::task::pipeline::Ctx;
+use lathe::task::record::ProcessProbe;
+use lathe::task::repo::Identity;
 use sbxm::backend::{ExecOutput, ExecSpec, FakeBackend};
-use sbxm::github::fake::FakeGitHub;
-use sbxm::github::{Issue, IssueText};
-use sbxm::task::config::TaskConfig;
-use sbxm::task::gates::{FakeHostRunner, HostRunner};
-use sbxm::task::pipeline::Ctx;
-use sbxm::task::record::ProcessProbe;
-use sbxm::task::repo::Identity;
 
 /// Claude's stream-json for a run that finished (a real capture).
 pub const CLAUDE_DONE: &str = include_str!("../../src/fixtures/claude-stream-json-pong.jsonl");
@@ -182,12 +182,12 @@ pub fn ctx_with_host<'a>(
 }
 
 /// Prepares issue 41 and runs its worker (against `backend`), leaving it at `working/completed`.
-pub fn worked_task(f: &Fixture, backend: &FakeBackend) -> sbxm::task::pipeline::Prepared {
+pub fn worked_task(f: &Fixture, backend: &FakeBackend) -> lathe::task::pipeline::Prepared {
     let github = FakeGitHub::default();
     let source = source(f);
     let ctx = ctx(f, &source, backend, &github);
-    let mut prepared = sbxm::task::pipeline::prepare(&ctx, &issue_text(41)).unwrap();
-    sbxm::task::pipeline::run_worker(&ctx, &mut prepared).unwrap();
+    let mut prepared = lathe::task::pipeline::prepare(&ctx, &issue_text(41)).unwrap();
+    lathe::task::pipeline::run_worker(&ctx, &mut prepared).unwrap();
     // The start that made it has ended: its lock (issue 58) goes with it.
     prepared.lock = None;
     prepared
@@ -365,7 +365,7 @@ pub fn ready_spec_task(f: &Fixture) -> (PathBuf, String) {
 
 /// [`ready_spec_task`], where the worker commits `files` (paths inside the repo).
 pub fn ready_spec_task_with(f: &Fixture, files: &[&str]) -> (PathBuf, String) {
-    use sbxm::task::{pipeline, record};
+    use lathe::task::{pipeline, record};
     let spec = spec_file(f, "Build a thing.\n");
     let (id, _) = record::spec_id(&spec).unwrap();
     let worker = play(

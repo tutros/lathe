@@ -7,8 +7,8 @@ use crate::common;
 use std::path::PathBuf;
 
 use common::Env;
+use lathe::run::config::RunConfig;
 use sbxm::backend::SecretSource;
-use sbxm::run::config::RunConfig;
 
 const BASE: &str = "[task]\nprompt = \"Do it\"\n\n\
                     [[contestants]]\nharness = \"claude\"\nmodel = \"a\"\n\n\

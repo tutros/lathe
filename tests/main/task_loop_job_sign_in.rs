@@ -13,9 +13,9 @@ use std::time::{Duration, SystemTime};
 
 use anyhow::{Result, anyhow, bail};
 use common::Env as TestEnv;
-use sbxm::commands::task_loop::{self, Env, Options, Steps};
-use sbxm::github::fake::FakeGitHub;
-use sbxm::task::jobs;
+use lathe::commands::task_loop::{self, Env, Options, Steps};
+use lathe::github::fake::FakeGitHub;
+use lathe::task::jobs;
 use serde_json::Value;
 
 const REPO: &str = "o/r";

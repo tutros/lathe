@@ -1,9 +1,7 @@
 //! Issue 805: the `lathe` binary's `template` commands. On `sbx` 0.55 they are refused before
 //! they do anything; `tests/main/lathe_template.rs` covers what they do past that.
 
-mod common;
-
-use common::{Env, lathe, program, text};
+use crate::common::{Env, lathe, program, text};
 
 /// On `sbx` 0.55 the three are refused with the library's reason, their command named by `lathe`.
 #[test]
@@ -41,7 +39,7 @@ fn a_template_build_writes_its_outcome_where_the_loop_said() {
     let outcome = env.work_dir().join("outcome.json");
 
     lathe(&env.config_dir())
-        .env(sbxm::task::outcome::LOOP_FILE_ENV, &outcome)
+        .env(lathe::task::outcome::LOOP_FILE_ENV, &outcome)
         .args(["template", "build", "default"])
         .assert()
         .code(1);

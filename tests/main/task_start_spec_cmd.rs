@@ -7,11 +7,11 @@ use std::fs;
 use std::path::PathBuf;
 
 use common::task_fixture::{CLAUDE_DONE, Fixture, Play, Probe, backend, fixture, ok, play, source};
+use lathe::commands::task_start::{self, SpecOptions};
+use lathe::github::fake::FakeGitHub;
+use lathe::task::record;
+use lathe::task::repo::Identity;
 use sbxm::backend::FakeBackend;
-use sbxm::commands::task_start::{self, SpecOptions};
-use sbxm::github::fake::FakeGitHub;
-use sbxm::task::record;
-use sbxm::task::repo::Identity;
 
 fn spec_file(f: &Fixture, text: &str) -> PathBuf {
     let path = f.env.tmp.path().join("idea.md");

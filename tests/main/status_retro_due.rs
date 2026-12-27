@@ -8,11 +8,11 @@ use std::fs;
 use std::path::Path;
 
 use common::Env as TestEnv;
+use lathe::commands::status::{self, Env, LoopSource};
+use lathe::github::fake::FakeGitHub;
+use lathe::task::queue::{LockFile, lock_path};
+use lathe::task::record::{Process, ProcessProbe};
 use sbxm::backend::FakeBackend;
-use sbxm::commands::status::{self, Env, LoopSource};
-use sbxm::github::fake::FakeGitHub;
-use sbxm::task::queue::{LockFile, lock_path};
-use sbxm::task::record::{Process, ProcessProbe};
 
 const REPO: &str = "o/r";
 const T0: u64 = 1_790_000_000;
@@ -54,7 +54,7 @@ fn env() -> Env {
         monotonic: Box::new(|| std::time::Duration::ZERO),
         slots: None,
         cloud_slots: None,
-        disk: sbxm::status::footer::Disk {
+        disk: lathe::status::footer::Disk {
             free_space: |_| Ok(40 * 1024 * 1024 * 1024),
             same_drive: |_, _| true,
             state_dir: Some(std::path::PathBuf::from("/state")),

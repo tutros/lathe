@@ -2,7 +2,7 @@
 //! (P2): `<date>-<6 lowercase hex>`, created with create-dir-that-must-not-exist,
 //! never touching existing files.
 
-use sbxm::run::id;
+use lathe::run::id;
 use tempfile::TempDir;
 
 fn is_hex(s: &str) -> bool {

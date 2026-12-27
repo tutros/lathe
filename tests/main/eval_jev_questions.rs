@@ -3,8 +3,8 @@
 
 use std::collections::BTreeMap;
 
-use sbxm::eval::jev::{self, Answered, RawAnswer};
-use sbxm::run::config::{Criterion, CriterionKind, JevQuestion, QuestionKind};
+use lathe::eval::jev::{self, Answered, RawAnswer};
+use lathe::run::config::{Criterion, CriterionKind, JevQuestion, QuestionKind};
 use serde_json::{Value, json};
 
 const GOLDEN: &str = include_str!("../fixtures/jev/request-raw-questions.json");

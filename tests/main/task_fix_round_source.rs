@@ -15,10 +15,10 @@ use common::cloud_task::{
 use common::task_fixture::{
     CLAUDE_DONE, CODEX_DONE, Fixture, Play, fixture_with, ok, play_reviews, play_tasks, worked_task,
 };
+use lathe::commands::task_resume::{Options, Target, run};
+use lathe::task::gates::FakeHostRunner;
+use lathe::task::record::{self, ProcessProbe, Stage};
 use sbxm::backend::{FakeBackend, Location};
-use sbxm::commands::task_resume::{Options, Target, run};
-use sbxm::task::gates::FakeHostRunner;
-use sbxm::task::record::{self, ProcessProbe, Stage};
 
 const ONE: &str = "Must-fix findings: 1\n\n## Must fix\n\n### M-1 - a.txt:1 wrong.\n";
 const UPDATED: &str = "The source, with the open point answered after the start.\n";
@@ -46,7 +46,7 @@ fn resume(f: &Fixture, target: Target, backend: &FakeBackend) -> String {
         &f.env.config_dir(),
         &opts,
         backend,
-        &sbxm::github::fake::FakeGitHub::default(),
+        &lathe::github::fake::FakeGitHub::default(),
         &Gone,
         &FakeHostRunner::default(),
         &mut out,
@@ -97,8 +97,8 @@ fn a_local_issue_task_s_fix_round_gets_the_issue_md_updated_since_the_start() {
     );
     let first = issue_backend(&f, &[ONE, ONE]);
     let mut prepared = worked_task(&f, &first);
-    let env = sbxm::task::pipeline::TaskEnv {
-        progress: &sbxm::task::pipeline::quiet,
+    let env = lathe::task::pipeline::TaskEnv {
+        progress: &lathe::task::pipeline::quiet,
         config_dir: &f.env.config_dir(),
         config: &f.config,
         backend: &first,
@@ -111,7 +111,7 @@ fn a_local_issue_task_s_fix_round_gets_the_issue_md_updated_since_the_start() {
         clone_source: None,
         hold: None,
     };
-    sbxm::task::pipeline::review_issue(&env, &mut prepared).unwrap();
+    lathe::task::pipeline::review_issue(&env, &mut prepared).unwrap();
     let clone = prepared.workspace.clone();
     assert_ne!(worker_copy(&clone, "issue.md"), UPDATED);
     fs::write(prepared.meta.join("issue.md"), UPDATED).unwrap();

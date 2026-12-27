@@ -6,7 +6,7 @@ use crate::common;
 use std::fs;
 
 use common::dir_link;
-use sbxm::task::repo::{Existing, write_agent_files};
+use lathe::task::repo::{Existing, write_agent_files};
 
 const FILES: [(&str, &[u8]); 2] = [("review.md", b"the review"), ("fix-prompt.md", b"fix it")];
 

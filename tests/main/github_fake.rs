@@ -1,7 +1,7 @@
 //! M2b slice 2: `FakeGitHub` records calls and is scripted per test (spec §9).
 
-use sbxm::github::fake::{FakeGitHub, GhCall};
-use sbxm::github::{
+use lathe::github::fake::{FakeGitHub, GhCall};
+use lathe::github::{
     CommitStatus, GitHubBackend, Issue, IssueRequest, IssueText, ListedPr, PrInfo, PrRequest,
     PrState, StatusState,
 };
@@ -138,7 +138,7 @@ fn a_draft_pr_request_is_recorded_as_a_draft() {
 
 #[test]
 fn the_fake_answers_a_pr_merge_state_from_its_scripted_prs() {
-    use sbxm::github::{PrInfo, PrState};
+    use lathe::github::{PrInfo, PrState};
     let pr = |number, state| PrInfo {
         number,
         head_ref: "b".into(),
@@ -151,7 +151,7 @@ fn the_fake_answers_a_pr_merge_state_from_its_scripted_prs() {
         closing_issues: Vec::new(),
         base_moved: false,
     };
-    let gh = sbxm::github::fake::FakeGitHub::default()
+    let gh = lathe::github::fake::FakeGitHub::default()
         .with_pr(pr(7, PrState::Open))
         .with_pr(pr(8, PrState::Open))
         .with_auto_merge(8);
@@ -160,7 +160,7 @@ fn the_fake_answers_a_pr_merge_state_from_its_scripted_prs() {
     assert!(gh.pr_merge_state("o/r", 9).is_err());
     assert!(
         gh.calls()
-            .contains(&sbxm::github::fake::GhCall::PrMergeState("o/r".into(), 7))
+            .contains(&lathe::github::fake::GhCall::PrMergeState("o/r".into(), 7))
     );
 }
 
@@ -194,7 +194,7 @@ fn a_commit_status_is_recorded_and_can_fail_alone() {
 
 #[test]
 fn scripted_pr_comments_come_back_for_their_pr_only_and_the_call_is_recorded() {
-    use sbxm::github::PrComment;
+    use lathe::github::PrComment;
     let comment = PrComment {
         author: "tutros".into(),
         body: "hello".into(),

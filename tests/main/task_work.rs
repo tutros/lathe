@@ -10,13 +10,13 @@ use common::git;
 use common::task_fixture::{
     CLAUDE_DONE, Fixture, Play, backend, ctx, fixture, issue_text, ok, play, source,
 };
+use lathe::github::fake::FakeGitHub;
+use lathe::run::orchestrate::in_sandbox_path;
+use lathe::task::pipeline::{self, Prepared, Worked};
+use lathe::task::record::{self, Stage, Status};
+use lathe::task::repo;
 use sbxm::backend::{ExecOutput, FakeBackend};
-use sbxm::github::fake::FakeGitHub;
 use sbxm::headless::RunStatus;
-use sbxm::run::orchestrate::in_sandbox_path;
-use sbxm::task::pipeline::{self, Prepared, Worked};
-use sbxm::task::record::{self, Stage, Status};
-use sbxm::task::repo;
 
 fn workspace(f: &Fixture) -> std::path::PathBuf {
     f.env.base_dir().join("tasks").join("issue-41")

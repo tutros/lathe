@@ -14,9 +14,9 @@ use common::cloud_task::{
     reviewer_sandbox, spec, task_record, task_run, worker_sandbox,
 };
 use common::task_fixture::{Fixture, fixture_with};
+use lathe::commands::task_resume::{Options, Target, run};
+use lathe::task::record::{self, ProcessProbe, SandboxRole, Stage, Status};
 use sbxm::backend::{ExecOutput, FakeBackend, Location};
-use sbxm::commands::task_resume::{Options, Target, run};
-use sbxm::task::record::{self, ProcessProbe, SandboxRole, Stage, Status};
 
 /// The process that ran the task is gone, as it is for every resume.
 struct Gone;
@@ -83,9 +83,9 @@ fn resume_rounds(f: &Fixture, spec: PathBuf, rounds: Option<u32>, backend: &Fake
             forget_ambiguous: false,
         },
         backend,
-        &sbxm::github::fake::FakeGitHub::default(),
+        &lathe::github::fake::FakeGitHub::default(),
         &Gone,
-        &sbxm::task::gates::FakeHostRunner::default(),
+        &lathe::task::gates::FakeHostRunner::default(),
         &mut out,
         &mut warn,
     );
@@ -373,8 +373,8 @@ fn set_config(f: &Fixture, toml: &str) {
     .unwrap();
 }
 
-fn load_config(f: &Fixture) -> sbxm::task::config::TaskConfig {
-    sbxm::task::config::TaskConfig::load(&f.env.tmp.path().join("target-repo")).unwrap()
+fn load_config(f: &Fixture) -> lathe::task::config::TaskConfig {
+    lathe::task::config::TaskConfig::load(&f.env.tmp.path().join("target-repo")).unwrap()
 }
 
 /// A cloud spec task under `toml`, run to `ready` with its one fix round used
@@ -417,7 +417,7 @@ fn resume_rounds_gives_the_rebuilt_worker_the_ttl_of_the_task_s_new_budget() {
     let config = load_config(&f);
     assert_eq!(
         first_ttl(&gone, &worker_sandbox(&id)),
-        Some(sbxm::task::lifetime::worker_ttl(&config, 3).unwrap())
+        Some(lathe::task::lifetime::worker_ttl(&config, 3).unwrap())
     );
 }
 
@@ -445,7 +445,7 @@ fn a_fix_rounds_changed_after_the_start_leaves_the_rebuilt_worker_s_ttl_alone() 
     assert_eq!(config.fix_rounds, 5);
     assert_eq!(
         first_ttl(&gone, &worker_sandbox(&id)),
-        Some(sbxm::task::lifetime::worker_ttl(&config, 1).unwrap())
+        Some(lathe::task::lifetime::worker_ttl(&config, 1).unwrap())
     );
 }
 
@@ -469,8 +469,8 @@ fn resume_rounds_at_the_ttl_limit_creates_the_rebuilt_worker_with_it() {
     let toml = at_limit_toml();
     let (f, spec, id) = exhausted_cloud_task(&toml);
     let config = load_config(&f);
-    let ttl = sbxm::task::lifetime::worker_ttl(&config, 2).unwrap();
-    assert!(sbxm::task::lifetime::worker_ttl(&config, 3).is_err());
+    let ttl = lathe::task::lifetime::worker_ttl(&config, 2).unwrap();
+    assert!(lathe::task::lifetime::worker_ttl(&config, 3).is_err());
     let gone = cloud_backend_listing(&f.env.tmp.path().join("cloud-fs"), &id, &[CLEAN], false);
 
     let ran = resume_rounds(&f, spec, Some(1), &gone);

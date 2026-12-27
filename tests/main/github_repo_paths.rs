@@ -4,8 +4,8 @@
 use std::sync::Mutex;
 
 use anyhow::{Result, bail};
-use sbxm::github::GitHubBackend;
-use sbxm::github::gh::{GhBackend, GhRunner};
+use lathe::github::GitHubBackend;
+use lathe::github::gh::{GhBackend, GhRunner};
 
 struct Scripted {
     calls: Mutex<Vec<Vec<String>>>,

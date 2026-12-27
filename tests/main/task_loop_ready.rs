@@ -14,9 +14,9 @@ use std::time::Duration;
 use anyhow::{Result, anyhow};
 use common::Env as TestEnv;
 use common::task_fixture::{Probe, issue_text, open_issue};
-use sbxm::commands::task_loop::{self, Env, Options, Steps};
-use sbxm::github::fake::{FakeGitHub, GhCall};
-use sbxm::github::{Issue, LabelEvent, MergedPr, PrFile, PrFiles};
+use lathe::commands::task_loop::{self, Env, Options, Steps};
+use lathe::github::fake::{FakeGitHub, GhCall};
+use lathe::github::{Issue, LabelEvent, MergedPr, PrFile, PrFiles};
 
 const REPO: &str = "o/r";
 const READY: &str = "ready-for-worker";
@@ -335,7 +335,7 @@ fn task_loop_ready_check_gives_the_same_reason_and_takes_a_ready_issue() {
 fn task_loop_ready_a_queued_run_job_says_its_warns_before_it_starts() {
     let f = fixture();
     let gh = stale_github();
-    let queue = sbxm::task::jobs::queue_dir(&f.env.base_dir());
+    let queue = lathe::task::jobs::queue_dir(&f.env.base_dir());
     fs::create_dir_all(&queue).unwrap();
     fs::write(queue.join("r.json"), r#"{"kind": "run", "issue": 7}"#).unwrap();
     let script = Script::default();

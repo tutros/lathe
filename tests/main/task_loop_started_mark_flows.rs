@@ -10,13 +10,13 @@ use common::task_fixture::{
     CLAUDE_DONE, CODEX_DONE, Fixture, Play, ctx, fixture_with, issue_text, ok, play_reviews,
     play_tasks, source,
 };
+use lathe::github::fake::FakeGitHub;
+use lathe::task::finish::finish;
+use lathe::task::pipeline::{self, Prepared, TaskEnv};
+use lathe::task::queue::{LOOP_HOOK, LOOP_STARTED_HOOK, loop_prs, pr_number};
+use lathe::task::record::{self, Process, ProcessProbe, Record, Stage, Status};
+use lathe::task::resume;
 use sbxm::backend::{FakeBackend, Location};
-use sbxm::github::fake::FakeGitHub;
-use sbxm::task::finish::finish;
-use sbxm::task::pipeline::{self, Prepared, TaskEnv};
-use sbxm::task::queue::{LOOP_HOOK, LOOP_STARTED_HOOK, loop_prs, pr_number};
-use sbxm::task::record::{self, Process, ProcessProbe, Record, Stage, Status};
-use sbxm::task::resume;
 use serde_json::Value;
 
 const TOML: &str = "[sandbox]\nprofile = \"default\"\n\n[gates]\nsandbox = [\"cargo test\"]\n\n\
@@ -87,7 +87,7 @@ fn a_loop_started_issue_task_resumed_by_hand_keeps_the_mark_and_its_pr_counts() 
 
     // The hand command: outside the loop's step, it takes the task over (`Record::take`).
     assert!(!record::run_by_loop());
-    let host: &'static sbxm::task::gates::FakeHostRunner = Box::leak(Box::default());
+    let host: &'static lathe::task::gates::FakeHostRunner = Box::leak(Box::default());
     let env = TaskEnv {
         progress: &pipeline::quiet,
         config_dir: Box::leak(Box::new(f.env.config_dir())),

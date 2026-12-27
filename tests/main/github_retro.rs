@@ -5,8 +5,8 @@
 use std::sync::Mutex;
 
 use anyhow::{Result, bail};
-use sbxm::github::gh::{GhBackend, GhRunner};
-use sbxm::github::{GitHubBackend, MergedPr};
+use lathe::github::gh::{GhBackend, GhRunner};
+use lathe::github::{GitHubBackend, MergedPr};
 
 struct Scripted {
     calls: Mutex<Vec<Vec<String>>>,
@@ -52,7 +52,7 @@ fn github_retro_merged_prs_are_listed_from_the_day_with_their_merge_times() {
         prs,
         [MergedPr {
             number: 700,
-            merged_at: sbxm::run::results::parse_timestamp("2026-11-17T08:00:00Z").unwrap(),
+            merged_at: lathe::run::results::parse_timestamp("2026-11-17T08:00:00Z").unwrap(),
         }]
     );
     assert_eq!(

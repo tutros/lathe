@@ -1,7 +1,7 @@
 //! Issue 585: a "Needs a decision" section whose first line is "none" hands no question back;
 //! the rest of it is a note, kept in the PR body under the section's heading as `None. Note:`.
 
-use sbxm::task::finish::{handed_back, hands_back, pr_body};
+use lathe::task::finish::{handed_back, hands_back, pr_body};
 
 const RISK: &str = "## Risk: \u{26aa} unknown\n";
 

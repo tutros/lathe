@@ -11,10 +11,10 @@ use common::task_fixture::{
     CLAUDE_DONE, CODEX_DONE, Play, ctx, fixture_with, ok, play_reviews, play_tasks, source,
     worked_task,
 };
+use lathe::github::fake::FakeGitHub;
+use lathe::task::pipeline;
+use lathe::task::record::{self, SandboxRole};
 use sbxm::backend::FakeBackend;
-use sbxm::github::fake::FakeGitHub;
-use sbxm::task::pipeline;
-use sbxm::task::record::{self, SandboxRole};
 
 /// The model `CLAUDE_DONE` reports.
 const CLAUDE_MODEL: &str = "claude-haiku-4-5-20251001";

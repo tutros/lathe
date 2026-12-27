@@ -1,10 +1,9 @@
 //! `--no-wait` on every command that takes a cloud slot names `cloud_slots` too (issue 599).
 
-use assert_cmd::Command;
+use crate::common;
 
 fn help(args: &[&str]) -> String {
-    let output = Command::cargo_bin("sbxm")
-        .unwrap()
+    let output = common::lathe_command()
         .args(args)
         .arg("--help")
         .assert()

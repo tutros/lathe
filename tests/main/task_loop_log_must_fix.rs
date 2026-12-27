@@ -4,8 +4,8 @@
 
 use std::fs;
 
-use sbxm::task::queue::{Row, append_row};
-use sbxm::task::review;
+use lathe::task::queue::{Row, append_row};
+use lathe::task::review;
 
 fn row(rounds: Option<u32>, must_fix: Vec<Option<u32>>) -> Row {
     Row {

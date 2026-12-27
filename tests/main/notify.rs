@@ -6,7 +6,7 @@ use std::fs;
 use std::path::Path;
 
 use anyhow::{Result, bail};
-use sbxm::notify::{
+use lathe::notify::{
     Notification, Notifier, Shown, TOAST_SCRIPT, Toast, XML_VAR, escape_xml, file_url, shown_path,
     toast_xml,
 };

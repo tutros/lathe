@@ -7,11 +7,11 @@ use std::path::PathBuf;
 use common::task_fixture::{
     CLAUDE_DONE, Fixture, Play, Probe, backend, fixture_with, ok, play_tasks, worked_task,
 };
+use lathe::commands::task_gates::{Options, run};
+use lathe::task::gates::FakeHostRunner;
+use lathe::task::pipeline::Tiers;
+use lathe::task::record::{self, ProcessProbe, Stage, Status};
 use sbxm::backend::{ExecOutput, FakeBackend};
-use sbxm::commands::task_gates::{Options, run};
-use sbxm::task::gates::FakeHostRunner;
-use sbxm::task::pipeline::Tiers;
-use sbxm::task::record::{self, ProcessProbe, Stage, Status};
 
 struct Dead;
 
@@ -418,7 +418,7 @@ fn interrupted_gates_can_be_run_again_and_the_interruption_is_noted() {
     // sbxm died while the gates were running: Gating/Running with a process that is gone.
     prepared
         .record
-        .begin_gating(1, sbxm::task::record::Process::new(1, 1))
+        .begin_gating(1, lathe::task::record::Process::new(1, 1))
         .unwrap();
     record::write(&prepared.meta, &prepared.record).unwrap();
 
@@ -450,7 +450,7 @@ fn gates_that_are_really_still_running_are_refused() {
     let mut prepared = worked_task(&f, &backend);
     prepared
         .record
-        .begin_gating(0, sbxm::task::record::Process::new(1, 0))
+        .begin_gating(0, lathe::task::record::Process::new(1, 0))
         .unwrap();
     record::write(&prepared.meta, &prepared.record).unwrap();
     let before = backend.execs().len();
@@ -628,7 +628,7 @@ fn a_gate_run_is_refused_while_another_live_command_holds_the_task() {
     let backend = playing(&f);
     worked_task(&f, &backend);
     let meta = record::task_dir(&f.env.base_dir(), "issue-41");
-    let _held = sbxm::task::lock::ProcessLock::acquire(&meta, "task issue-41", &Probe).unwrap();
+    let _held = lathe::task::lock::ProcessLock::acquire(&meta, "task issue-41", &Probe).unwrap();
     let before = (
         backend.execs().len(),
         std::fs::read(meta.join("task.json")).unwrap(),

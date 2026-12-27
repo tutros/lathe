@@ -11,14 +11,14 @@ use std::path::{Path, PathBuf};
 use common::task_fixture::{
     CLAUDE_DONE, Fixture, Play, Probe, backend, fixture, ok, play, ready_spec_task, worked_task,
 };
-use sbxm::commands::task_finish::{self, Target};
-use sbxm::github::fake::{FakeGitHub, GhCall};
-use sbxm::task::finish::{finish, finish_spec_pr};
-use sbxm::task::pipeline::Prepared;
-use sbxm::task::record::{
+use lathe::commands::task_finish::{self, Target};
+use lathe::github::fake::{FakeGitHub, GhCall};
+use lathe::task::finish::{finish, finish_spec_pr};
+use lathe::task::pipeline::Prepared;
+use lathe::task::record::{
     self, FixRun, IssueComment, Kind, NewTask, Process, Record, RunInfo, Stage, Status, Stopped,
 };
-use sbxm::task::summary::{TITLE_CAP, inert, issue_comment};
+use lathe::task::summary::{TITLE_CAP, inert, issue_comment};
 
 // --- The comment's text --------------------------------------------------------------------------
 
@@ -408,9 +408,9 @@ fn title_hiding_a_secret() -> (String, &'static str) {
         "x".repeat(TITLE_CAP + 1 - suffix.chars().count())
     );
     assert_eq!(title.chars().count(), TITLE_CAP + 1);
-    assert!(sbxm::task::findings::secret_kind(&title).is_some());
+    assert!(lathe::task::findings::secret_kind(&title).is_some());
     // Cut as the comment cuts it, it no longer looks like a secret: only the uncut check sees it.
-    assert!(sbxm::task::findings::secret_kind(&inert(&title)).is_none());
+    assert!(lathe::task::findings::secret_kind(&inert(&title)).is_none());
     (title, value)
 }
 
@@ -507,7 +507,7 @@ fn ready_spec(f: &Fixture, text: &str) -> String {
     id
 }
 
-fn finish_spec(f: &Fixture, id: &str, github: &FakeGitHub) -> sbxm::task::finish::Finished {
+fn finish_spec(f: &Fixture, id: &str, github: &FakeGitHub) -> lathe::task::finish::Finished {
     finish_spec_pr(&f.env.base_dir(), id, "--spec idea.md", github, &Probe).unwrap()
 }
 
@@ -643,7 +643,7 @@ fn a_spec_task_under_the_local_sink_posts_nothing() {
 /// commits on top, and the gates and review are done by hand, so the task is `ready`.
 fn ready_continuing(f: &Fixture) -> Prepared {
     use common::task_fixture::{add_pr_head, ctx, source};
-    use sbxm::github::{IssueText, PrInfo, PrState};
+    use lathe::github::{IssueText, PrInfo, PrState};
     let head = add_pr_head(f, 7);
     common::git(&f.origin, &["update-ref", "refs/heads/feature-x", &head]);
     let b = backend()
@@ -678,8 +678,8 @@ fn ready_continuing(f: &Fixture) -> Prepared {
         state: "OPEN".into(),
         text: "title:\tFix 41\nstate:\tOPEN\nlabels:\tmust-fix\n--\nPR: #7\n\ndo it\n".into(),
     };
-    let mut prepared = sbxm::task::pipeline::prepare(&ctx, &issue).unwrap();
-    sbxm::task::pipeline::run_worker(&ctx, &mut prepared).unwrap();
+    let mut prepared = lathe::task::pipeline::prepare(&ctx, &issue).unwrap();
+    lathe::task::pipeline::run_worker(&ctx, &mut prepared).unwrap();
     let p = || Process::new(1, 0);
     let r = &mut prepared.record;
     r.begin_gating(1, p()).unwrap();

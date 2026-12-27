@@ -1,9 +1,9 @@
 //! M2a slice 11, pure parts: blind labels, the judge prompt, parsing the
 //! judge's reply and mapping values to 0-1 scores (decisions 18, 19, 21; P3, P9).
 
-use sbxm::eval::judge::{self, Candidate};
-use sbxm::eval::rubric;
-use sbxm::run::config::{Criterion, CriterionKind};
+use lathe::eval::judge::{self, Candidate};
+use lathe::eval::rubric;
+use lathe::run::config::{Criterion, CriterionKind};
 use serde_json::json;
 
 fn pass_fail(id: &str) -> Criterion {

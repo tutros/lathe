@@ -9,11 +9,11 @@ use common::task_fixture::{
     CLAUDE_DONE, CODEX_DONE, Fixture, Play, ctx, fixture_with, issue_text, ok, play_reviews,
     play_tasks, source,
 };
+use lathe::github::fake::FakeGitHub;
+use lathe::task::lifetime::Released;
+use lathe::task::pipeline::{self, Prepared, ReviewReport, TaskReport, Tiers};
+use lathe::task::record::{self, Record, SandboxRole, Stage, Status};
 use sbxm::backend::{ExecOutput, FakeBackend};
-use sbxm::github::fake::FakeGitHub;
-use sbxm::task::lifetime::Released;
-use sbxm::task::pipeline::{self, Prepared, ReviewReport, TaskReport, Tiers};
-use sbxm::task::record::{self, Record, SandboxRole, Stage, Status};
 
 const WORKER: &str = "sbxm-task-issue-41-claude";
 const REVIEWER: &str = "sbxm-task-issue-41-review-codex";
@@ -459,7 +459,7 @@ fn task_gates_on_a_task_whose_sandbox_was_removed_makes_it_again_and_removes_it_
 
 struct Gone;
 
-impl sbxm::task::record::ProcessProbe for Gone {
+impl lathe::task::record::ProcessProbe for Gone {
     fn start_time(&self, _pid: u32) -> Option<u64> {
         None
     }
@@ -476,12 +476,12 @@ fn task_resume_on_a_task_whose_sandbox_was_removed_makes_it_again() {
     let mut prepared = Prepared::open(&f.env.base_dir(), "issue-41").unwrap();
     let ctx = ctx(&f, &source, &backend, &github);
     let env = pipeline::TaskEnv {
-        progress: &sbxm::task::pipeline::quiet,
+        progress: &lathe::task::pipeline::quiet,
         probe: &Gone,
         ..ctx.env()
     };
 
-    let resumed = sbxm::task::resume::resume(&env, &mut prepared, None).unwrap();
+    let resumed = lathe::task::resume::resume(&env, &mut prepared, None).unwrap();
 
     assert!(resumed.sandbox_remade);
     let created = all(&backend, &format!("create {WORKER}"));
@@ -514,12 +514,12 @@ fn task_resume_of_a_failed_review_whose_sandbox_was_removed_does_not_make_it_aga
     let mut prepared = Prepared::open(&f.env.base_dir(), "issue-41").unwrap();
     let ctx = ctx(&f, &source, &backend, &github);
     let env = pipeline::TaskEnv {
-        progress: &sbxm::task::pipeline::quiet,
+        progress: &lathe::task::pipeline::quiet,
         probe: &Gone,
         ..ctx.env()
     };
 
-    let resumed = sbxm::task::resume::resume(&env, &mut prepared, None).unwrap();
+    let resumed = lathe::task::resume::resume(&env, &mut prepared, None).unwrap();
 
     assert!(!resumed.sandbox_remade);
     assert_eq!(
@@ -621,9 +621,9 @@ fn task_gates_cmd(
     backend: &FakeBackend,
     disk: sbxm::disk::Guard,
 ) -> anyhow::Result<()> {
-    sbxm::commands::task_gates::run(
+    lathe::commands::task_gates::run(
         &f.env.config_dir(),
-        &sbxm::commands::task_gates::Options {
+        &lathe::commands::task_gates::Options {
             repo_root: f.env.tmp.path().join("target-repo"),
             issue: 41,
             tiers: Tiers::ALL,
@@ -633,7 +633,7 @@ fn task_gates_cmd(
         },
         backend,
         &common::task_fixture::Probe,
-        &sbxm::task::gates::FakeHostRunner::default(),
+        &lathe::task::gates::FakeHostRunner::default(),
         &mut Vec::new(),
     )
 }

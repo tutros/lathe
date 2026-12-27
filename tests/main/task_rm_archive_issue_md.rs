@@ -7,10 +7,10 @@ use std::fs;
 
 use common::fix_task::yes_on_a_terminal;
 use common::task_fixture::{CLAUDE_DONE, Play, Probe, backend, fixture, ok, play, worked_task};
-use sbxm::commands::{task_facts, task_rm};
-use sbxm::github::fake::FakeGitHub;
-use sbxm::task::merged::archive_dir;
-use sbxm::task::record::{self, Status};
+use lathe::commands::{task_facts, task_rm};
+use lathe::github::fake::FakeGitHub;
+use lathe::task::merged::archive_dir;
+use lathe::task::record::{self, Status};
 use serde_json::Value;
 
 const ISSUE_MD: &str = "title:\tt\nstate:\tOPEN\nlabels:\tready-for-worker, size:M\n--\nbody\n";

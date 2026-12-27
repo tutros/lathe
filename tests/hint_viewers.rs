@@ -9,17 +9,17 @@ use std::path::Path;
 
 use assert_cmd::Command;
 use common::Env;
+use lathe::commands::status;
+use lathe::task::record::{self, Kind, NewTask, Process, ProcessProbe, Record};
 use sbxm::backend::FakeBackend;
-use sbxm::commands::status;
 use sbxm::hint::{self, Shell};
-use sbxm::task::record::{self, Kind, NewTask, Process, ProcessProbe, Record};
 use serde_json::json;
 
 const T0: u64 = 1_790_000_000;
 const RUN: &str = "2026-11-11-a1b2c3";
 
 fn sbxm() -> Command {
-    Command::cargo_bin("sbxm").unwrap()
+    common::lathe_command()
 }
 
 fn write(path: &Path, text: &str) {
@@ -151,7 +151,7 @@ fn status_env(terminal: bool, iterations: Option<usize>) -> status::Env {
         monotonic: Box::new(|| std::time::Duration::ZERO),
         slots: None,
         cloud_slots: None,
-        disk: sbxm::status::footer::Disk {
+        disk: lathe::status::footer::Disk {
             free_space: |_| Ok(40 * 1024 * 1024 * 1024),
             same_drive: |_, _| true,
             state_dir: Some(std::path::PathBuf::from("/state")),

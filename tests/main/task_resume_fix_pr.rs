@@ -7,14 +7,14 @@ use crate::common;
 use common::fix_task::*;
 use common::git;
 use common::task_fixture::{Fixture, ctx, source};
+use lathe::commands::task_resume;
+use lathe::github::fake::FakeGitHub;
+use lathe::task::gates::FakeHostRunner;
+use lathe::task::pipeline;
+use lathe::task::pr_fix::review_to_fix;
+use lathe::task::record::ProcessProbe;
+use lathe::task::record::{self, Stage, Status};
 use sbxm::backend::{FakeBackend, Location};
-use sbxm::commands::task_resume;
-use sbxm::github::fake::FakeGitHub;
-use sbxm::task::gates::FakeHostRunner;
-use sbxm::task::pipeline;
-use sbxm::task::pr_fix::review_to_fix;
-use sbxm::task::record::ProcessProbe;
-use sbxm::task::record::{self, Stage, Status};
 
 fn resume(
     f: &Fixture,

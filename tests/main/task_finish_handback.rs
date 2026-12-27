@@ -2,7 +2,7 @@
 //! and "Choices made" sections into the PR description, after the risk section, "Needs a
 //! decision" first; a section that is absent, empty or "none" is left out.
 
-use sbxm::task::finish::{HANDBACK_CAP, SECTION_CAP, pr_body};
+use lathe::task::finish::{HANDBACK_CAP, SECTION_CAP, pr_body};
 
 const RISK: &str = "## Risk: \u{26aa} unknown\n";
 

@@ -5,9 +5,9 @@
 
 use std::path::Path;
 
-use sbxm::run::results::format_timestamp;
-use sbxm::status::tasks::{self, TaskRow, TaskTime};
-use sbxm::task::record::{
+use lathe::run::results::format_timestamp;
+use lathe::status::tasks::{self, TaskRow, TaskTime};
+use lathe::task::record::{
     self, Kind, NewTask, Process, ProcessProbe, Record, Stage, Stamp, Status, Stopped,
 };
 

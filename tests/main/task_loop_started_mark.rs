@@ -9,13 +9,13 @@ use std::fs;
 use std::path::Path;
 
 use common::Env as TestEnv;
-use sbxm::run::results::format_timestamp;
-use sbxm::status::looping;
-use sbxm::status::tasks;
-use sbxm::task::queue::{
+use lathe::run::results::format_timestamp;
+use lathe::status::looping;
+use lathe::status::tasks;
+use lathe::task::queue::{
     LOOP_HOOK, LOOP_STARTED_HOOK, lock_path, loop_finished_prs, loop_prs, opened_by_loop,
 };
-use sbxm::task::record::{
+use lathe::task::record::{
     self, Kind, NewTask, Process, ProcessProbe, Record, Stage, Stamp, Status,
 };
 use serde_json::{Value, json};

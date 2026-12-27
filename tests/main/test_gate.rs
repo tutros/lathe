@@ -5,16 +5,17 @@
 //! Unix only: the gate runs in a Linux sandbox.
 #![cfg(unix)]
 
+use crate::common;
 use std::fs;
 use std::os::unix::fs::PermissionsExt;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::process::{Command, Output};
 
-use sbxm::task::config::TaskConfig;
+use lathe::task::config::TaskConfig;
 use tempfile::TempDir;
 
 fn test_gate() -> String {
-    let config = TaskConfig::load(Path::new(env!("CARGO_MANIFEST_DIR"))).unwrap();
+    let config = TaskConfig::load(common::repo_root()).unwrap();
     let gates: Vec<_> = config
         .gates
         .sandbox

@@ -5,12 +5,12 @@ use crate::common;
 
 use common::Env as TestEnv;
 use common::slot::HOLDER_PID;
+use lathe::commands::status::{self, Env};
+use lathe::status::footer::Disk;
+use lathe::task::record::{Process, ProcessProbe};
 use sbxm::backend::FakeBackend;
-use sbxm::commands::status::{self, Env};
 use sbxm::config::{GlobalConfig, ReviewSlots};
 use sbxm::slot::Holder;
-use sbxm::status::footer::Disk;
-use sbxm::task::record::{Process, ProcessProbe};
 
 struct Gone;
 

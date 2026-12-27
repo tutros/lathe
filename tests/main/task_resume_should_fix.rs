@@ -10,14 +10,14 @@ use std::sync::{Arc, Mutex};
 use common::task_fixture::{
     CLAUDE_DONE, CODEX_DONE, Fixture, Play, fixture_with, ok, play_reviews, play_tasks, worked_task,
 };
-use sbxm::backend::FakeBackend;
-use sbxm::commands::task_resume::{Options, Target, run};
-use sbxm::task::config::ShouldFix;
-use sbxm::task::gates::FakeHostRunner;
-use sbxm::task::record::{
+use lathe::commands::task_resume::{Options, Target, run};
+use lathe::task::config::ShouldFix;
+use lathe::task::gates::FakeHostRunner;
+use lathe::task::record::{
     self, Kind, NewTask, Process, ProcessProbe, Record, Stage, Status, Stopped,
 };
-use sbxm::task::resume::check_should_fix;
+use lathe::task::resume::check_should_fix;
+use sbxm::backend::FakeBackend;
 
 const CLEAN: &str = "Must-fix findings: 0\n";
 const MUST: &str = "Must-fix findings: 1\n\n## Must fix\n\n### M-1 - a.txt:1 wrong.\n";
@@ -84,8 +84,8 @@ fn backend(f: &Fixture, reviews: &[&str]) -> (FakeBackend, Arc<Mutex<Vec<String>
 fn reviewed(f: &Fixture, review: &str) {
     let (first, _) = backend(f, &[review]);
     let mut prepared = worked_task(f, &first);
-    let env = sbxm::task::pipeline::TaskEnv {
-        progress: &sbxm::task::pipeline::quiet,
+    let env = lathe::task::pipeline::TaskEnv {
+        progress: &lathe::task::pipeline::quiet,
         config_dir: &f.env.config_dir(),
         config: &f.config,
         backend: &first,
@@ -98,7 +98,7 @@ fn reviewed(f: &Fixture, review: &str) {
         clone_source: None,
         hold: None,
     };
-    sbxm::task::pipeline::review_issue(&env, &mut prepared).unwrap();
+    lathe::task::pipeline::review_issue(&env, &mut prepared).unwrap();
 }
 
 fn task_json(f: &Fixture) -> std::path::PathBuf {
@@ -120,7 +120,7 @@ fn resume(f: &Fixture, rounds: Option<u32>, backend: &FakeBackend) -> anyhow::Re
         &f.env.config_dir(),
         &opts,
         backend,
-        &sbxm::github::fake::FakeGitHub::default(),
+        &lathe::github::fake::FakeGitHub::default(),
         &Gone,
         &FakeHostRunner::default(),
         &mut out,
@@ -153,7 +153,7 @@ fn an_unknown_should_fix_value_is_refused_naming_the_values() {
     .unwrap();
     let err = format!(
         "{:#}",
-        sbxm::task::config::TaskConfig::load(dir.path()).unwrap_err()
+        lathe::task::config::TaskConfig::load(dir.path()).unwrap_err()
     );
     assert!(err.contains("later"), "{err}");
     assert!(err.contains("file") && err.contains("fix"), "{err}");
@@ -161,9 +161,7 @@ fn an_unknown_should_fix_value_is_refused_naming_the_values() {
 
 #[test]
 fn this_repo_sets_should_fix_to_fix_for_the_trial() {
-    let config =
-        sbxm::task::config::TaskConfig::load(std::path::Path::new(env!("CARGO_MANIFEST_DIR")))
-            .unwrap();
+    let config = lathe::task::config::TaskConfig::load(common::repo_root()).unwrap();
     assert_eq!(config.task_loop.should_fix, ShouldFix::Fix);
 }
 
@@ -362,8 +360,7 @@ fn the_one_round_rule_holds_for_spec_and_fix_tasks_too() {
 
 #[test]
 fn the_cli_requires_rounds_with_should_fix() {
-    let output = assert_cmd::Command::cargo_bin("sbxm")
-        .unwrap()
+    let output = common::lathe_command()
         .args(["task", "resume", "--issue", "41", "--should-fix"])
         .assert()
         .failure()
@@ -399,7 +396,7 @@ fn a_failed_should_fix_round_retried_by_a_plain_resume_is_given_the_s_only_again
         &f.env.config_dir(),
         &opts,
         &retry,
-        &sbxm::github::fake::FakeGitHub::default(),
+        &lathe::github::fake::FakeGitHub::default(),
         &Gone,
         &FakeHostRunner::default(),
         &mut out,

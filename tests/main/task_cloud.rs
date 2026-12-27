@@ -4,8 +4,8 @@
 use crate::common;
 
 use common::task_fixture::fixture_with;
+use lathe::task::pipeline::choose_location;
 use sbxm::backend::Location;
-use sbxm::task::pipeline::choose_location;
 
 const LOCAL_TOML: &str = "[sandbox]\nprofile = \"default\"\nlocation = \"local\"\n\n[gates]\nsandbox = [\"cargo test\"]\n";
 const CLOUD_TOML: &str = "[sandbox]\nprofile = \"default\"\nlocation = \"cloud\"\n\n[gates]\nsandbox = [\"cargo test\"]\n";
@@ -32,8 +32,8 @@ fn the_flag_wins_over_the_config_and_the_config_decides_without_one() {
     assert_eq!(choose_location(None, &absent), Location::Local);
 }
 
-fn identity() -> sbxm::task::repo::Identity {
-    sbxm::task::repo::Identity {
+fn identity() -> lathe::task::repo::Identity {
+    lathe::task::repo::Identity {
         name: "Dev".into(),
         email: "dev@example.com".into(),
     }
@@ -112,8 +112,8 @@ fn spec_options(
     f: &common::task_fixture::Fixture,
     spec: std::path::PathBuf,
     location: Option<Location>,
-) -> sbxm::commands::task_start::SpecOptions {
-    sbxm::commands::task_start::SpecOptions {
+) -> lathe::commands::task_start::SpecOptions {
+    lathe::commands::task_start::SpecOptions {
         repo_root: f.env.tmp.path().join("target-repo"),
         spec,
         worker_harness: None,
@@ -139,11 +139,11 @@ fn start_spec(
 ) -> (anyhow::Result<()>, String) {
     let spec = common::task_fixture::spec_file(f, "Build a thing.\n");
     let mut out = Vec::new();
-    let result = sbxm::commands::task_start::run_spec(
+    let result = lathe::commands::task_start::run_spec(
         &f.env.config_dir(),
         &spec_options(f, spec, location),
         backend,
-        &sbxm::github::fake::FakeGitHub::default(),
+        &lathe::github::fake::FakeGitHub::default(),
         &common::task_fixture::Probe,
         &mut out,
         &mut Vec::new(),
@@ -154,7 +154,7 @@ fn start_spec(
 fn spec_id(f: &common::task_fixture::Fixture) -> String {
     let path = f.env.tmp.path().join("idea.md");
     std::fs::write(&path, "Build a thing.\n").unwrap();
-    sbxm::task::record::spec_id(&path).unwrap().0
+    lathe::task::record::spec_id(&path).unwrap().0
 }
 
 /// The backend's state-changing calls in order, each `exec` named by what it ran.
@@ -241,7 +241,7 @@ fn a_cloud_spec_start_clones_runs_gates_and_collects_through_copies() {
     // With the worker TTL (slice 3, P5 (d)).
     assert_eq!(
         create.ttl,
-        Some(sbxm::task::lifetime::worker_ttl(&f.config, f.config.fix_rounds).unwrap())
+        Some(lathe::task::lifetime::worker_ttl(&f.config, f.config.fix_rounds).unwrap())
     );
     let kits: Vec<_> = create
         .kits
@@ -262,22 +262,22 @@ fn a_cloud_spec_start_clones_runs_gates_and_collects_through_copies() {
         }
     }
 
-    let meta = sbxm::task::record::task_dir(&f.env.base_dir(), &id);
-    let task = sbxm::task::record::read(&meta.join("task.json")).unwrap();
+    let meta = lathe::task::record::task_dir(&f.env.base_dir(), &id);
+    let task = lathe::task::record::read(&meta.join("task.json")).unwrap();
     assert_eq!(task.location, Location::Cloud);
     assert_eq!(task.worker.as_ref().unwrap().workspace, clone);
     // One lifetime entry, still open: the start hands over to the review, which continues the
     // automatic run in the same sandbox (slice 3, P5 (d), P7 (a)); one line at its create.
-    let ttl = sbxm::task::lifetime::worker_ttl(&f.config, f.config.fix_rounds).unwrap();
+    let ttl = lathe::task::lifetime::worker_ttl(&f.config, f.config.fix_rounds).unwrap();
     assert_eq!(task.sandboxes.len(), 1, "{:?}", task.sandboxes);
     let entry = &task.sandboxes[0];
     assert_eq!(entry.name, sandbox);
-    assert_eq!(entry.role, sbxm::task::record::SandboxRole::Worker);
+    assert_eq!(entry.role, lathe::task::record::SandboxRole::Worker);
     assert_eq!(entry.location, Location::Cloud);
     assert_eq!(entry.ttl_s, ttl.as_secs());
     assert_eq!(entry.removed_at, None);
     assert!(
-        sbxm::run::results::parse_timestamp(&entry.created_at).is_some(),
+        lathe::run::results::parse_timestamp(&entry.created_at).is_some(),
         "{}",
         entry.created_at
     );
@@ -356,9 +356,9 @@ fn bundle_path(id: &str) -> String {
     format!("{HOME}/work/{id}/.sbxm-task/branch.bundle")
 }
 
-fn task_record(f: &common::task_fixture::Fixture, id: &str) -> sbxm::task::record::Record {
-    let meta = sbxm::task::record::task_dir(&f.env.base_dir(), id);
-    sbxm::task::record::read(&meta.join("task.json")).unwrap()
+fn task_record(f: &common::task_fixture::Fixture, id: &str) -> lathe::task::record::Record {
+    let meta = lathe::task::record::task_dir(&f.env.base_dir(), id);
+    lathe::task::record::read(&meta.join("task.json")).unwrap()
 }
 
 /// Starts a cloud task whose copy out of `path` produces `copy`; returns the result, the record
@@ -368,7 +368,7 @@ fn start_with_copy(
     copy: sbxm::backend::FakeCopy,
 ) -> (
     anyhow::Result<()>,
-    sbxm::task::record::Record,
+    lathe::task::record::Record,
     Option<Vec<u8>>,
 ) {
     let f = fixture_with(LOCAL_TOML);
@@ -376,14 +376,14 @@ fn start_with_copy(
     let backend =
         cloud_backend(&f.env.tmp.path().join("cloud-fs"), &id).with_copy_out(&path(&id), copy);
     let (result, _) = start_spec(&f, &backend, Some(Location::Cloud));
-    let meta = sbxm::task::record::task_dir(&f.env.base_dir(), &id);
+    let meta = lathe::task::record::task_dir(&f.env.base_dir(), &id);
     let staged = std::fs::read_dir(meta.join("staging")).map_or(0, |d| d.count());
     assert_eq!(staged, 0, "a staging folder was left behind");
     let result_md = std::fs::read(meta.join("result.md")).ok();
     (result, task_record(&f, &id), result_md)
 }
 
-fn notes(record: &sbxm::task::record::Record) -> String {
+fn notes(record: &lathe::task::record::Record) -> String {
     record.notes.join("\n")
 }
 
@@ -435,7 +435,7 @@ fn a_staged_bundle_that_is_a_link_or_a_folder_is_refused_and_the_worker_fails() 
         assert!(result.is_err(), "{copy:?}");
         assert_eq!(
             record.status,
-            sbxm::task::record::Status::Failed,
+            lathe::task::record::Status::Failed,
             "{copy:?}"
         );
         assert!(
@@ -459,9 +459,9 @@ fn a_bundle_missing_from_the_sandbox_fails_the_worker() {
 /// fetched, one byte over it is refused.
 #[test]
 fn a_staged_bundle_at_its_cap_is_fetched_and_one_byte_over_is_refused() {
+    use lathe::task::pipeline::copy_out_staged;
+    use lathe::task::repo;
     use sbxm::backend::FakeCopy;
-    use sbxm::task::pipeline::copy_out_staged;
-    use sbxm::task::repo;
 
     let f = fixture_with(LOCAL_TOML);
     let meta = f.env.tmp.path().join("meta");
@@ -526,11 +526,11 @@ fn a_template_profile_is_built_from_its_kits_with_one_line_in_the_cloud() {
     let spec = common::task_fixture::spec_file(&f, "Build a thing.\n");
     let mut warn = Vec::new();
 
-    sbxm::commands::task_start::run_spec(
+    lathe::commands::task_start::run_spec(
         &f.env.config_dir(),
         &spec_options(&f, spec, Some(Location::Cloud)),
         &backend,
-        &sbxm::github::fake::FakeGitHub::default(),
+        &lathe::github::fake::FakeGitHub::default(),
         &common::task_fixture::Probe,
         &mut Vec::new(),
         &mut warn,
@@ -560,7 +560,7 @@ fn a_home_that_is_not_an_absolute_path_fails_the_start_and_undoes_it() {
     assert!(message.contains("HOME"), "{message}");
     let sandbox = format!("sbxm-task-{id}-claude");
     assert_eq!(backend.removes(), [sandbox]);
-    assert!(!sbxm::task::record::task_dir(&f.env.base_dir(), &id).exists());
+    assert!(!lathe::task::record::task_dir(&f.env.base_dir(), &id).exists());
     assert!(!backend.log().iter().any(|e| e.starts_with("cp-in")));
 }
 
@@ -584,7 +584,7 @@ fn a_failed_cloud_start_leaves_a_host_folder_it_did_not_make() {
 
     assert!(result.is_err());
     assert!(folder.join("keep.txt").is_file());
-    assert!(!sbxm::task::record::task_dir(&f.env.base_dir(), &id).exists());
+    assert!(!lathe::task::record::task_dir(&f.env.base_dir(), &id).exists());
 }
 
 /// Review M-1: the sandbox name is the task's, so one may already exist; a failed start removes it
@@ -602,18 +602,18 @@ fn a_cloud_start_that_fails_before_or_at_its_create_removes_no_sandbox() {
     let message = format!("{:#}", result.unwrap_err());
     assert!(message.contains(&sandbox), "{message}");
     assert_eq!(failing.removes(), Vec::<String>::new());
-    assert!(!sbxm::task::record::task_dir(&f.env.base_dir(), &id).exists());
+    assert!(!lathe::task::record::task_dir(&f.env.base_dir(), &id).exists());
 
     let backend = cloud_ready();
     let spec = common::task_fixture::spec_file(&f, "Build a thing.\n");
     let mut options = spec_options(&f, spec, Some(Location::Cloud));
     let missing = f.env.tmp.path().join("no-such-repo");
     options.clone_source = Some(missing.to_string_lossy().into_owned());
-    let result = sbxm::commands::task_start::run_spec(
+    let result = lathe::commands::task_start::run_spec(
         &f.env.config_dir(),
         &options,
         &backend,
-        &sbxm::github::fake::FakeGitHub::default(),
+        &lathe::github::fake::FakeGitHub::default(),
         &common::task_fixture::Probe,
         &mut Vec::new(),
         &mut Vec::new(),
@@ -621,7 +621,7 @@ fn a_cloud_start_that_fails_before_or_at_its_create_removes_no_sandbox() {
     assert!(result.is_err());
     assert!(backend.creates().is_empty(), "{:?}", backend.log());
     assert_eq!(backend.removes(), Vec::<String>::new());
-    assert!(!sbxm::task::record::task_dir(&f.env.base_dir(), &id).exists());
+    assert!(!lathe::task::record::task_dir(&f.env.base_dir(), &id).exists());
 }
 
 // Slice 2: the cloud preflight (`sdlc/milestone-4.md`, "Preflight refusals", P8, P11, P12;
@@ -696,7 +696,7 @@ fn a_cloud_that_does_not_answer_ls_is_refused_naming_sbx_login() {
 
     let error = result.unwrap_err();
     assert!(
-        error.is::<sbxm::task::pipeline::SbxUnavailable>(),
+        error.is::<lathe::task::pipeline::SbxUnavailable>(),
         "{error:#}"
     );
     let message = assert_preflight_refusal(Err(error), &f, &backend);
@@ -743,11 +743,11 @@ fn a_worker_harness_whose_provider_has_no_cloud_login_is_refused() {
     let mut options = spec_options(&f, spec, Some(Location::Cloud));
     options.worker_harness = Some(sbxm::harness::Harness::Antigravity);
 
-    let result = sbxm::commands::task_start::run_spec(
+    let result = lathe::commands::task_start::run_spec(
         &f.env.config_dir(),
         &options,
         &backend,
-        &sbxm::github::fake::FakeGitHub::default(),
+        &lathe::github::fake::FakeGitHub::default(),
         &common::task_fixture::Probe,
         &mut Vec::new(),
         &mut Vec::new(),
@@ -774,7 +774,7 @@ fn a_provider_login_missing_in_the_cloud_is_refused_naming_the_oauth_command() {
 
     let error = result.unwrap_err();
     assert!(
-        error.is::<sbxm::task::pipeline::MissingSecret>(),
+        error.is::<lathe::task::pipeline::MissingSecret>(),
         "{error:#}"
     );
     let message = assert_preflight_refusal(Err(error), &f, &backend);
@@ -797,11 +797,11 @@ fn a_codex_task_whose_profile_names_anthropic_needs_that_login_in_the_cloud_too(
         let spec = common::task_fixture::spec_file(&f, "Build a thing.\n");
         let mut options = spec_options(&f, spec, Some(Location::Cloud));
         options.worker_harness = Some(sbxm::harness::Harness::Codex);
-        let result = sbxm::commands::task_start::run_spec(
+        let result = lathe::commands::task_start::run_spec(
             &f.env.config_dir(),
             &options,
             backend,
-            &sbxm::github::fake::FakeGitHub::default(),
+            &lathe::github::fake::FakeGitHub::default(),
             &common::task_fixture::Probe,
             &mut Vec::new(),
             &mut Vec::new(),
@@ -840,11 +840,11 @@ fn too_little_free_disk_refuses_a_local_start_but_not_a_cloud_one() {
             ignore,
             ..common::low_disk(&f.env)
         };
-        let result = sbxm::commands::task_start::run_spec(
+        let result = lathe::commands::task_start::run_spec(
             &f.env.config_dir(),
             &options,
             &backend,
-            &sbxm::github::fake::FakeGitHub::default(),
+            &lathe::github::fake::FakeGitHub::default(),
             &common::task_fixture::Probe,
             &mut Vec::new(),
             &mut Vec::new(),
@@ -892,11 +892,11 @@ fn start_cloud_with_secrets(
     let spec = common::task_fixture::spec_file(f, "Build a thing.\n");
     let (mut out, mut warn) = (Vec::new(), Vec::new());
     let waits = std::sync::Mutex::new(Vec::new());
-    let result = sbxm::commands::task_start::run_spec_with_seams(
+    let result = lathe::commands::task_start::run_spec_with_seams(
         &f.env.config_dir(),
         &spec_options(f, spec, Some(Location::Cloud)),
         backend,
-        &sbxm::github::fake::FakeGitHub::default(),
+        &lathe::github::fake::FakeGitHub::default(),
         &common::task_fixture::Probe,
         &mut out,
         &mut warn,
@@ -942,8 +942,8 @@ fn assert_removed(f: &common::task_fixture::Fixture, id: &str, started: &Started
     assert_eq!(entry.name, sandbox);
     let removed = entry.removed_at.as_deref().expect("removed_at is set");
     let (created, removed) = (
-        sbxm::run::results::parse_timestamp(&entry.created_at).unwrap(),
-        sbxm::run::results::parse_timestamp(removed).unwrap(),
+        lathe::run::results::parse_timestamp(&entry.created_at).unwrap(),
+        lathe::run::results::parse_timestamp(removed).unwrap(),
     );
     assert!(removed >= created);
     let line = format!("cloud sandbox {sandbox} {how}");
@@ -1052,7 +1052,7 @@ fn gates_that_ran_and_failed_hand_over_and_keep_the_cloud_sandbox() {
 
     let error = started.result.as_ref().unwrap_err();
     assert!(
-        error.is::<sbxm::commands::task_start::GatesFailed>(),
+        error.is::<lathe::commands::task_start::GatesFailed>(),
         "{error:#}"
     );
     assert!(backend.removes().is_empty(), "{:?}", backend.log());
@@ -1133,7 +1133,7 @@ fn a_start_that_fails_after_its_create_removes_the_sandbox_with_retries() {
     );
     assert_eq!(backend.removes().len(), 4);
     assert_eq!(started.waits, secs(&[5, 10, 20]));
-    assert!(!sbxm::task::record::task_dir(&f.env.base_dir(), &id).exists());
+    assert!(!lathe::task::record::task_dir(&f.env.base_dir(), &id).exists());
     assert_start_lines(&started, &sandbox, "removed");
 
     // Already gone when the start fails: counts as removed, the folder goes.
@@ -1147,7 +1147,7 @@ fn a_start_that_fails_after_its_create_removes_the_sandbox_with_retries() {
     let started = start_cloud(&f, &backend);
     assert!(started.result.is_err());
     assert_eq!(backend.removes(), std::slice::from_ref(&sandbox));
-    assert!(!sbxm::task::record::task_dir(&f.env.base_dir(), &id).exists());
+    assert!(!lathe::task::record::task_dir(&f.env.base_dir(), &id).exists());
     assert_start_lines(&started, &sandbox, "already gone");
 }
 
@@ -1232,7 +1232,7 @@ fn a_worker_ttl_too_large_is_refused_before_anything() {
         "{message}"
     );
     assert!(backend.creates().is_empty(), "{:?}", backend.log());
-    assert!(!sbxm::task::record::task_dir(&f.env.base_dir(), &id).exists());
+    assert!(!lathe::task::record::task_dir(&f.env.base_dir(), &id).exists());
 }
 
 // Slice 4: scoped secrets (`sdlc/milestone-4.md` P8, decisions 256, 262(f); S14 Q2; P2 point 6).
@@ -1272,7 +1272,7 @@ fn assert_value_nowhere(
     if let Err(e) = &started.result {
         assert!(!format!("{e:#}").contains(FAKE_VALUE), "{e:#}");
     }
-    let meta = sbxm::task::record::task_dir(&f.env.base_dir(), id);
+    let meta = lathe::task::record::task_dir(&f.env.base_dir(), id);
     let mut pending = vec![meta];
     while let Some(dir) = pending.pop() {
         let Ok(entries) = std::fs::read_dir(&dir) else {
@@ -1413,7 +1413,7 @@ fn a_failed_create_still_removes_the_scoped_secret_set_before_it() {
     );
     assert!(backend.removes().is_empty());
     assert_eq!(backend.cloud_secrets(), Vec::<(String, String)>::new());
-    assert!(!sbxm::task::record::task_dir(&f.env.base_dir(), &id).exists());
+    assert!(!lathe::task::record::task_dir(&f.env.base_dir(), &id).exists());
     let line = format!("scoped secret {FAKE_NAME} of {sandbox} removed");
     assert_eq!(started.out.matches(&line).count(), 1, "{}", started.out);
     assert!(started.warn.is_empty(), "{}", started.warn);
@@ -1446,7 +1446,7 @@ fn a_failure_after_the_create_removes_the_sandbox_then_the_scoped_secret() {
         ]
     );
     assert_eq!(backend.cloud_secrets(), Vec::<(String, String)>::new());
-    assert!(!sbxm::task::record::task_dir(&f.env.base_dir(), &id).exists());
+    assert!(!lathe::task::record::task_dir(&f.env.base_dir(), &id).exists());
     assert_start_lines(&started, &sandbox, "removed");
     let line = format!("scoped secret {FAKE_NAME} of {sandbox} removed");
     assert_eq!(started.out.matches(&line).count(), 1, "{}", started.out);
@@ -1498,7 +1498,7 @@ fn a_failed_sandbox_removal_still_removes_the_scoped_secret_and_reports_both() {
         let task = task_record(&f, &id);
         assert_eq!(task.sandboxes[0].removed_at, None);
         assert_value_nowhere(&f, &id, &backend, &started);
-        std::fs::remove_dir_all(sbxm::task::record::task_dir(&f.env.base_dir(), &id)).unwrap();
+        std::fs::remove_dir_all(lathe::task::record::task_dir(&f.env.base_dir(), &id)).unwrap();
     }
 }
 
@@ -1587,7 +1587,7 @@ fn a_scoped_secret_that_cannot_be_set_stops_the_start_before_the_create() {
     );
     assert!(backend.creates().is_empty());
     assert_eq!(backend.cloud_secrets(), Vec::<(String, String)>::new());
-    assert!(!sbxm::task::record::task_dir(&f.env.base_dir(), &id).exists());
+    assert!(!lathe::task::record::task_dir(&f.env.base_dir(), &id).exists());
     assert!(started.warn.is_empty(), "{}", started.warn);
     assert_value_nowhere(&f, &id, &backend, &started);
 }
@@ -1673,7 +1673,7 @@ fn a_scoped_secret_that_cannot_be_removed_is_one_warning_naming_the_command() {
     assert!(started.warn.contains(&command), "{}", started.warn);
     let line = format!("scoped secret {SECOND_NAME} of {sandbox} removed");
     assert_eq!(started.out.matches(&line).count(), 1, "{}", started.out);
-    assert!(!sbxm::task::record::task_dir(&f.env.base_dir(), &id).exists());
+    assert!(!lathe::task::record::task_dir(&f.env.base_dir(), &id).exists());
     assert_value_nowhere(&f, &id, &backend, &started);
 }
 
@@ -1712,11 +1712,11 @@ fn a_malformed_or_misplaced_scoped_secret_is_refused_before_anything() {
     // A local start with scoped secrets: refused, not ignored (decision 11).
     let backend = cloud_ready();
     let spec = common::task_fixture::spec_file(&f, "Build a thing.\n");
-    let result = sbxm::commands::task_start::run_spec_with_seams(
+    let result = lathe::commands::task_start::run_spec_with_seams(
         &f.env.config_dir(),
         &spec_options(&f, spec, Some(Location::Local)),
         &backend,
-        &sbxm::github::fake::FakeGitHub::default(),
+        &lathe::github::fake::FakeGitHub::default(),
         &common::task_fixture::Probe,
         &mut Vec::new(),
         &mut Vec::new(),
@@ -1730,18 +1730,18 @@ fn a_malformed_or_misplaced_scoped_secret_is_refused_before_anything() {
     );
     assert!(!message.contains(FAKE_VALUE), "{message}");
     assert!(backend.log().is_empty(), "{:?}", backend.log());
-    assert!(!sbxm::task::record::task_dir(&f.env.base_dir(), &id).exists());
+    assert!(!lathe::task::record::task_dir(&f.env.base_dir(), &id).exists());
 }
 
 /// P14 (decision 262(k)): `task run --issue --local` overrides a cloud `[sandbox] location` for
 /// the whole command, the start included: it asks GitHub for the issue, with no cloud call.
 #[test]
 fn task_run_issue_local_overrides_a_cloud_config_for_the_start_too() {
-    use sbxm::commands::task_run::{self, Options};
+    use lathe::commands::task_run::{self, Options};
 
     let f = fixture_with(CLOUD_TOML);
     let backend = sbxm::backend::FakeBackend::with_secrets(&["anthropic", "openai"]);
-    let github = sbxm::github::fake::FakeGitHub::default();
+    let github = lathe::github::fake::FakeGitHub::default();
     let result = task_run::run(
         &f.env.config_dir(),
         &Options {
@@ -1765,7 +1765,7 @@ fn task_run_issue_local_overrides_a_cloud_config_for_the_start_too() {
         &backend,
         &github,
         &common::task_fixture::Probe,
-        &sbxm::task::gates::FakeHostRunner::default(),
+        &lathe::task::gates::FakeHostRunner::default(),
         &mut Vec::new(),
         &mut Vec::new(),
     );
@@ -2122,8 +2122,8 @@ fn assert_warm_up_failed(
     assert_eq!(
         (task.stage, task.status),
         (
-            sbxm::task::record::Stage::Prepared,
-            sbxm::task::record::Status::Failed
+            lathe::task::record::Stage::Prepared,
+            lathe::task::record::Status::Failed
         )
     );
     assert!(task.sandboxes.iter().all(|e| e.removed_at.is_some()));
@@ -2362,11 +2362,11 @@ fn a_strict_cloud_codex_worker_keeps_the_openai_hosts() {
     let mut out = Vec::new();
 
     // The fake's worker leaves nothing to collect, so the start fails after the check passed.
-    let _ = sbxm::commands::task_start::run_spec(
+    let _ = lathe::commands::task_start::run_spec(
         &f.env.config_dir(),
         &options,
         &backend,
-        &sbxm::github::fake::FakeGitHub::default(),
+        &lathe::github::fake::FakeGitHub::default(),
         &common::task_fixture::Probe,
         &mut out,
         &mut Vec::new(),
@@ -2429,7 +2429,7 @@ fn assert_failed_closed(
     assert_eq!(described_log(backend), expected);
     assert_no_agent(backend);
     assert_eq!(backend.cloud_secrets(), Vec::<(String, String)>::new());
-    assert!(!sbxm::task::record::task_dir(&f.env.base_dir(), id).exists());
+    assert!(!lathe::task::record::task_dir(&f.env.base_dir(), id).exists());
     assert_start_lines(started, &sandbox, "removed");
     let line = format!("scoped secret {FAKE_NAME} of {sandbox} removed");
     assert_eq!(started.out.matches(&line).count(), 1, "{}", started.out);

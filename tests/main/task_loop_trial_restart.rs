@@ -14,16 +14,16 @@ use std::path::PathBuf;
 use anyhow::{Result, anyhow};
 use common::fix_task::yes_on_a_terminal;
 use common::task_fixture::{Probe, backend};
-use sbxm::commands::task_loop::Steps;
-use sbxm::commands::task_rm;
-use sbxm::github::fake::FakeGitHub;
-use sbxm::github::{RunStatus, WorkflowRun};
-use sbxm::notify::FakeNotifier;
-use sbxm::task::loop_pause;
-use sbxm::task::merged;
-use sbxm::task::record::{self, Record};
-use sbxm::task::risk::Level;
-use sbxm::task::trial::{self, Armed, How, Merge};
+use lathe::commands::task_loop::Steps;
+use lathe::commands::task_rm;
+use lathe::github::fake::FakeGitHub;
+use lathe::github::{RunStatus, WorkflowRun};
+use lathe::notify::FakeNotifier;
+use lathe::task::loop_pause;
+use lathe::task::merged;
+use lathe::task::record::{self, Record};
+use lathe::task::risk::Level;
+use lathe::task::trial::{self, Armed, How, Merge};
 
 use super::task_loop_trial::{
     Fixture, HEAD, MERGED, PR, Ran, START, Script, TRIAL, WINDOW, armed, arms, fixture, github,

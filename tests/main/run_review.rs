@@ -8,9 +8,9 @@ use std::cell::RefCell;
 use std::path::{Path, PathBuf};
 
 use common::Env;
-use sbxm::commands::{run_review, run_show};
+use lathe::commands::{run_review, run_show};
+use lathe::eval::{human, judge};
 use sbxm::confirm::Confirm;
-use sbxm::eval::{human, judge};
 use serde_json::{Value, json};
 
 const ID: &str = "2026-09-30-abc123";
@@ -802,7 +802,7 @@ fn run_show_prints_the_human_ranking_once_scores_are_saved() {
 fn the_cli_writes_the_folder_then_submits_it() {
     let env = fixture();
     let sbxm = || {
-        let mut cmd = assert_cmd::Command::cargo_bin("sbxm").unwrap();
+        let mut cmd = common::lathe_command();
         cmd.env("SBXM_CONFIG_DIR", env.config_dir());
         cmd
     };

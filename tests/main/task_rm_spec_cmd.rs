@@ -10,11 +10,11 @@ use std::path::{Path, PathBuf};
 use common::task_fixture::{
     Fixture, Probe, backend, ctx, fixture, ready_spec_task, source, spec_file,
 };
-use sbxm::commands::task_finish;
-use sbxm::commands::task_rm::{Options, Target, run};
+use lathe::commands::task_finish;
+use lathe::commands::task_rm::{Options, Target, run};
+use lathe::github::fake::FakeGitHub;
+use lathe::task::{pipeline, record};
 use sbxm::confirm::Confirm;
-use sbxm::github::fake::FakeGitHub;
-use sbxm::task::{pipeline, record};
 
 struct Yes(RefCell<Vec<String>>);
 

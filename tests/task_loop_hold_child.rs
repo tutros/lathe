@@ -10,14 +10,14 @@ use common::task_fixture::{
     CLAUDE_DONE, CLEAN_REVIEW, CODEX_DONE, Fixture, Play, Probe, fixture, ok, play, play_reviews,
     spec_file,
 };
+use lathe::github::fake::FakeGitHub;
+use lathe::github::{PrFile, PrFiles, PrInfo, PrState};
+use lathe::task::gates::FakeHostRunner;
+use lathe::task::hold::Wait;
+use lathe::task::pipeline::OnHold;
+use lathe::task::queue::LOOP_HOOK;
+use lathe::task::record::{self, Kind, NewTask, Process, Record, Stage, Status};
 use sbxm::backend::{FakeBackend, Location};
-use sbxm::github::fake::FakeGitHub;
-use sbxm::github::{PrFile, PrFiles, PrInfo, PrState};
-use sbxm::task::gates::FakeHostRunner;
-use sbxm::task::hold::Wait;
-use sbxm::task::pipeline::OnHold;
-use sbxm::task::queue::LOOP_HOOK;
-use sbxm::task::record::{self, Kind, NewTask, Process, Record, Stage, Status};
 
 const START: u64 = 1_793_613_600;
 
@@ -95,7 +95,7 @@ fn a_loop_spec_task_sharing_a_file_with_an_open_loop_pr_is_held_before_its_revie
         });
     let github = open_loop_pr(&f);
     let (mut out, mut warn) = (Vec::new(), Vec::new());
-    let result = sbxm::commands::task_run::run_spec(
+    let result = lathe::commands::task_run::run_spec(
         &f.env.config_dir(),
         &run_options(&f, spec, Some(Location::Local)),
         None,
@@ -137,8 +137,8 @@ impl record::ProcessProbe for Gone {
 #[test]
 fn a_loop_spec_task_resumed_after_its_worker_is_held_before_its_review() {
     use common::task_fixture::{ctx, source};
-    use sbxm::commands::task_resume::{self, Options, Target};
-    use sbxm::task::pipeline;
+    use lathe::commands::task_resume::{self, Options, Target};
+    use lathe::task::pipeline;
 
     record::started_by_loop(Process::new(77, START));
     let f = fixture();

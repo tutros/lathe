@@ -6,9 +6,9 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use anyhow::Result;
-use sbxm::commands::task_file_findings::{self, Options, Source};
-use sbxm::github::Issue;
-use sbxm::github::fake::{FakeGitHub, GhCall};
+use lathe::commands::task_file_findings::{self, Options, Source};
+use lathe::github::Issue;
+use lathe::github::fake::{FakeGitHub, GhCall};
 use tempfile::TempDir;
 
 // The fixtures may be checked out with CRLF; the tests build text with LF.

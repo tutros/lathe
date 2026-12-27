@@ -4,8 +4,8 @@
 use std::sync::Mutex;
 
 use anyhow::{Result, bail};
-use sbxm::github::gh::{GhBackend, GhRunner};
-use sbxm::github::{CommitStatus, GitHubBackend, IssueRequest, PrRequest, PrState, StatusState};
+use lathe::github::gh::{GhBackend, GhRunner};
+use lathe::github::{CommitStatus, GitHubBackend, IssueRequest, PrRequest, PrState, StatusState};
 
 const ISSUE_LIST: &str = include_str!("../../src/github/fixtures/issue-list.json");
 const ISSUE_VIEW: &str = include_str!("../../src/github/fixtures/issue-view-31.txt");

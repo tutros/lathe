@@ -4,8 +4,8 @@
 
 use std::collections::BTreeMap;
 
-use sbxm::task::findings::update_link_fields;
-use sbxm::task::select::field_numbers;
+use lathe::task::findings::update_link_fields;
+use lathe::task::select::field_numbers;
 
 #[test]
 fn task_select_fields_a_one_line_field_gives_its_numbers() {

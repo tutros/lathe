@@ -9,15 +9,15 @@ use common::git;
 use common::task_fixture::{
     CLAUDE_DONE, Fixture, Play, Probe, backend, fixture, ok, play, worked_task,
 };
-use sbxm::github::fake::{FakeGitHub, GhCall};
-use sbxm::github::{ListedPr, PrState};
-use sbxm::task::finish::{
+use lathe::github::fake::{FakeGitHub, GhCall};
+use lathe::github::{ListedPr, PrState};
+use lathe::task::finish::{
     SECTION_CAP, check_can_finish, finish, pr_body, risk_section, unresolved_section,
 };
-use sbxm::task::pipeline::Prepared;
-use sbxm::task::record::{self, Kind, NewTask, Process, Record, Stage, Status};
-use sbxm::task::review::must_fix_findings;
-use sbxm::task::risk::Level;
+use lathe::task::pipeline::Prepared;
+use lathe::task::record::{self, Kind, NewTask, Process, Record, Stage, Status};
+use lathe::task::review::must_fix_findings;
+use lathe::task::risk::Level;
 
 /// As `review::with_header` saves it: the reviewer's line, a blank line, then the review.
 const REVIEW: &str = "Reviewer: codex (default)\n\nMust-fix findings: 0\n\nNothing found.\n";
@@ -74,7 +74,7 @@ fn reread(f: &Fixture) -> record::Record {
         .record
 }
 
-fn run(f: &Fixture, github: &FakeGitHub) -> anyhow::Result<sbxm::task::finish::Finished> {
+fn run(f: &Fixture, github: &FakeGitHub) -> anyhow::Result<lathe::task::finish::Finished> {
     finish(&f.env.base_dir(), "issue-41", github, &Probe)
 }
 
@@ -143,7 +143,7 @@ fn a_recorded_risk_level_opens_the_pr_description() {
         must_fix: 0,
         full: true,
         repeat: false,
-        risk: sbxm::task::risk::Level::High,
+        risk: lathe::task::risk::Level::High,
         risk_reasons: vec!["touches the git trust boundary".to_owned()],
         not_run: None,
     });
@@ -182,7 +182,7 @@ const REVIEW_WITH_MUST_FIX: &str = "Reviewer: codex (default)\n\nMust-fix findin
 **Fix:** z\n";
 
 /// The PR request `finish` made, after checking it made exactly one.
-fn only_pr_request(github: &FakeGitHub) -> sbxm::github::PrRequest {
+fn only_pr_request(github: &FakeGitHub) -> lathe::github::PrRequest {
     let calls = writes(github);
     let [GhCall::PrCreate(_, request)] = calls.as_slice() else {
         panic!("{calls:?}")
@@ -648,7 +648,7 @@ fn the_pr_path_refuses_a_spec_task() {
     let b = backend();
     let github = FakeGitHub::default();
     let source = common::task_fixture::source(&f);
-    let prepared = sbxm::task::pipeline::prepare_spec(
+    let prepared = lathe::task::pipeline::prepare_spec(
         &common::task_fixture::ctx(&f, &source, &b, &github),
         &spec,
     )
@@ -973,7 +973,7 @@ fn reviewed_at(prepared: &mut Prepared, commit: &str, must_fix: u32, review: &st
 
 /// The one PR `finish` opened and the one comment it posted, after checking it made exactly
 /// those calls, in that order, with the `sbxm/review` status last (issue 317).
-fn pr_and_comment(github: &FakeGitHub) -> (sbxm::github::PrRequest, u32, String) {
+fn pr_and_comment(github: &FakeGitHub) -> (lathe::github::PrRequest, u32, String) {
     let calls = writes(github);
     let [
         GhCall::PrCreate(_, request),
@@ -988,7 +988,7 @@ fn pr_and_comment(github: &FakeGitHub) -> (sbxm::github::PrRequest, u32, String)
 }
 
 /// The one status `finish` posted, as (repo, commit, status).
-fn the_status(github: &FakeGitHub) -> (String, String, sbxm::github::CommitStatus) {
+fn the_status(github: &FakeGitHub) -> (String, String, lathe::github::CommitStatus) {
     let statuses: Vec<_> = github
         .calls()
         .into_iter()
@@ -1036,7 +1036,7 @@ fn a_ready_task_posts_its_in_task_review_on_the_new_pr_naming_the_reviewed_commi
     // PR review round 2, M-1: the proof `task review --pr` goes by, written after the post.
     assert_eq!(record.review.unwrap().posted, Some(commit.clone()));
     assert_eq!(
-        sbxm::task::finish::reviewed_pr_task(&f.env.base_dir(), "o/r", pr),
+        lathe::task::finish::reviewed_pr_task(&f.env.base_dir(), "o/r", pr),
         Some(("issue-41".to_owned(), commit))
     );
 }
@@ -1090,7 +1090,7 @@ fn risk_sections_with(reason: &str) -> String {
 /// A reason whose risk section, once rendered and neutralised, is `len` characters, for a
 /// reason starting with `prefix`, which neutralising makes `neutralised_extra` characters longer.
 fn reason_of_section_len(len: usize, prefix: &str, neutralised_extra: usize) -> String {
-    let one = sbxm::task::risk::render_section(Level::High, &["x".to_owned()]);
+    let one = lathe::task::risk::render_section(Level::High, &["x".to_owned()]);
     let fill =
         len + 1 - one.trim_end().chars().count() - prefix.chars().count() - neutralised_extra;
     format!("{prefix}{}", "x".repeat(fill))
@@ -1120,7 +1120,7 @@ fn a_risk_reason_with_a_closing_reference_is_the_same_neutralised_text_in_the_pr
 
 #[test]
 fn a_risk_section_at_the_cap_once_neutralised_is_whole_and_the_same_in_the_pr_and_its_comment() {
-    let cap = sbxm::task::risk::RISK_CAP;
+    let cap = lathe::task::risk::RISK_CAP;
     let section = risk_sections_with(&reason_of_section_len(cap, "@user fixes #12 ", 2));
     assert_eq!(section.trim_end().chars().count(), cap, "{section}");
     assert!(!section.contains("(cut:"), "{section}");
@@ -1132,7 +1132,7 @@ fn a_risk_section_at_the_cap_once_neutralised_is_whole_and_the_same_in_the_pr_an
 
 #[test]
 fn a_risk_section_one_over_the_cap_once_neutralised_is_cut_the_same_in_the_pr_and_its_comment() {
-    let cap = sbxm::task::risk::RISK_CAP;
+    let cap = lathe::task::risk::RISK_CAP;
     let section = risk_sections_with(&reason_of_section_len(cap + 1, "@user fixes #12 ", 2));
     assert!(
         section.contains(&format!(
@@ -1199,7 +1199,7 @@ fn a_review_that_cannot_be_posted_leaves_the_pr_recorded_and_says_how_to_go_on()
     assert_eq!(record.review.as_ref().unwrap().posted, None);
     let number = url.rsplit('/').next().unwrap().parse().unwrap();
     assert_eq!(
-        sbxm::task::finish::reviewed_pr_task(&f.env.base_dir(), &record.repo, number),
+        lathe::task::finish::reviewed_pr_task(&f.env.base_dir(), &record.repo, number),
         None
     );
 }
@@ -1220,7 +1220,7 @@ fn a_clean_in_task_review_posts_success_on_the_reviewed_commit() {
     pr_and_comment(&github);
     let (repo, sha, status) = the_status(&github);
     assert_eq!((repo.as_str(), sha.as_str()), ("o/r", commit.as_str()));
-    assert_eq!(status.state, sbxm::github::StatusState::Success);
+    assert_eq!(status.state, lathe::github::StatusState::Success);
     assert_eq!(status.context, "sbxm/review");
     // The risk level is the recorded one, and doesn't change the state.
     assert!(
@@ -1246,7 +1246,7 @@ fn a_draft_with_must_fix_left_posts_failure_on_the_reviewed_commit() {
     assert!(done.draft);
     let (_, sha, status) = the_status(&github);
     assert_eq!(sha, commit);
-    assert_eq!(status.state, sbxm::github::StatusState::Failure);
+    assert_eq!(status.state, lathe::github::StatusState::Failure);
     assert!(status.description.starts_with("2 must-fix"), "{status:?}");
 }
 

@@ -1,12 +1,10 @@
 //! Issue 800: `sbxm doctor`'s check for `sbxm task`, the `/tmp` gates of a cloud repo, lives on
 //! the factory side (`task::doctor`) and runs after the sandbox checks, into the same report.
 
-use std::path::{Path, PathBuf};
-
-use assert_cmd::Command;
+use lathe::task::doctor::check_cloud_use;
 use sbxm::backend::FakeBackend;
 use sbxm::commands::doctor;
-use sbxm::task::doctor::check_cloud_use;
+use std::path::{Path, PathBuf};
 
 use crate::common::{self, Env};
 
@@ -96,8 +94,7 @@ fn doctor_task_the_binary_prints_the_tmp_warning_last() {
     let empty = env.tmp.path().join("empty-path");
     std::fs::create_dir_all(&empty).unwrap();
 
-    let output = Command::cargo_bin("sbxm")
-        .unwrap()
+    let output = common::lathe_command()
         .arg("doctor")
         .current_dir(&repo)
         .env("SBXM_CONFIG_DIR", env.config_dir())

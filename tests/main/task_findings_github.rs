@@ -5,9 +5,9 @@
 use std::sync::Mutex;
 
 use anyhow::Result;
-use sbxm::github::fake::{FakeGitHub, GhCall};
-use sbxm::github::gh::{GhBackend, GhRunner};
-use sbxm::github::{GitHubBackend, Issue, IssueRequest};
+use lathe::github::fake::{FakeGitHub, GhCall};
+use lathe::github::gh::{GhBackend, GhRunner};
+use lathe::github::{GitHubBackend, Issue, IssueRequest};
 
 const ISSUE_LIST: &str = include_str!("../../src/github/fixtures/issue-list.json");
 

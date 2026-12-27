@@ -6,12 +6,12 @@
 
 use std::path::Path;
 
-use sbxm::commands::task_states;
-use sbxm::task::machine::{Event, SHOULD_FIX_ROUNDS, STOPS, ShouldFixRound, State, Stop, verdict};
-use sbxm::task::record::{
+use lathe::commands::task_states;
+use lathe::task::machine::{Event, SHOULD_FIX_ROUNDS, STOPS, ShouldFixRound, State, Stop, verdict};
+use lathe::task::record::{
     Kind, NewTask, Process, ProcessProbe, Record, ReviewResult, Stage, Status, Stopped,
 };
-use sbxm::task::resume::{check_can_resume_with, check_should_fix};
+use lathe::task::resume::{check_can_resume_with, check_should_fix};
 
 const T0: u64 = 1_790_000_000;
 

@@ -16,14 +16,14 @@ use std::time::Duration;
 use anyhow::{Result, anyhow};
 use common::Env as TestEnv;
 use common::task_fixture::{Probe, open_issue};
-use sbxm::commands::task_loop::{self, Env, Options, Steps};
-use sbxm::github::MergedPr;
-use sbxm::github::fake::{FakeGitHub, GhCall};
-use sbxm::notify::FakeNotifier;
-use sbxm::run::results::parse_timestamp;
-use sbxm::task::loop_log;
-use sbxm::task::queue::{LockFile, lock_path};
-use sbxm::task::retro;
+use lathe::commands::task_loop::{self, Env, Options, Steps};
+use lathe::github::MergedPr;
+use lathe::github::fake::{FakeGitHub, GhCall};
+use lathe::notify::FakeNotifier;
+use lathe::run::results::parse_timestamp;
+use lathe::task::loop_log;
+use lathe::task::queue::{LockFile, lock_path};
+use lathe::task::retro;
 
 const REPO: &str = "o/r";
 const DAY: u64 = 24 * 60 * 60;
@@ -662,8 +662,8 @@ fn task_loop_retro_due_a_failed_comment_is_one_line_and_the_toast_still_shows() 
 
 // --- The note in the loop's log ---
 
-fn row(issue: u32) -> sbxm::task::queue::Row {
-    sbxm::task::queue::Row {
+fn row(issue: u32) -> lathe::task::queue::Row {
+    lathe::task::queue::Row {
         issue,
         title: "t".into(),
         size: None,
@@ -684,8 +684,8 @@ fn row(issue: u32) -> sbxm::task::queue::Row {
 fn task_loop_retro_due_a_note_is_no_task_row_and_keeps_the_table_whole() {
     let f = fixture();
     let log = loop_log::path(&f.base(), start());
-    sbxm::task::queue::append_note(&log, REPO, "the retro check could not read GitHub").unwrap();
-    assert!(sbxm::task::queue::append_row(&log, REPO, &row(3)).unwrap());
+    lathe::task::queue::append_note(&log, REPO, "the retro check could not read GitHub").unwrap();
+    assert!(lathe::task::queue::append_row(&log, REPO, &row(3)).unwrap());
 
     let text = fs::read_to_string(&log).unwrap();
     let table: Vec<&str> = text.lines().filter(|l| l.starts_with('|')).collect();
@@ -708,7 +708,7 @@ fn task_loop_retro_due_a_note_is_no_task_row_and_keeps_the_table_whole() {
 fn task_loop_retro_due_an_earlier_log_with_only_a_note_is_marked_not_posted() {
     let f = fixture();
     let earlier = loop_log::path(&f.base(), start() - DAY);
-    sbxm::task::queue::append_note(&earlier, REPO, "the retro check could not read GitHub")
+    lathe::task::queue::append_note(&earlier, REPO, "the retro check could not read GitHub")
         .unwrap();
     let gh = github(Vec::new());
     let own = loop_log::path(&f.base(), start());

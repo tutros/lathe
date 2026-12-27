@@ -10,9 +10,9 @@ use common::cloud_task::{CLEAN, cloud_backend, spec, task_record, task_run, work
 use common::task_fixture::{
     CLAUDE_DONE, Play, Probe, backend, fixture, fixture_with, ok, play, worked_task,
 };
+use lathe::task::finish::{plan_removal, remove, remove_with_sleep};
+use lathe::task::record;
 use sbxm::backend::{FakeBackend, Location, SandboxInfo};
-use sbxm::task::finish::{plan_removal, remove, remove_with_sleep};
-use sbxm::task::record;
 
 const UNAVAILABLE: &str = "error: sandbox temporarily unavailable, try again";
 

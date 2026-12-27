@@ -13,13 +13,13 @@ use std::path::{Path, PathBuf};
 
 use common::git_trace::traced;
 use common::{Env, git, task_fixture};
+use lathe::github::fake::FakeGitHub;
+use lathe::task::pipeline;
+use lathe::task::record;
+use lathe::task::stale_lock::BRANCH_CHANGED;
 use sbxm::backend::FakeBackend;
 use sbxm::commands::{new, template_build};
-use sbxm::github::fake::FakeGitHub;
 use sbxm::harness::Harness;
-use sbxm::task::pipeline;
-use sbxm::task::record;
-use sbxm::task::stale_lock::BRANCH_CHANGED;
 
 const PROFILE: &str = "[network]\n\
      allow = [\"archive.ubuntu.com\"]\n\
@@ -93,7 +93,7 @@ fn build_warm(env: &Env, backend: &FakeBackend, repo: &Path, harness: Harness) {
         },
         backend,
         &record::SystemProbe,
-        &sbxm::task::TemplateTasks,
+        &lathe::task::TemplateTasks,
         &mut Vec::new(),
         &mut Vec::new(),
     )

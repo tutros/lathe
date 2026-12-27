@@ -11,12 +11,12 @@ use common::task_fixture::{
     CLAUDE_DONE, Fixture, Play, Probe, backend, ctx, fixture, issue_text, ok, play, source,
     worked_task,
 };
-use sbxm::commands::task_finish::{Options, Target, run};
-use sbxm::github::fake::{FakeGitHub, GhCall};
-use sbxm::github::{ListedPr, PrRequest, PrState};
-use sbxm::task::closes::leaves_open;
-use sbxm::task::pipeline::{self, Prepared};
-use sbxm::task::record::{self, Process, Stage, Status};
+use lathe::commands::task_finish::{Options, Target, run};
+use lathe::github::fake::{FakeGitHub, GhCall};
+use lathe::github::{ListedPr, PrRequest, PrState};
+use lathe::task::closes::leaves_open;
+use lathe::task::pipeline::{self, Prepared};
+use lathe::task::record::{self, Process, Stage, Status};
 
 /// `gh issue view` output with `body` under its header.
 fn issue(body: &str) -> String {

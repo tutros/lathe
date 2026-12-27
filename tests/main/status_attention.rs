@@ -10,23 +10,23 @@ use std::io::Write;
 use std::path::Path;
 
 use common::Env as TestEnv;
-use sbxm::backend::{FakeBackend, Location};
-use sbxm::commands::status::{self, Env, LoopSource};
-use sbxm::commands::task_loop;
-use sbxm::github::fake::FakeGitHub;
-use sbxm::github::{PrInfo, PrState};
-use sbxm::run::results::format_timestamp;
-use sbxm::status::looping::{self, Jobs, Lock, View};
-use sbxm::status::tasks::{self, Parked, TaskRow, TaskTime, Workflow};
-use sbxm::task::loop_pause;
-use sbxm::task::outcome::{self, Outcome};
-use sbxm::task::pipeline::Prepared;
-use sbxm::task::queue::{LOOP_HOOK, LockFile, lock_path};
-use sbxm::task::record::{
+use lathe::commands::status::{self, Env, LoopSource};
+use lathe::commands::task_loop;
+use lathe::github::fake::FakeGitHub;
+use lathe::github::{PrInfo, PrState};
+use lathe::run::results::format_timestamp;
+use lathe::status::looping::{self, Jobs, Lock, View};
+use lathe::status::tasks::{self, Parked, TaskRow, TaskTime, Workflow};
+use lathe::task::loop_pause;
+use lathe::task::outcome::{self, Outcome};
+use lathe::task::pipeline::Prepared;
+use lathe::task::queue::{LOOP_HOOK, LockFile, lock_path};
+use lathe::task::record::{
     self, Kind, NewTask, PrBranch, Process, ProcessProbe, Record, ReviewResult, SandboxLife,
     SandboxRole, Stage, Status,
 };
-use sbxm::task::risk::Level;
+use lathe::task::risk::Level;
+use sbxm::backend::{FakeBackend, Location};
 
 const REPO: &str = "o/r";
 const T0: u64 = 1_790_000_000;
@@ -220,7 +220,7 @@ fn a_parked_task_with_must_fix_findings_names_their_next_step() {
         must_fix: 2,
         full: true,
         repeat: false,
-        risk: sbxm::task::risk::Level::Medium,
+        risk: lathe::task::risk::Level::Medium,
         risk_reasons: vec![],
         not_run: None,
     });
@@ -333,7 +333,8 @@ fn a_task_parked_by_the_workflow_guard_names_the_files_and_the_push_by_hand_befo
     let repo_git = prepared.meta.join("repo.git");
     let github = FakeGitHub::default();
     // The guard refuses the finish, so the task stays parked.
-    let refused = sbxm::task::finish::finish(&b, "issue-41", &github, &common::task_fixture::Probe);
+    let refused =
+        lathe::task::finish::finish(&b, "issue-41", &github, &common::task_fixture::Probe);
     assert!(format!("{:#}", refused.unwrap_err()).contains(WORKFLOW));
 
     let rows = tasks::rows(&b, &Probe(None)).unwrap();
@@ -362,7 +363,7 @@ fn a_task_parked_by_the_workflow_guard_names_the_files_and_the_push_by_hand_befo
     // Doing what the line says: the push by hand, then the finish, which now opens the PR.
     common::git(&repo_git, &["push", "--quiet", "origin", "issue-41"]);
     let done =
-        sbxm::task::finish::finish(&b, "issue-41", &github, &common::task_fixture::Probe).unwrap();
+        lathe::task::finish::finish(&b, "issue-41", &github, &common::task_fixture::Probe).unwrap();
     assert!(done.branch_adopted.is_some(), "{done:?}");
 }
 
@@ -431,8 +432,7 @@ fn the_dashboard_names_a_parked_tasks_checkout_and_config_dir_as_the_run_hints_d
     let elsewhere = env.tmp.path().join("elsewhere");
     fs::create_dir_all(&elsewhere).unwrap();
 
-    let output = assert_cmd::Command::cargo_bin("sbxm")
-        .unwrap()
+    let output = common::lathe_command()
         .current_dir(&elsewhere)
         .env("SBXM_CONFIG_DIR", env.config_dir())
         .arg("status")
@@ -770,8 +770,8 @@ fn loops_child(number: u32, stage: Stage, status: Status) -> Record {
     rec
 }
 
-fn quiet_disk() -> sbxm::status::footer::Disk {
-    sbxm::status::footer::Disk {
+fn quiet_disk() -> lathe::status::footer::Disk {
+    lathe::status::footer::Disk {
         free_space: |_| Ok(40 * 1024 * 1024 * 1024),
         same_drive: |_, _| true,
         state_dir: Some(std::path::PathBuf::from("/state")),
@@ -923,7 +923,7 @@ fn a_dead_loop_was_last_seen_at_its_logs_last_write_when_that_is_later() {
     let b = base.base_dir();
     write_loop_lock(&b);
     touch(&lock_path(&b), LOOP_START + 10);
-    let log = sbxm::task::loop_log::path(&b, LOOP_START);
+    let log = lathe::task::loop_log::path(&b, LOOP_START);
     fs::create_dir_all(log.parent().unwrap()).unwrap();
     fs::write(&log, "| row |\n").unwrap();
     touch(&log, LOOP_START + 500);
@@ -951,7 +951,7 @@ fn a_child_the_dead_loop_had_adopted_is_left_too() {
         issues: Vec::new(),
         cap: None,
         progress: None,
-        adopted: vec![sbxm::task::queue::AdoptedChild {
+        adopted: vec![lathe::task::queue::AdoptedChild {
             issue: 15,
             owner: earlier.clone(),
         }],
@@ -1006,7 +1006,7 @@ fn write_idle_lock(base: &Path, began: Option<u64>) {
     fs::write(path, serde_json::to_string(&file).unwrap()).unwrap();
 }
 
-const POLL: u64 = sbxm::commands::task_loop::PAUSE_POLL.as_secs();
+const POLL: u64 = lathe::commands::task_loop::PAUSE_POLL.as_secs();
 
 #[test]
 fn an_idle_loop_says_when_it_next_looks_for_work() {
@@ -1123,7 +1123,7 @@ impl task_loop::Steps for IdleSteps {
     }
 
     fn rm_merged(&self, _: &mut dyn Write, _: &mut dyn Write) -> anyhow::Result<()> {
-        let running = sbxm::task::jobs::running_dir(&self.base);
+        let running = lathe::task::jobs::running_dir(&self.base);
         if fs::read_dir(&running).is_ok_and(|mut entries| entries.next().is_some()) {
             self.during_job.borrow_mut().push(idle_check(&self.base));
         }
@@ -1184,7 +1184,7 @@ fn idle_waits_are_written(cloud_slots: Option<u32>) {
         clock.set(clock.get() + d.as_secs());
         match seen.borrow().len() {
             1 => {
-                let queue = sbxm::task::jobs::queue_dir(&b);
+                let queue = lathe::task::jobs::queue_dir(&b);
                 fs::create_dir_all(&queue).unwrap();
                 fs::write(queue.join("a.json"), r#"{"kind": "rm-merged"}"#).unwrap();
             }

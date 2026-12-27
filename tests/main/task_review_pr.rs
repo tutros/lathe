@@ -11,14 +11,14 @@ use common::task_fixture::{
     CODEX_DONE, Fixture, Probe, add_pr_head, ctx, ctx_with_host, fixture_with, issue_text, ok,
     play_reviews, source,
 };
+use lathe::commands::task_review::{Options, Target, run};
+use lathe::github::fake::{FakeGitHub, GhCall};
+use lathe::github::{PrInfo, PrState};
+use lathe::task::gates::FakeHostRunner;
+use lathe::task::pipeline::{self, PrReview, Prepared};
+use lathe::task::record::{self, Stage, Status};
+use lathe::task::review;
 use sbxm::backend::{ExecOutput, FakeBackend};
-use sbxm::commands::task_review::{Options, Target, run};
-use sbxm::github::fake::{FakeGitHub, GhCall};
-use sbxm::github::{PrInfo, PrState};
-use sbxm::task::gates::FakeHostRunner;
-use sbxm::task::pipeline::{self, PrReview, Prepared};
-use sbxm::task::record::{self, Stage, Status};
-use sbxm::task::review;
 
 const CLEAN: &str = "Must-fix findings: 0\n\nNothing found.\n";
 const ONE: &str = "Must-fix findings: 1\n\n## Must fix\n\n### M-1 - pr.txt:1 is wrong.\n";
@@ -364,7 +364,7 @@ fn the_sandbox_gates_run_inside_the_reviewers_sandbox_before_the_reviewer_does()
     assert_eq!(
         execs[gate].1.workdir.as_deref(),
         Some(
-            sbxm::run::orchestrate::in_sandbox_path(
+            lathe::run::orchestrate::in_sandbox_path(
                 &f.env.base_dir().join("tasks").join("pr-7-review")
             )
             .as_path()
@@ -544,7 +544,7 @@ fn a_failed_post_keeps_the_review_and_says_where_it_is() {
     assert!(!report.posted);
     assert_eq!(
         report.reviewed.as_ref().map(|r| r.risk),
-        Some(sbxm::task::risk::Level::Unknown),
+        Some(lathe::task::risk::Level::Unknown),
         "{report:?}"
     );
     let message = format!("{:#}", report.post_error.expect("a post error"));
@@ -558,7 +558,7 @@ fn a_failed_post_keeps_the_review_and_says_where_it_is() {
     assert_eq!((record.stage, record.status), (Stage::Ready, Status::Ok));
     assert_eq!(
         record.review.as_ref().map(|r| r.risk),
-        Some(sbxm::task::risk::Level::Unknown)
+        Some(lathe::task::risk::Level::Unknown)
     );
     assert!(
         record.notes.iter().any(|n| n.contains("not posted")),
@@ -1244,7 +1244,7 @@ fn a_pr_reviews_risk_level_and_reasons_are_recorded() {
     .unwrap();
 
     let result = saved(&f).review.unwrap();
-    assert_eq!(result.risk, sbxm::task::risk::Level::Medium);
+    assert_eq!(result.risk, lathe::task::risk::Level::Medium);
     assert_eq!(result.risk_reasons, ["a behavior change in one area"]);
 }
 
@@ -1474,7 +1474,7 @@ fn prepared_on_head(f: &Fixture, backend: &FakeBackend, github: &FakeGitHub) -> 
 }
 
 /// The statuses posted, as (repo, commit, status).
-fn statuses(github: &FakeGitHub) -> Vec<(String, String, sbxm::github::CommitStatus)> {
+fn statuses(github: &FakeGitHub) -> Vec<(String, String, lathe::github::CommitStatus)> {
     github
         .calls()
         .into_iter()
@@ -1508,7 +1508,7 @@ fn a_clean_review_posts_success_on_the_reviewed_commit_after_its_comment() {
     assert_eq!((repo.as_str(), sha.as_str()), ("o/r", reviewed.as_str()));
     // The PR's head as GitHub reports it now is another commit: it gets no status.
     assert_ne!(sha, pr().head_oid);
-    assert_eq!(status.state, sbxm::github::StatusState::Success);
+    assert_eq!(status.state, lathe::github::StatusState::Success);
     assert_eq!(status.context, "sbxm/review");
     assert!(
         status
@@ -1545,7 +1545,7 @@ fn a_review_with_must_fix_posts_failure_on_the_reviewed_commit() {
     let reviewed = saved(&f).review.unwrap().commit.unwrap();
     let [(_, sha, status)] = statuses(&github).try_into().unwrap();
     assert_eq!(sha, reviewed);
-    assert_eq!(status.state, sbxm::github::StatusState::Failure);
+    assert_eq!(status.state, lathe::github::StatusState::Failure);
     assert!(status.description.starts_with("1 must-fix"), "{status:?}");
 }
 
@@ -1631,7 +1631,7 @@ fn assert_rescoped_and_posted(
     assert_eq!(scopes, [line.as_str()], "{comment}");
     let [(_, sha, status)] = statuses(github).try_into().unwrap();
     assert_eq!(sha, reviewed);
-    assert_eq!(status.state, sbxm::github::StatusState::Success);
+    assert_eq!(status.state, lathe::github::StatusState::Success);
 }
 
 /// Review M-1 still holds for a review sbxm saved for another commit (`task_finish_cmd.rs`); a
@@ -1677,7 +1677,7 @@ fn a_scope_ending_in_the_reviewed_commits_abbreviation_still_posts_on_the_full_c
 
     let [(_, sha, status)] = statuses(&github).try_into().unwrap();
     assert_eq!(sha, head);
-    assert_eq!(status.state, sbxm::github::StatusState::Success);
+    assert_eq!(status.state, lathe::github::StatusState::Success);
 }
 
 #[test]

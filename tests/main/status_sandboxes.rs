@@ -5,10 +5,10 @@ use std::fs;
 use std::path::Path;
 use std::time::Duration;
 
+use lathe::commands::status::{self, Env};
+use lathe::status::sandboxes::{self, Local, Owner};
+use lathe::task::record::ProcessProbe;
 use sbxm::backend::{FakeBackend, SandboxDetail, SandboxInfo};
-use sbxm::commands::status::{self, Env};
-use sbxm::status::sandboxes::{self, Local, Owner};
-use sbxm::task::record::ProcessProbe;
 
 /// 2026-09-21T14:13:20Z.
 const T0: u64 = 1_790_000_000;
@@ -106,10 +106,10 @@ fn a_runs_judge_and_jev_sandboxes_belong_to_it_and_without_its_folder_are_orphan
     assert_eq!(owner("sbxm-run-20261105-120000-jev-2"), run);
     // The names the run commands make, not copies of them.
     assert_eq!(
-        owner(&sbxm::run::sandbox_name("20261105-120000", "3", 1)),
+        owner(&lathe::run::sandbox_name("20261105-120000", "3", 1)),
         run
     );
-    assert_eq!(owner(&sbxm::eval::jev::names("20261105-120000", 1).0), run);
+    assert_eq!(owner(&lathe::eval::jev::names("20261105-120000", 1).0), run);
     // No run folder, or a part no run sandbox has, or no repeat: orphans.
     assert_eq!(owner("sbxm-run-20261105-130000-judge-0"), Owner::Orphan);
     assert_eq!(owner("sbxm-run-20261105-120000-jury-0"), Owner::Orphan);
@@ -301,8 +301,8 @@ fn read_turns_a_failing_list_into_its_first_line() {
 }
 
 /// A footer that reads no real drive: 40 GiB free, the state folder on `base_dir`'s drive.
-fn quiet_disk() -> sbxm::status::footer::Disk {
-    sbxm::status::footer::Disk {
+fn quiet_disk() -> lathe::status::footer::Disk {
+    lathe::status::footer::Disk {
         free_space: |_| Ok(40 * 1024 * 1024 * 1024),
         same_drive: |_, _| true,
         state_dir: Some(std::path::PathBuf::from("/state")),

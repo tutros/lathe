@@ -9,9 +9,9 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use common::task_fixture::{Fixture, Probe, fixture, ready_spec_task, ready_spec_task_with};
-use sbxm::commands::task_finish::{Options, Target, run};
-use sbxm::github::fake::FakeGitHub;
-use sbxm::task::record::{self, Record, Stage, Status, Stopped};
+use lathe::commands::task_finish::{Options, Target, run};
+use lathe::github::fake::FakeGitHub;
+use lathe::task::record::{self, Record, Stage, Status, Stopped};
 
 fn repo_root(f: &Fixture) -> PathBuf {
     f.env.tmp.path().join("target-repo")
@@ -235,8 +235,7 @@ fn a_branch_that_changes_a_workflow_is_refused_before_the_push() {
 #[test]
 fn push_unresolved_needs_spec() {
     let env = common::Env::new();
-    let output = assert_cmd::Command::cargo_bin("sbxm")
-        .unwrap()
+    let output = common::lathe_command()
         .env("SBXM_CONFIG_DIR", env.config_dir())
         .args(["task", "finish", "--issue", "1", "--push-unresolved"])
         .output()

@@ -7,13 +7,13 @@ use crate::common;
 use std::path::{Path, PathBuf};
 
 use common::{Env as TestEnv, toml_path};
+use lathe::commands::status::{self, Env, LoopSource};
+use lathe::github::fake::FakeGitHub;
+use lathe::status::footer::{self, Disk, Drive, Holds, Line};
+use lathe::task::record::ProcessProbe;
 use sbxm::backend::FakeBackend;
-use sbxm::commands::status::{self, Env, LoopSource};
 use sbxm::config::GlobalConfig;
 use sbxm::disk::{DEFAULT_MIN_FREE, describe};
-use sbxm::github::fake::FakeGitHub;
-use sbxm::status::footer::{self, Disk, Drive, Holds, Line};
-use sbxm::task::record::ProcessProbe;
 
 const GIB: u64 = 1024 * 1024 * 1024;
 const T0: u64 = 1_790_000_000;
@@ -290,8 +290,7 @@ fn the_cli_warns_under_min_free_disk_on_the_state_drive() {
         toml_path(&state)
     ));
 
-    let output = assert_cmd::Command::cargo_bin("sbxm")
-        .unwrap()
+    let output = common::lathe_command()
         .env("SBXM_CONFIG_DIR", env.config_dir())
         .args(["status"])
         .output()

@@ -16,14 +16,14 @@ use anyhow::{Result, anyhow};
 use assert_cmd::Command;
 use common::Env as TestEnv;
 use common::task_fixture::{Probe, issue_text, ready_open_issue};
-use sbxm::commands::task_loop::{self, Env, Options, Steps};
-use sbxm::github::fake::{FakeGitHub, GhCall};
-use sbxm::github::gh::{GhBackend, GhRunner};
-use sbxm::github::{GitHubBackend, Mergeable, PrInfo, PrState, RunStatus, WorkflowRun};
-use sbxm::status::looping::{self, Lock, View};
-use sbxm::task::loop_pause::{self, Pause, State};
-use sbxm::task::record::{self, Kind, NewTask, Process, Record, ReviewResult, Stage, Status};
-use sbxm::task::risk::Level;
+use lathe::commands::task_loop::{self, Env, Options, Steps};
+use lathe::github::fake::{FakeGitHub, GhCall};
+use lathe::github::gh::{GhBackend, GhRunner};
+use lathe::github::{GitHubBackend, Mergeable, PrInfo, PrState, RunStatus, WorkflowRun};
+use lathe::status::looping::{self, Lock, View};
+use lathe::task::loop_pause::{self, Pause, State};
+use lathe::task::record::{self, Kind, NewTask, Process, Record, ReviewResult, Stage, Status};
+use lathe::task::risk::Level;
 
 const REPO: &str = "o/r";
 const READY: &str = "ready-for-worker";
@@ -691,7 +691,7 @@ fn a_pause_the_user_cleared_is_not_set_again_for_the_same_run() {
 // --- `--clear-pause` ---
 
 fn sbxm(f: &Fixture) -> Command {
-    let mut cmd = Command::cargo_bin("sbxm").unwrap();
+    let mut cmd = common::lathe_command();
     cmd.env("SBXM_CONFIG_DIR", f.env.config_dir())
         .current_dir(&f.repo_root);
     cmd

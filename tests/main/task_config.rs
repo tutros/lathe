@@ -6,8 +6,8 @@ use std::fs;
 use std::path::Path;
 use std::time::Duration;
 
+use lathe::task::config::{FILE_NAME, Sink, TaskConfig};
 use sbxm::harness::Harness;
-use sbxm::task::config::{FILE_NAME, Sink, TaskConfig};
 use tempfile::TempDir;
 
 const MINIMAL: &str = "[sandbox]\nprofile = \"sbxm-dev\"\n";
@@ -56,7 +56,7 @@ fn a_minimal_file_gets_the_code_defaults() {
     );
     assert_eq!(config.gates.timeout, Duration::from_secs(20 * 60));
     assert_eq!(config.prompts.worker, None);
-    assert_eq!(config.risk.len(), sbxm::task::risk::built_in_rules().len());
+    assert_eq!(config.risk.len(), lathe::task::risk::built_in_rules().len());
     assert!(config.warnings.is_empty());
 }
 
@@ -121,7 +121,7 @@ high = ["src/git.rs"]
         Some(dir.path().join("prompts").join("worker.md"))
     );
     assert_eq!(config.prompts.reviewer, None);
-    use sbxm::task::risk::{Level, floor};
+    use lathe::task::risk::{Level, floor};
     assert_eq!(
         floor(&["custom-pattern".to_owned()], &config.risk).0,
         Level::Medium
@@ -441,7 +441,7 @@ fn an_unknown_sink_or_finish_key_is_an_error_naming_the_file() {
 /// Issue 123 (decision 176(d)): `[risk]` adds to, or replaces, the built-in path-rule floor.
 #[test]
 fn risk_defaults_to_the_built_in_rules_only() {
-    use sbxm::task::risk::{self, Level, floor};
+    use lathe::task::risk::{self, Level, floor};
 
     let dir = repo(MINIMAL, true);
     let config = TaskConfig::load(dir.path()).unwrap();
@@ -452,7 +452,7 @@ fn risk_defaults_to_the_built_in_rules_only() {
 
 #[test]
 fn risk_entries_add_to_the_built_in_rules_by_default() {
-    use sbxm::task::risk::{Level, floor};
+    use lathe::task::risk::{Level, floor};
 
     let dir = repo(
         &format!("{MINIMAL}\n[risk]\nhigh = [\"src/git.rs\"]\n"),
@@ -471,7 +471,7 @@ fn risk_entries_add_to_the_built_in_rules_by_default() {
 /// the medium match.
 #[test]
 fn overlapping_medium_and_high_risk_patterns_keep_the_high_reason() {
-    use sbxm::task::risk::{Level, floor};
+    use lathe::task::risk::{Level, floor};
 
     let dir = repo(
         &format!("{MINIMAL}\n[risk]\nmedium = [\"src/\"]\nhigh = [\"src/git.rs\"]\n"),
@@ -486,7 +486,7 @@ fn overlapping_medium_and_high_risk_patterns_keep_the_high_reason() {
 
 #[test]
 fn risk_replace_drops_the_built_in_rules() {
-    use sbxm::task::risk::{Level, floor};
+    use lathe::task::risk::{Level, floor};
 
     let dir = repo(
         &format!("{MINIMAL}\n[risk]\nreplace = true\nmedium = [\"only-this\"]\n"),
@@ -501,7 +501,7 @@ fn risk_replace_drops_the_built_in_rules() {
 
 #[test]
 fn risk_patterns_are_matched_case_insensitively() {
-    use sbxm::task::risk::{Level, floor};
+    use lathe::task::risk::{Level, floor};
 
     let dir = repo(
         &format!("{MINIMAL}\n[risk]\nreplace = true\nhigh = [\"SRC/GIT.RS\"]\n"),
@@ -611,7 +611,7 @@ fn a_loop_wait_that_isnt_a_duration_names_its_key() {
 
 #[test]
 fn this_repos_own_file_loads_with_the_loop_defaults() {
-    let config = TaskConfig::load(Path::new(env!("CARGO_MANIFEST_DIR"))).unwrap();
+    let config = TaskConfig::load(common::repo_root()).unwrap();
     assert_eq!(config.task_loop.usage_wait, Duration::from_secs(30 * 60));
     assert_eq!(
         config.task_loop.usage_wait_total,

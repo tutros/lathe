@@ -2,11 +2,11 @@
 //! gave the reviewer, replacing any the reviewer wrote, so a typo in commits sbxm already knows
 //! can't keep the `sbxm/review` status from being posted.
 
-use sbxm::github::StatusState;
-use sbxm::github::fake::{FakeGitHub, GhCall};
-use sbxm::task::pipeline::{StatusInput, post_status};
-use sbxm::task::review::{check_scope_end, with_scope};
-use sbxm::task::risk::Level;
+use lathe::github::StatusState;
+use lathe::github::fake::{FakeGitHub, GhCall};
+use lathe::task::pipeline::{StatusInput, post_status};
+use lathe::task::review::{check_scope_end, with_scope};
+use lathe::task::risk::Level;
 
 const BASE: &str = "dd5587cb721bccab6d07e046ace75309c4f539c5";
 const HEAD: &str = "8919ef53358e21138b676e611e5418e37d3c0e7d";
@@ -157,5 +157,5 @@ fn a_scope_line_before_the_must_fix_count_is_left_so_the_review_is_still_refused
     let typed = format!("Scope: `{BASE}..{HEAD}`\nMust-fix findings: 0\n\nNothing.\n");
     let text = with_scope(&typed, BASE, HEAD);
     assert!(text.starts_with("Scope: "), "{text}");
-    assert_eq!(sbxm::task::review::must_fix_count(&text), None);
+    assert_eq!(lathe::task::review::must_fix_count(&text), None);
 }

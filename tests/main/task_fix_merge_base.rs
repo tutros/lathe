@@ -14,16 +14,16 @@ use common::git;
 use common::task_fixture::{
     CLAUDE_DONE, CODEX_DONE, Fixture, Probe, fixture_with, is_bundle, is_headless, ok, play_reviews,
 };
+use lathe::commands::task_fix::{Options, run};
+use lathe::github::fake::FakeGitHub;
+use lathe::github::{PrComment, PrInfo, PrState};
+use lathe::task::config::Prompts;
+use lathe::task::gates::FakeHostRunner;
+use lathe::task::prompts::{self, Role};
+use lathe::task::record;
+use lathe::task::repo::Identity;
+use lathe::task::review::pr_comment;
 use sbxm::backend::{ExecOutput, FakeBackend};
-use sbxm::commands::task_fix::{Options, run};
-use sbxm::github::fake::FakeGitHub;
-use sbxm::github::{PrComment, PrInfo, PrState};
-use sbxm::task::config::Prompts;
-use sbxm::task::gates::FakeHostRunner;
-use sbxm::task::prompts::{self, Role};
-use sbxm::task::record;
-use sbxm::task::repo::Identity;
-use sbxm::task::review::pr_comment;
 
 fn config() -> Fixture {
     fixture_with(
@@ -335,7 +335,8 @@ fn every_worker_prompt_keeps_new_tests_and_decisions_out_of_shared_ends() {
             assert!(text.contains(part), "{role:?}: {part}");
         }
     }
-    let skill = include_str!("../../.claude/skills/sdlc-issue-flow/SKILL.md").replace("\r\n", "\n");
+    let skill = common::repo_root().join(".claude/skills/sdlc-issue-flow/SKILL.md");
+    let skill = fs::read_to_string(skill).unwrap().replace("\r\n", "\n");
     for part in [
         "Decision 292: reserve the number of any decision the issue adds now",
         "never appended at the end of a shared\n  test file",
@@ -589,7 +590,7 @@ fn warm_from(f: &Fixture, backend: &FakeBackend, main: &Path) {
             },
             backend,
             &Probe,
-            &sbxm::task::TemplateTasks,
+            &lathe::task::TemplateTasks,
             &mut Vec::new(),
             &mut Vec::new(),
         )
@@ -722,7 +723,7 @@ fn a_strict_fix_of_a_pr_that_changed_the_lock_itself_is_handed_back_before_gates
 
     let err = format!("{:#}", result.unwrap_err());
     assert!(
-        err.contains(sbxm::task::stale_lock::BRANCH_CHANGED) && err.contains("Needs a decision"),
+        err.contains(lathe::task::stale_lock::BRANCH_CHANGED) && err.contains("Needs a decision"),
         "{err}"
     );
     assert!(

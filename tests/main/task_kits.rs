@@ -4,9 +4,9 @@
 use crate::common;
 
 use common::Env;
+use lathe::run::kits::{self, Overrides};
 use sbxm::backend::FakeBackend;
 use sbxm::harness::Harness;
-use sbxm::run::kits::{self, Overrides};
 
 fn root(env: &Env) -> std::path::PathBuf {
     env.base_dir()

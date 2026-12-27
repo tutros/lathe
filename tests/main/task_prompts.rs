@@ -4,8 +4,8 @@
 
 use std::fs;
 
-use sbxm::task::config::Prompts;
-use sbxm::task::prompts::{self, Role};
+use lathe::task::config::Prompts;
+use lathe::task::prompts::{self, Role};
 
 #[test]
 fn placeholders_are_replaced_by_their_values() {

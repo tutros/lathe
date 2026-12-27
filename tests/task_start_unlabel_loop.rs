@@ -7,10 +7,10 @@ mod common;
 use common::task_fixture::{
     CLAUDE_DONE, Play, Probe, backend, fixture, issue_text, ok, open_issue, play_tasks, source,
 };
-use sbxm::commands::task_start;
-use sbxm::github::fake::{FakeGitHub, GhCall};
-use sbxm::task::record::{self, Process};
-use sbxm::task::repo::Identity;
+use lathe::commands::task_start;
+use lathe::github::fake::{FakeGitHub, GhCall};
+use lathe::task::record::{self, Process};
+use lathe::task::repo::Identity;
 
 #[test]
 fn a_start_the_loop_runs_leaves_the_label_to_the_loop() {

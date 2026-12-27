@@ -14,14 +14,14 @@ mod commands {
     use std::path::PathBuf;
 
     use anyhow::Result;
+    use lathe::commands::task_loop::child::{Child, Exit, Running, Spawner};
+    use lathe::commands::task_loop::{JobStep, PhaseEnd, Started, Steps, TaskSteps};
+    use lathe::github::fake::FakeGitHub;
+    use lathe::github::{PrInfo, PrState};
+    use lathe::task::gates::FakeHostRunner;
+    use lathe::task::outcome::{self, Kind, Outcome};
     use sbxm::backend::{FakeBackend, Location};
-    use sbxm::commands::task_loop::child::{Child, Exit, Running, Spawner};
-    use sbxm::commands::task_loop::{JobStep, PhaseEnd, Started, Steps, TaskSteps};
-    use sbxm::github::fake::FakeGitHub;
-    use sbxm::github::{PrInfo, PrState};
     use sbxm::harness::Harness;
-    use sbxm::task::gates::FakeHostRunner;
-    use sbxm::task::outcome::{self, Kind, Outcome};
 
     use super::common;
     use super::common::task_fixture::Probe;
@@ -294,16 +294,15 @@ mod commands {
 
 mod real_binary {
     use std::fs;
-    use std::path::PathBuf;
     use std::time::{Duration, Instant};
 
+    use lathe::commands::task_loop::child::ChildSpawner;
+    use lathe::commands::task_loop::{JobStep, PhaseEnd, Steps, TaskSteps};
+    use lathe::github::fake::FakeGitHub;
+    use lathe::task::gates::FakeHostRunner;
+    use lathe::task::outcome::{self, Kind};
     use sbxm::backend::{FakeBackend, Location};
-    use sbxm::commands::task_loop::child::ChildSpawner;
-    use sbxm::commands::task_loop::{JobStep, PhaseEnd, Steps, TaskSteps};
-    use sbxm::github::fake::FakeGitHub;
     use sbxm::harness::Harness;
-    use sbxm::task::gates::FakeHostRunner;
-    use sbxm::task::outcome::{self, Kind};
 
     use super::common;
     use super::common::task_fixture::Probe;
@@ -318,7 +317,7 @@ mod real_binary {
             FakeBackend::default(),
             FakeHostRunner::default(),
         );
-        let spawner = ChildSpawner::new(PathBuf::from(env!("CARGO_BIN_EXE_sbxm")));
+        let spawner = ChildSpawner::new(common::lathe_exe());
         let config_dir = env.config_dir();
         let steps = TaskSteps {
             config_dir: &config_dir,
@@ -375,12 +374,14 @@ mod play {
     use std::time::Duration;
 
     use anyhow::{Result, anyhow};
+    use lathe::commands::task_loop::{
+        self, Env, JobStep, Options, Phase, PhaseEnd, Started, Steps,
+    };
+    use lathe::github::fake::FakeGitHub;
+    use lathe::github::{PrInfo, PrState};
+    use lathe::task::outcome::{Kind, Outcome};
+    use lathe::task::record::{self, NewTask, Process, Record, ReviewResult, Stage, Status};
     use sbxm::backend::Location;
-    use sbxm::commands::task_loop::{self, Env, JobStep, Options, Phase, PhaseEnd, Started, Steps};
-    use sbxm::github::fake::FakeGitHub;
-    use sbxm::github::{PrInfo, PrState};
-    use sbxm::task::outcome::{Kind, Outcome};
-    use sbxm::task::record::{self, NewTask, Process, Record, ReviewResult, Stage, Status};
 
     use super::common;
     use super::common::task_fixture::{Probe, issue_text, ready_open_issue};
@@ -805,7 +806,7 @@ mod play {
 
         /// Queues job file `name`; `order` sets its modified time, so jobs run in its order.
         pub fn queue(&self, name: &str, text: &str, order: u64) {
-            let queue = sbxm::task::jobs::queue_dir(&self.base());
+            let queue = lathe::task::jobs::queue_dir(&self.base());
             fs::create_dir_all(&queue).unwrap();
             let path = queue.join(name);
             fs::write(&path, text).unwrap();
@@ -819,7 +820,7 @@ mod play {
         }
 
         pub fn queued(&self, name: &str) -> bool {
-            sbxm::task::jobs::queue_dir(&self.base())
+            lathe::task::jobs::queue_dir(&self.base())
                 .join(name)
                 .is_file()
         }
@@ -946,9 +947,9 @@ mod play {
 // --- resolves ---
 
 mod resolves {
+    use lathe::github::Mergeable;
+    use lathe::task::outcome::Kind;
     use sbxm::backend::Location;
-    use sbxm::github::Mergeable;
-    use sbxm::task::outcome::Kind;
 
     use super::play::*;
 
@@ -1039,9 +1040,9 @@ mod resolves {
 // --- log-fixes ---
 
 mod log_fixes {
+    use lathe::github::{Mergeable, RunStatus, WorkflowRun};
+    use lathe::task::outcome::Kind;
     use sbxm::backend::Location;
-    use sbxm::github::{Mergeable, RunStatus, WorkflowRun};
-    use sbxm::task::outcome::Kind;
 
     use super::play::*;
 
@@ -1049,15 +1050,15 @@ mod log_fixes {
     const PR_HEAD: &str = "fedcba9876543210fedcba9876543210fedcba98";
 
     /// PR 150 at [`PR_HEAD`].
-    fn pr150() -> sbxm::github::PrInfo {
-        sbxm::github::PrInfo {
+    fn pr150() -> lathe::github::PrInfo {
+        lathe::github::PrInfo {
             head_oid: PR_HEAD.into(),
             ..pr(150)
         }
     }
 
     /// PR 150's run on [`PR_HEAD`], failed again after its re-run.
-    fn failed_twice(gh: &sbxm::github::fake::FakeGitHub) {
+    fn failed_twice(gh: &lathe::github::fake::FakeGitHub) {
         gh.set_runs(
             PR_HEAD,
             vec![WorkflowRun {
@@ -1133,9 +1134,9 @@ mod log_fixes {
 mod queued {
     use std::cell::RefCell;
 
+    use lathe::github::{GitHubBackend, Mergeable};
+    use lathe::task::outcome::Kind;
     use sbxm::backend::Location;
-    use sbxm::github::{GitHubBackend, Mergeable};
-    use sbxm::task::outcome::Kind;
 
     use super::play::*;
 
@@ -1355,7 +1356,7 @@ mod queued {
 mod specs {
     use std::fs;
 
-    use sbxm::task::outcome::Kind;
+    use lathe::task::outcome::Kind;
 
     use super::play::*;
 
@@ -1494,17 +1495,17 @@ mod pr_cap {
     use std::cell::Cell;
     use std::fs;
 
+    use lathe::task::outcome::Kind;
     use sbxm::backend::Location;
-    use sbxm::task::outcome::Kind;
 
     use super::play::*;
 
     /// Loop PRs 150 and up awaiting the user, `n` of them, on `gh`.
     fn awaiting(
         f: &Fixture,
-        gh: sbxm::github::fake::FakeGitHub,
+        gh: lathe::github::fake::FakeGitHub,
         n: u32,
-    ) -> sbxm::github::fake::FakeGitHub {
+    ) -> lathe::github::fake::FakeGitHub {
         let mut gh = gh;
         for i in 0..n {
             loop_pr(&f.base(), 50 + i, 150 + i, Location::Cloud);
@@ -1605,8 +1606,8 @@ mod pr_cap {
 // --- with `cloud_slots` unset, as before ---
 
 mod one_at_a_time {
+    use lathe::github::Mergeable;
     use sbxm::backend::Location;
-    use sbxm::github::Mergeable;
 
     use super::play::*;
 
@@ -1635,9 +1636,9 @@ mod one_at_a_time {
 // --- a stop while a queued review waits for a provider's slot (issue 757) ---
 
 mod review_slot_stop {
+    use lathe::task::jobs;
+    use lathe::task::outcome::Kind;
     use sbxm::backend::Location;
-    use sbxm::task::jobs;
-    use sbxm::task::outcome::Kind;
 
     use super::play::*;
 
@@ -1687,12 +1688,12 @@ mod review_slot_stop {
         let spec = specs.join("retro.md");
         // The child saved its task and was stopped while its review waited.
         write_spec(&f.base(), &spec, "");
-        let id = sbxm::task::record::spec_id(&spec).unwrap().0;
-        let dir = sbxm::task::record::task_dir(&f.base(), &id);
-        let mut rec = sbxm::task::record::read(&dir.join("task.json")).unwrap();
-        rec.stage = sbxm::task::record::Stage::Reviewing;
-        rec.status = sbxm::task::record::Status::Failed;
-        sbxm::task::record::write(&dir, &rec).unwrap();
+        let id = lathe::task::record::spec_id(&spec).unwrap().0;
+        let dir = lathe::task::record::task_dir(&f.base(), &id);
+        let mut rec = lathe::task::record::read(&dir.join("task.json")).unwrap();
+        rec.stage = lathe::task::record::Stage::Reviewing;
+        rec.status = lathe::task::record::Status::Failed;
+        lathe::task::record::write(&dir, &rec).unwrap();
         f.queue("s.json", r#"{"kind": "spec", "file": "retro.md"}"#, 1);
         let play = Play::new(&f.base()).job("spec retro.md", 0, kind);
 
@@ -1730,17 +1731,17 @@ mod review_slot_stop {
 mod review {
     use std::cell::Cell;
 
+    use lathe::task::outcome::Kind;
     use sbxm::backend::Location;
-    use sbxm::task::outcome::Kind;
 
     use super::play::*;
 
     /// Loop PRs 150 and up awaiting the user, `n` of them, on `gh`.
     fn awaiting(
         f: &Fixture,
-        gh: sbxm::github::fake::FakeGitHub,
+        gh: lathe::github::fake::FakeGitHub,
         n: u32,
-    ) -> sbxm::github::fake::FakeGitHub {
+    ) -> lathe::github::fake::FakeGitHub {
         let mut gh = gh;
         for i in 0..n {
             loop_pr(&f.base(), 50 + i, 150 + i, Location::Cloud);

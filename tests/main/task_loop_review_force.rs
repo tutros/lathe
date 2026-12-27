@@ -9,12 +9,12 @@ use crate::task_review_cmd::{REVIEWED, config, finished_issue_task, pr_github_at
 
 use anyhow::Result;
 use common::task_fixture::{Fixture, Probe, add_pr_head};
+use lathe::commands::task_loop::child::{Child, Exit, Spawner};
+use lathe::commands::task_loop::{Steps, TaskSteps};
+use lathe::github::PrState;
+use lathe::github::fake::FakeGitHub;
+use lathe::task::gates::FakeHostRunner;
 use sbxm::backend::FakeBackend;
-use sbxm::commands::task_loop::child::{Child, Exit, Spawner};
-use sbxm::commands::task_loop::{Steps, TaskSteps};
-use sbxm::github::PrState;
-use sbxm::github::fake::FakeGitHub;
-use sbxm::task::gates::FakeHostRunner;
 
 /// The one-at-a-time loop starts no child for a review.
 struct NoSpawn;

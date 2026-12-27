@@ -11,15 +11,15 @@ use common::task_fixture::{
     CLAUDE_DONE, CODEX_DONE, Fixture, Play, Probe, fixture_with, issue_text, ok, open_issue,
     play_reviews, play_tasks, source,
 };
+use lathe::commands::task_resume;
+use lathe::commands::task_run::{Options, run};
+use lathe::github::fake::FakeGitHub;
+use lathe::task::gates::FakeHostRunner;
+use lathe::task::record::{self, Process, ProcessProbe, Stage, Status};
+use lathe::task::repo::Identity;
 use sbxm::backend::{ExecSpec, FakeBackend};
-use sbxm::commands::task_resume;
-use sbxm::commands::task_run::{Options, run};
 use sbxm::disk::Guard;
-use sbxm::github::fake::FakeGitHub;
 use sbxm::slot::{Gate, Holder, Registry, Stopped};
-use sbxm::task::gates::FakeHostRunner;
-use sbxm::task::record::{self, Process, ProcessProbe, Stage, Status};
-use sbxm::task::repo::Identity;
 
 const A: u32 = 4_500_001;
 const CLEAN: &str = "Must-fix findings: 0\n\nNothing found.\n";

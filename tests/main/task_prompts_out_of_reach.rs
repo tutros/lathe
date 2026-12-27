@@ -2,8 +2,8 @@
 //! or the task names, and `## Out of reach` for the other checks its sandbox can never run, which
 //! don't hold auto-merge.
 
-use sbxm::task::config::Prompts;
-use sbxm::task::prompts::{self, Role};
+use lathe::task::config::Prompts;
+use lathe::task::prompts::{self, Role};
 
 const REVIEWERS: [Role; 4] = [
     Role::Reviewer,

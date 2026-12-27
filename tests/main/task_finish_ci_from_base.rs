@@ -13,11 +13,11 @@ use common::git;
 use common::task_fixture::{
     CLAUDE_DONE, Fixture, Play, Probe, add_pr_head, backend, ctx, fixture, ok, play, source,
 };
-use sbxm::github::fake::FakeGitHub;
-use sbxm::github::{IssueText, PrInfo, PrState};
-use sbxm::task::finish::finish;
-use sbxm::task::pipeline::{self, Prepared};
-use sbxm::task::record::{self, Process, Stage, Status};
+use lathe::github::fake::FakeGitHub;
+use lathe::github::{IssueText, PrInfo, PrState};
+use lathe::task::finish::finish;
+use lathe::task::pipeline::{self, Prepared};
+use lathe::task::record::{self, Process, Stage, Status};
 
 const REVIEW: &str = "Reviewer: codex (default)\n\nMust-fix findings: 0\n\nNothing found.\n";
 
@@ -152,7 +152,7 @@ fn work_on_branch(prepared: &Prepared, merge_main: bool, files: &[(&str, Option<
     fs::remove_dir_all(&scratch).unwrap();
 }
 
-fn run(f: &Fixture) -> anyhow::Result<sbxm::task::finish::Finished> {
+fn run(f: &Fixture) -> anyhow::Result<lathe::task::finish::Finished> {
     finish(
         &f.env.base_dir(),
         "issue-41",

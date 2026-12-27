@@ -15,12 +15,12 @@ use std::time::{Duration, SystemTime};
 use anyhow::{Result, anyhow, bail};
 use common::Env as TestEnv;
 use common::task_fixture::{Probe, issue_text, ready_open_issue};
-use sbxm::commands::task_loop::{self, Env, Options, Steps};
-use sbxm::github::fake::FakeGitHub;
-use sbxm::github::{PrInfo, PrState};
-use sbxm::task::jobs::{self, Job};
-use sbxm::task::record::{self, Kind, NewTask, Process, Record, ReviewResult, Stage, Status};
-use sbxm::task::risk::Level;
+use lathe::commands::task_loop::{self, Env, Options, Steps};
+use lathe::github::fake::FakeGitHub;
+use lathe::github::{PrInfo, PrState};
+use lathe::task::jobs::{self, Job};
+use lathe::task::record::{self, Kind, NewTask, Process, Record, ReviewResult, Stage, Status};
+use lathe::task::risk::Level;
 use serde_json::Value;
 
 const REPO: &str = "o/r";
@@ -504,7 +504,7 @@ fn a_review_of_a_pr_with_a_live_record_runs_and_its_result_names_the_task() {
 fn a_review_of_a_pr_with_only_an_archived_record_runs() {
     let f = fixture();
     let dir = f.opened(1, 465, REPO);
-    let archive = sbxm::task::merged::archive_dir(&f.base(), "issue-1");
+    let archive = lathe::task::merged::archive_dir(&f.base(), "issue-1");
     fs::create_dir_all(&archive).unwrap();
     fs::copy(dir.join("task.json"), archive.join("task.json")).unwrap();
     fs::remove_dir_all(&dir).unwrap();
@@ -827,7 +827,7 @@ fn a_queue_folder_that_is_a_file_refuses_the_loop_before_its_lock() {
     let script = Script::new(&f.base());
     let run = run_loop(&f, &script, &github(&[]), None);
     assert!(run.result.is_err(), "{}", run.out);
-    assert!(!sbxm::task::queue::lock_path(&f.base()).exists());
+    assert!(!lathe::task::queue::lock_path(&f.base()).exists());
 }
 
 #[cfg(unix)]

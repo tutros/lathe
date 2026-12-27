@@ -1,6 +1,6 @@
 //! Issue 285 (decision 241) against the real `sbx`, both `#[ignore]`d:
 //!
-//! - `SBXM_REAL_BASE_DIR=<existing dir, not on C:> cargo test --test real_jev scoped -- --ignored`
+//! - `SBXM_REAL_BASE_DIR=<existing dir, not on C:> cargo test -p lathe --test real_jev scoped -- --ignored`
 //!   creates a custom secret scoped to one sandbox, from a helper printing a **fake** token, and
 //!   proves on a header-echo host (`httpbin.org`) that the proxy swaps the placeholder in a header
 //!   and nowhere else; then removes the sandbox and the secret. Needs `sbx` 0.46.0 or newer.
@@ -13,18 +13,18 @@
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
+use lathe::eval::jev;
+use lathe::run::config::RunConfig;
+use lathe::run::diff::Diff;
+use lathe::run::id::{self, RunRoots};
+use lathe::run::orchestrate::PairOutcome;
 use sbxm::backend::{
     CreateSpec, CustomSecretSpec, ExecSpec, SandboxBackend, SbxBackend, SecretSource, SkillsStore,
     Stdin,
 };
 use sbxm::config::{Profile, Resources};
-use sbxm::eval::jev;
 use sbxm::headless::{HeadlessResult, RunStatus, Usage};
 use sbxm::kit;
-use sbxm::run::config::RunConfig;
-use sbxm::run::diff::Diff;
-use sbxm::run::id::{self, RunRoots};
-use sbxm::run::orchestrate::PairOutcome;
 
 /// Removes the sandbox, its scoped secret and the folders, even if the test fails.
 struct Cleanup {

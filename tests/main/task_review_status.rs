@@ -3,11 +3,11 @@
 //! without open questions; `failure` means it found must-fix findings. The description counts
 //! both and names the risk, within GitHub's 140 characters.
 
-use sbxm::github::StatusState;
-use sbxm::task::review::{
+use lathe::github::StatusState;
+use lathe::task::review::{
     STATUS_CONTEXT, STATUS_DESCRIPTION_CAP, check_scope_end, fit_status_description, status,
 };
-use sbxm::task::risk::Level;
+use lathe::task::risk::Level;
 
 const CLEAN: &str = "Must-fix findings: 0\n\nNothing found.\n";
 

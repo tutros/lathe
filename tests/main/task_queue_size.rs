@@ -13,11 +13,11 @@ use std::time::Duration;
 use anyhow::{Result, anyhow};
 use common::Env as TestEnv;
 use common::task_fixture::{Probe, issue_text, ready_open_issue};
-use sbxm::commands::task_loop::{self, Env, Options, Steps};
-use sbxm::github::Issue;
-use sbxm::github::fake::FakeGitHub;
-use sbxm::task::medium;
-use sbxm::task::queue::{self, SizeError};
+use lathe::commands::task_loop::{self, Env, Options, Steps};
+use lathe::github::Issue;
+use lathe::github::fake::FakeGitHub;
+use lathe::task::medium;
+use lathe::task::queue::{self, SizeError};
 
 const REPO: &str = "o/r";
 const READY: &str = "ready-for-worker";
@@ -252,9 +252,9 @@ fn issue_outside_the_listing(labels: &[&str]) -> FakeGitHub {
         .with_issue_label_names(20, labels)
         .with_pr_files(
             120,
-            sbxm::github::PrFiles {
+            lathe::github::PrFiles {
                 changed_files: 1,
-                files: vec![sbxm::github::PrFile {
+                files: vec![lathe::github::PrFile {
                     filename: "src/a.rs".to_owned(),
                     previous_filename: None,
                 }],

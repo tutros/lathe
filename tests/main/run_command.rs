@@ -3,13 +3,11 @@
 
 use crate::common;
 
-use std::path::PathBuf;
-
-use assert_cmd::Command;
 use common::Env;
+use lathe::commands::run;
+use lathe::run::id;
 use sbxm::backend::{ExecOutput, FakeBackend};
-use sbxm::commands::run;
-use sbxm::run::id;
+use std::path::PathBuf;
 
 const CLAUDE_PONG: &str = include_str!("../../src/fixtures/claude-stream-json-pong.jsonl");
 const TASK: &str = "[task]\nprompt = \"Reply with exactly: PONG\"\n\n";
@@ -474,8 +472,7 @@ fn preflight_warnings_reach_the_warning_stream() {
 // ---- the CLI ---------------------------------------------------------------
 
 fn cli(dir: &std::path::Path, args: &[&str]) -> assert_cmd::assert::Assert {
-    Command::cargo_bin("sbxm")
-        .unwrap()
+    common::lathe_command()
         .current_dir(dir)
         .env("SBXM_CONFIG_DIR", dir.join("no-such-config"))
         .args(args)
@@ -617,8 +614,7 @@ fn a_run_holds_one_slot_for_all_its_contestants_and_gives_it_back() {
 #[test]
 fn run_takes_ignore_disk() {
     let env = Env::new();
-    let assert = Command::cargo_bin("sbxm")
-        .unwrap()
+    let assert = common::lathe_command()
         .env("SBXM_CONFIG_DIR", env.config_dir())
         .args(["run", "--ignore-disk", "missing.toml"])
         .assert()
@@ -716,10 +712,10 @@ fn an_antigravity_contestant_and_judge_without_a_model_run_and_save_the_default(
         "{}",
         ran.out
     );
-    let shown = sbxm::commands::run_show::render(
+    let shown = lathe::commands::run_show::render(
         &env.config_dir(),
         &summary.run_id,
-        &sbxm::commands::run_show::Options { full_diff: false },
+        &lathe::commands::run_show::Options { full_diff: false },
     )
     .unwrap();
     assert!(

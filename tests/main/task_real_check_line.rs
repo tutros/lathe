@@ -2,7 +2,7 @@
 //! body line that starts with `**Real check:**`, outside a code fence, read the way `task finish`
 //! reads `**Closes on merge:** no`. No such line, or the value `none` in any case, means none.
 
-use sbxm::task::real_check::required;
+use lathe::task::real_check::required;
 
 /// `gh issue view` output with `body` under its header.
 fn issue(body: &str) -> String {

@@ -7,9 +7,9 @@ use std::fs;
 use std::path::PathBuf;
 
 use anyhow::Result;
-use sbxm::commands::task_file_findings::{self, Options, Source};
-use sbxm::github::fake::{FakeGitHub, GhCall};
-use sbxm::github::{GitHubBackend, Issue};
+use lathe::commands::task_file_findings::{self, Options, Source};
+use lathe::github::fake::{FakeGitHub, GhCall};
+use lathe::github::{GitHubBackend, Issue};
 use tempfile::TempDir;
 
 /// `review-small.md` with S-1 sized `M` and S-2 given `size` as its size line, or none.

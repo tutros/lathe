@@ -2,7 +2,7 @@
 //! (decision 134). Ported from the removed Pester tests. Secret-shaped
 //! values are built here, so the repo holds no literal that looks like one.
 
-use sbxm::task::findings::{self, find_secrets, protect_finding, protect_text, secret_kind};
+use lathe::task::findings::{self, find_secrets, protect_finding, protect_text, secret_kind};
 
 fn review_with(line: &str) -> String {
     format!(

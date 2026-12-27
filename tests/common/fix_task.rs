@@ -10,15 +10,15 @@ use super::task_fixture::{
     CLAUDE_DONE, CODEX_DONE, Fixture, Play, add_pr_head, ctx, fixture_with, ok, play, play_reviews,
     source,
 };
+use lathe::commands::task_rm;
+use lathe::github::fake::FakeGitHub;
+use lathe::github::{PrComment, PrInfo, PrState};
+use lathe::task::pipeline;
+use lathe::task::pr_fix::review_to_fix;
+use lathe::task::record::{self, ProcessProbe, Stage, Status};
+use lathe::task::review::pr_comment;
 use sbxm::backend::{FakeBackend, Location};
-use sbxm::commands::task_rm;
 use sbxm::confirm::Confirm;
-use sbxm::github::fake::FakeGitHub;
-use sbxm::github::{PrComment, PrInfo, PrState};
-use sbxm::task::pipeline;
-use sbxm::task::pr_fix::review_to_fix;
-use sbxm::task::record::{self, ProcessProbe, Stage, Status};
-use sbxm::task::review::pr_comment;
 
 /// Every recorded sbxm process is gone: an interrupted task.
 pub struct Gone;

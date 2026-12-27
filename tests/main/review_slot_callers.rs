@@ -13,13 +13,13 @@ use common::task_fixture::{
     CLAUDE_DONE, CODEX_DONE, Fixture, Play, add_pr_head, ctx, ctx_with_host, fixture_with,
     issue_text, ok, play_reviewer, play_reviews, play_tasks, source, worked_task,
 };
+use lathe::github::fake::FakeGitHub;
+use lathe::github::{PrInfo, PrState};
+use lathe::task::gates::FakeHostRunner;
+use lathe::task::pipeline::{self, Prepared, Tiers};
+use lathe::task::record::{Process, ProcessProbe, Status};
 use sbxm::backend::{ExecSpec, FakeBackend};
-use sbxm::github::fake::FakeGitHub;
-use sbxm::github::{PrInfo, PrState};
 use sbxm::slot::{Gate, Holder, Registry, Stopped};
-use sbxm::task::gates::FakeHostRunner;
-use sbxm::task::pipeline::{self, Prepared, Tiers};
-use sbxm::task::record::{Process, ProcessProbe, Status};
 
 const A: u32 = 4_400_001;
 const CLEAN: &str = "Must-fix findings: 0\n\nNothing found.\n";

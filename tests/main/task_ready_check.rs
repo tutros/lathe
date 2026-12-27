@@ -4,11 +4,11 @@
 use crate::common;
 
 use common::task_fixture::open_issue;
-use sbxm::commands::task_ready_check;
-use sbxm::github::fake::{FakeGitHub, GhCall};
-use sbxm::github::gh::{GhBackend, GhRunner};
-use sbxm::github::{Issue, IssueText, LabelEvent, MergedPr, PrFile, PrFiles};
-use sbxm::task::ready::{self, Status, Verdict};
+use lathe::commands::task_ready_check;
+use lathe::github::fake::{FakeGitHub, GhCall};
+use lathe::github::gh::{GhBackend, GhRunner};
+use lathe::github::{Issue, IssueText, LabelEvent, MergedPr, PrFile, PrFiles};
+use lathe::task::ready::{self, Status, Verdict};
 
 /// A body every rule passes, for a test that changes one part of it.
 const READY_BODY: &str = "**Size:** M: a reason.\n\n\

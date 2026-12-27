@@ -12,13 +12,13 @@ use anyhow::Result;
 use common::task_fixture::{
     CLAUDE_DONE, CLEAN_REVIEW, CODEX_DONE, Play, Probe, fixture, ok, play, play_reviews, spec_file,
 };
+use lathe::commands::task_loop::child::{Child, Exit, Spawner};
+use lathe::commands::task_loop::{Steps, TaskSteps};
+use lathe::github::fake::FakeGitHub;
+use lathe::task::gates::FakeHostRunner;
+use lathe::task::queue::{LOOP_HOOK, LOOP_STARTED_HOOK};
+use lathe::task::record;
 use sbxm::backend::FakeBackend;
-use sbxm::commands::task_loop::child::{Child, Exit, Spawner};
-use sbxm::commands::task_loop::{Steps, TaskSteps};
-use sbxm::github::fake::FakeGitHub;
-use sbxm::task::gates::FakeHostRunner;
-use sbxm::task::queue::{LOOP_HOOK, LOOP_STARTED_HOOK};
-use sbxm::task::record;
 use serde_json::Value;
 
 struct NoSpawn;

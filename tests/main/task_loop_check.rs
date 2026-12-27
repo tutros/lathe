@@ -14,12 +14,12 @@ use std::time::Duration;
 use anyhow::{Result, anyhow};
 use common::Env as TestEnv;
 use common::task_fixture::{Probe, issue_text, ready_open_issue};
-use sbxm::commands::task_loop::{self, Env, Options, Steps};
-use sbxm::github::fake::{FakeGitHub, GhCall};
-use sbxm::github::gh::{GhBackend, GhRunner};
-use sbxm::github::{GitHubBackend, Issue, IssueText, PrInfo, PrState};
-use sbxm::task::queue::{self, LockFile, Progress, has_open_points};
-use sbxm::task::record::{self, Kind, NewTask, Process, Record};
+use lathe::commands::task_loop::{self, Env, Options, Steps};
+use lathe::github::fake::{FakeGitHub, GhCall};
+use lathe::github::gh::{GhBackend, GhRunner};
+use lathe::github::{GitHubBackend, Issue, IssueText, PrInfo, PrState};
+use lathe::task::queue::{self, LockFile, Progress, has_open_points};
+use lathe::task::record::{self, Kind, NewTask, Process, Record};
 
 const REPO: &str = "o/r";
 const READY: &str = "ready-for-worker";
@@ -683,7 +683,7 @@ fn check_writes_nothing_and_runs_nothing() {
 // --- the command line ---
 
 fn sbxm(f: &Fixture) -> assert_cmd::Command {
-    let mut cmd = assert_cmd::Command::cargo_bin("sbxm").unwrap();
+    let mut cmd = common::lathe_command();
     cmd.current_dir(&f.repo_root)
         .env("SBXM_CONFIG_DIR", f.env.config_dir());
     cmd

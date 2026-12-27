@@ -1,7 +1,7 @@
 //! Issue 695: a review's `## Out of reach` section, the checks its sandbox can never run that
 //! neither the repository nor the task names, is not part of the `## Not run` list the loop reads.
 
-use sbxm::task::review::not_run;
+use lathe::task::review::not_run;
 
 const HEAD: &str = "Must-fix findings: 0\n\nRisk: low\n\nScope: `a..b`\n\n## Risk\n\n- docs\n\n";
 

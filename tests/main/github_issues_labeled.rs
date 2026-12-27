@@ -5,10 +5,10 @@
 use std::sync::Mutex;
 
 use anyhow::{Result, bail};
-use sbxm::github::GitHubBackend;
-use sbxm::github::fake::{FakeGitHub, GhCall};
-use sbxm::github::gh::{GhBackend, GhRunner, LABELED_LIMIT};
-use sbxm::github::{Issue, IssueRequest};
+use lathe::github::GitHubBackend;
+use lathe::github::fake::{FakeGitHub, GhCall};
+use lathe::github::gh::{GhBackend, GhRunner, LABELED_LIMIT};
+use lathe::github::{Issue, IssueRequest};
 
 /// Plays `gh`: records every call and answers with the queued outputs in order.
 struct Scripted {

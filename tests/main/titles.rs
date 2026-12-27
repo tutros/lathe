@@ -1,5 +1,5 @@
 //! Issue 246 (decision 295): sbxm shows a short title with every task, issue and PR it names,
-//! through one shared formatter (`sbxm::title`), from the title stored in `task.json` (no GitHub
+//! through one shared formatter (`lathe::title`), from the title stored in `task.json` (no GitHub
 //! call for it). Its own file (decision 292).
 
 use crate::common;
@@ -8,11 +8,11 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use common::task_fixture::{Fixture, backend, ctx, fixture, source};
-use sbxm::github::fake::FakeGitHub;
-use sbxm::status::tasks::{self, TaskRow, TaskTime};
-use sbxm::task::record::{self, Kind, NewTask, Process, Record};
-use sbxm::task::{fixes, pipeline};
-use sbxm::title;
+use lathe::github::fake::FakeGitHub;
+use lathe::status::tasks::{self, TaskRow, TaskTime};
+use lathe::task::record::{self, Kind, NewTask, Process, Record};
+use lathe::task::{fixes, pipeline};
+use lathe::title;
 
 const T0: u64 = 1_790_000_000;
 
@@ -366,10 +366,10 @@ mod renamed {
     use common::task_fixture::{
         CODEX_DONE, add_pr_head, ctx_with_host, fixture_with, issue_text, ok, play_reviews,
     };
+    use lathe::github::{PrInfo, PrState};
+    use lathe::task::gates::FakeHostRunner;
+    use lathe::task::pipeline::Prepared;
     use sbxm::backend::FakeBackend;
-    use sbxm::github::{PrInfo, PrState};
-    use sbxm::task::gates::FakeHostRunner;
-    use sbxm::task::pipeline::Prepared;
 
     const CLEAN: &str = "Must-fix findings: 0\n\nNothing found.\n";
 
@@ -484,7 +484,7 @@ fn a_spec_tasks_hint_names_its_id_and_heading() {
 }
 
 fn logs(base_env: &common::Env, number: u32) -> String {
-    use sbxm::commands::task_logs::{self, Options, Target};
+    use lathe::commands::task_logs::{self, Options, Target};
     let mut out = Vec::new();
     task_logs::run(
         &base_env.config_dir(),
@@ -533,8 +533,8 @@ fn task_logs_of_an_old_record_without_a_title_names_the_task_alone() {
 
 #[test]
 fn a_tasks_sandbox_names_its_owner_with_the_title() {
+    use lathe::status::sandboxes::{self, Local};
     use sbxm::backend::SandboxDetail;
-    use sbxm::status::sandboxes::{self, Local};
     let tmp = tempfile::tempdir().unwrap();
     save(tmp.path(), &task(Kind::Issue, 41, "Add titles"));
     save(tmp.path(), &task(Kind::Issue, 42, ""));
@@ -560,7 +560,7 @@ fn a_tasks_sandbox_names_its_owner_with_the_title() {
 
 #[test]
 fn the_loop_section_titles_its_task_and_the_prs_awaiting_but_not_one_whose_record_is_gone() {
-    use sbxm::status::looping::{self, Current, Lock, Snapshot, View, Work};
+    use lathe::status::looping::{self, Current, Lock, Snapshot, View, Work};
     let mut work = Work {
         current: Some(Current {
             id: "issue-41".to_owned(),
@@ -589,7 +589,7 @@ fn the_loop_section_titles_its_task_and_the_prs_awaiting_but_not_one_whose_recor
             blocked: Default::default(),
             open_prs: Ok(Vec::new()),
         }),
-        pause: sbxm::task::loop_pause::State::None,
+        pause: lathe::task::loop_pause::State::None,
         jobs: Default::default(),
     };
 
@@ -613,10 +613,10 @@ mod looped {
 
     use anyhow::{Result, anyhow};
     use common::task_fixture::Probe;
-    use sbxm::commands::task_loop::{self, Env, Options, Steps};
-    use sbxm::github::{PrInfo, PrState, RunStatus, WorkflowRun};
-    use sbxm::task::record::{ReviewResult, Stage, Status};
-    use sbxm::task::risk::Level;
+    use lathe::commands::task_loop::{self, Env, Options, Steps};
+    use lathe::github::{PrInfo, PrState, RunStatus, WorkflowRun};
+    use lathe::task::record::{ReviewResult, Stage, Status};
+    use lathe::task::risk::Level;
 
     const REPO: &str = "o/r";
     const HEAD: &str = "2222222222222222222222222222222222222222";
@@ -782,8 +782,8 @@ mod looped {
 /// `o/r`'s record, never from another repository's task naming its own PR #9.
 #[test]
 fn the_loop_sections_awaiting_pr_is_titled_from_its_own_repository() {
-    use sbxm::github::{PrInfo, PrState};
-    use sbxm::status::looping;
+    use lathe::github::{PrInfo, PrState};
+    use lathe::status::looping;
     let tmp = tempfile::tempdir().unwrap();
     let base = tmp.path();
     let mut theirs = with_pr(
@@ -793,7 +793,7 @@ fn the_loop_sections_awaiting_pr_is_titled_from_its_own_repository() {
         "Other repository's work",
         "https://github.com/other/repo/pull/9",
     );
-    theirs.hooks = serde_json::json!({ sbxm::task::queue::LOOP_HOOK: true });
+    theirs.hooks = serde_json::json!({ lathe::task::queue::LOOP_HOOK: true });
     save(base, &theirs);
     let mut ours = with_pr(
         Kind::Issue,
@@ -802,7 +802,7 @@ fn the_loop_sections_awaiting_pr_is_titled_from_its_own_repository() {
         "Correct PR title",
         "https://github.com/o/r/pull/9",
     );
-    ours.hooks = serde_json::json!({ sbxm::task::queue::LOOP_HOOK: true });
+    ours.hooks = serde_json::json!({ lathe::task::queue::LOOP_HOOK: true });
     save(base, &ours);
     let github = FakeGitHub::default()
         .with_open_issues(Vec::new())

@@ -11,10 +11,10 @@ use common::git;
 use common::task_fixture::{
     Fixture, backend, ctx, fixture, fixture_with, issue_text, open_issue, source,
 };
+use lathe::github::fake::FakeGitHub;
+use lathe::task::pipeline;
+use lathe::task::record::{self, Stage, Status};
 use sbxm::backend::FakeBackend;
-use sbxm::github::fake::FakeGitHub;
-use sbxm::task::pipeline;
-use sbxm::task::record::{self, Stage, Status};
 
 fn base_has_nothing_new(f: &Fixture) -> bool {
     // The shared containers may stay (empty); no task folder may.

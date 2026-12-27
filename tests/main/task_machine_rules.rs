@@ -3,11 +3,11 @@
 //! `machine::TABLE` now, so `task states` lists them and the checks decide through them. The walk
 //! over every (command, state) pair is `tests/main/task_machine.rs`; these are the boundary cases.
 
-use sbxm::commands::task_states;
-use sbxm::task::finish::{check_can_finish, check_can_retry_summaries};
-use sbxm::task::machine::{Event, State, verdict};
-use sbxm::task::record::{Kind, NewTask, Process, ProcessProbe, Record, Stage, Status, Stopped};
-use sbxm::task::resume::check_can_resume;
+use lathe::commands::task_states;
+use lathe::task::finish::{check_can_finish, check_can_retry_summaries};
+use lathe::task::machine::{Event, State, verdict};
+use lathe::task::record::{Kind, NewTask, Process, ProcessProbe, Record, Stage, Status, Stopped};
+use lathe::task::resume::check_can_resume;
 
 const T0: u64 = 1_790_000_000;
 const PR_URL: &str = "https://github.com/o/r/pull/9";

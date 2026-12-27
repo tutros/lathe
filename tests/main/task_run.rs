@@ -7,14 +7,14 @@ use common::task_fixture::{
     CLAUDE_DONE, CODEX_DONE, Fixture, Play, Probe, fixture_with, issue_text, ok, open_issue,
     play_reviews, play_tasks, source,
 };
+use lathe::commands::task_run::{Options, run};
+use lathe::commands::task_start::Restart;
+use lathe::github::fake::{FakeGitHub, GhCall};
+use lathe::task::gates::FakeHostRunner;
+use lathe::task::record::{self, Stage, Status};
+use lathe::task::repo::Identity;
 use sbxm::backend::{ExecOutput, FakeBackend};
-use sbxm::commands::task_run::{Options, run};
-use sbxm::commands::task_start::Restart;
 use sbxm::confirm::Confirm;
-use sbxm::github::fake::{FakeGitHub, GhCall};
-use sbxm::task::gates::FakeHostRunner;
-use sbxm::task::record::{self, Stage, Status};
-use sbxm::task::repo::Identity;
 
 const CLEAN: &str = "Must-fix findings: 0\n\nNothing found.\n";
 const ONE: &str = "Must-fix findings: 1\n\n## Must fix\n\n### M-1 - a.txt:1 wrong.\n";
@@ -572,7 +572,7 @@ fn restart_settles_the_old_task_before_its_worker_runs() {
             "the new task's preparation has completed"
         );
         assert!(
-            !sbxm::task::finish::has_leftover(&f.env.base_dir(), "issue-41"),
+            !lathe::task::finish::has_leftover(&f.env.base_dir(), "issue-41"),
             "settled before the worker ran, not left set aside"
         );
         gate.open();
@@ -628,7 +628,7 @@ fn restart_puts_the_old_task_back_if_the_worker_secret_vanishes_during_confirmat
         "the old task is back"
     );
     assert!(
-        !sbxm::task::finish::has_leftover(&f.env.base_dir(), "issue-41"),
+        !lathe::task::finish::has_leftover(&f.env.base_dir(), "issue-41"),
         "nothing left set aside"
     );
 }
@@ -684,7 +684,7 @@ fn restart_combined_failure_names_the_preparation_restore_folder_and_output_fail
     );
     assert!(message.contains("screen output failed"), "{message}");
     assert!(
-        sbxm::task::finish::has_leftover(&f.env.base_dir(), "issue-41"),
+        lathe::task::finish::has_leftover(&f.env.base_dir(), "issue-41"),
         "the old task is still set aside: {message}"
     );
 }
@@ -698,7 +698,7 @@ fn a_restart_refuses_before_the_prompt_while_a_leftover_copy_exists() {
     first.result.unwrap();
     let b = backend(&f, &[CLEAN]);
     // An earlier `--restart` that was interrupted after discarding but before settling.
-    sbxm::task::finish::set_aside(
+    lathe::task::finish::set_aside(
         &f.env.base_dir(),
         "issue-41",
         true,
@@ -870,7 +870,7 @@ fn a_cloud_task_run_takes_no_slot_while_the_slot_is_full() {
     // Refused at once if it asked for a slot.
     opts.disk = common::slot::full(&f.env, true);
 
-    let result = sbxm::commands::task_run::run_spec(
+    let result = lathe::commands::task_run::run_spec(
         &f.env.config_dir(),
         &opts,
         None,

@@ -1,7 +1,7 @@
 //! Issue 545 (#460 guardrail 1): a review's `## Not run` section, the checks neither the reviewer
 //! nor CI ran, is read into a list; a missing or empty section is unknown (`None`).
 
-use sbxm::task::review::{not_run, saved_not_run};
+use lathe::task::review::{not_run, saved_not_run};
 
 const HEAD: &str = "Must-fix findings: 0\n\nRisk: low\n\nScope: `a..b`\n\n## Risk\n\n- docs\n\n";
 

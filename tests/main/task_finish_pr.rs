@@ -10,12 +10,12 @@ use common::git;
 use common::task_fixture::{
     CLAUDE_DONE, Fixture, Play, Probe, add_pr_head, backend, ctx, fixture, ok, play, source,
 };
-use sbxm::commands::task_finish::{Options, Target, run as finish_cmd};
-use sbxm::github::fake::{FakeGitHub, GhCall};
-use sbxm::github::{IssueText, PrInfo, PrState};
-use sbxm::task::finish::finish;
-use sbxm::task::pipeline::{self, Prepared};
-use sbxm::task::record::{self, Process, Stage, Status};
+use lathe::commands::task_finish::{Options, Target, run as finish_cmd};
+use lathe::github::fake::{FakeGitHub, GhCall};
+use lathe::github::{IssueText, PrInfo, PrState};
+use lathe::task::finish::finish;
+use lathe::task::pipeline::{self, Prepared};
+use lathe::task::record::{self, Process, Stage, Status};
 
 const REVIEW: &str = "Reviewer: codex (default)\n\nMust-fix findings: 0\n\nNothing found.\n";
 
@@ -103,7 +103,7 @@ fn reread(f: &Fixture) -> record::Record {
         .record
 }
 
-fn run(f: &Fixture, github: &FakeGitHub) -> anyhow::Result<sbxm::task::finish::Finished> {
+fn run(f: &Fixture, github: &FakeGitHub) -> anyhow::Result<lathe::task::finish::Finished> {
     finish(&f.env.base_dir(), "issue-41", github, &Probe)
 }
 
@@ -436,7 +436,7 @@ fn a_comment_with_too_many_commits_lists_what_fits_and_says_how_many_more() {
         .map(|i| format!("{i:07x} {}", "z".repeat(200)))
         .collect();
 
-    let body = sbxm::task::finish::pr_comment(41, "feature-x", &commits, None);
+    let body = lathe::task::finish::pr_comment(41, "feature-x", &commits, None);
 
     assert!(body.chars().count() < 65_536, "{}", body.chars().count());
     assert!(body.contains("`0000000`"), "{}", &body[..300]);

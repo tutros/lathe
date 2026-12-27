@@ -4,8 +4,8 @@
 use std::fs;
 use std::path::Path;
 
+use lathe::status::runs::{self, Gone, RunState, Runs};
 use sbxm::backend::{FakeBackend, SandboxInfo};
-use sbxm::status::runs::{self, Gone, RunState, Runs};
 
 const START: &str = "2026-10-30T10:00:00Z";
 const START_SECS: u64 = 1_793_354_400;

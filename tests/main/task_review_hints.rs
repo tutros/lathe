@@ -2,8 +2,8 @@
 //! works for the task at hand. A spec task has no issue number, so `--issue 0` would select
 //! nothing; an issue task still names its real number.
 
-use sbxm::task::pipeline::check_can_review;
-use sbxm::task::record::{Kind, NewTask, Process, ProcessProbe, Record, Stage, Status};
+use lathe::task::pipeline::check_can_review;
+use lathe::task::record::{Kind, NewTask, Process, ProcessProbe, Record, Stage, Status};
 
 struct Probe(Option<u64>);
 

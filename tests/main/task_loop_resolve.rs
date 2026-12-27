@@ -16,12 +16,12 @@ use std::time::Duration;
 use anyhow::{Result, anyhow, bail};
 use common::Env as TestEnv;
 use common::task_fixture::{Probe, issue_text, ready_open_issue};
-use sbxm::commands::task_loop::{self, Env, Options, Steps};
-use sbxm::github::fake::{FakeGitHub, GhCall};
-use sbxm::github::gh::{GhBackend, GhRunner};
-use sbxm::github::{GitHubBackend, Mergeable, PrFile, PrFiles, PrInfo, PrState};
-use sbxm::task::record::{self, Kind, NewTask, Process, Record, ReviewResult, Stage, Status};
-use sbxm::task::risk::Level;
+use lathe::commands::task_loop::{self, Env, Options, Steps};
+use lathe::github::fake::{FakeGitHub, GhCall};
+use lathe::github::gh::{GhBackend, GhRunner};
+use lathe::github::{GitHubBackend, Mergeable, PrFile, PrFiles, PrInfo, PrState};
+use lathe::task::record::{self, Kind, NewTask, Process, Record, ReviewResult, Stage, Status};
+use lathe::task::risk::Level;
 
 const REPO: &str = "o/r";
 const READY: &str = "ready-for-worker";
@@ -807,9 +807,9 @@ mod not_run {
     fn a_paused_loop_still_names_a_resolves_checks_not_run() {
         let f = fixture();
         f.loop_pr(1, Level::Low);
-        sbxm::task::loop_pause::write(
+        lathe::task::loop_pause::write(
             &f.base(),
-            &sbxm::task::loop_pause::Pause {
+            &lathe::task::loop_pause::Pause {
                 commit: MAIN_1.into(),
                 run_id: 9,
                 run_url: "https://github.com/o/r/actions/runs/9".into(),
@@ -1265,7 +1265,7 @@ fn the_real_fix_step_runs_task_fix_on_that_pr() {
     let f = fixture();
     let gh = github(&[], &[101]);
     let backend = sbxm::backend::FakeBackend::default();
-    let host = sbxm::task::gates::FakeHostRunner::default();
+    let host = lathe::task::gates::FakeHostRunner::default();
     let steps = task_loop::TaskSteps {
         config_dir: &f.env.config_dir(),
         repo_root: f.repo_root.clone(),

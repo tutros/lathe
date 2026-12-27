@@ -9,11 +9,12 @@ use std::fs;
 use std::path::PathBuf;
 
 use common::task_fixture::{self, Fixture};
+use lathe::commands::task_resume;
+use lathe::task::gates::FakeHostRunner;
+use lathe::task::record;
 use sbxm::backend::{CreateSpec, FakeBackend};
-use sbxm::commands::{task_resume, template_build};
+use sbxm::commands::template_build;
 use sbxm::harness::Harness;
-use sbxm::task::gates::FakeHostRunner;
-use sbxm::task::record;
 
 const WORKER: &str = "sbxm-task-issue-41-claude";
 
@@ -70,7 +71,7 @@ fn build_template(f: &Fixture, backend: &FakeBackend) -> String {
         },
         backend,
         &record::SystemProbe,
-        &sbxm::task::TemplateTasks,
+        &lathe::task::TemplateTasks,
         &mut out,
         &mut Vec::new(),
     )
@@ -144,7 +145,7 @@ fn resume_41(f: &Fixture, backend: &FakeBackend) -> (anyhow::Result<()>, String,
             forget_ambiguous: false,
         },
         backend,
-        &sbxm::github::fake::FakeGitHub::default(),
+        &lathe::github::fake::FakeGitHub::default(),
         &Gone,
         &FakeHostRunner::default(),
         &mut out,

@@ -4,11 +4,11 @@
 
 use crate::common;
 
+use lathe::run::results::{format_timestamp, parse_timestamp};
+use lathe::task::improvement::{self, Anchor, Area, CAP, LoopLog, RunData};
+use lathe::task::merged;
+use lathe::task::record::{self, Kind, NewTask, Process, Record, Stage, Stamp};
 use sbxm::backend::Location;
-use sbxm::run::results::{format_timestamp, parse_timestamp};
-use sbxm::task::improvement::{self, Anchor, Area, CAP, LoopLog, RunData};
-use sbxm::task::merged;
-use sbxm::task::record::{self, Kind, NewTask, Process, Record, Stage, Stamp};
 
 const FACTS_HEADER: &str = "| task | issue | started | size | review rounds | must-fix per round | \
                             wall to ready (s) | worker (s) | worker cost | reviewer (s) | \
@@ -28,7 +28,7 @@ fn facts(n: usize, width: usize) -> String {
     let start = parse_timestamp("2026-11-17T00:00:00Z").unwrap();
     let mut text = FACTS_HEADER.to_owned();
     for i in 0..n {
-        let stamp = sbxm::run::results::format_timestamp(start + 60 * i as u64);
+        let stamp = lathe::run::results::format_timestamp(start + 60 * i as u64);
         let row = format!("| issue-{i:04} | {i} | {stamp} | S | 1 | 0 | - | - | - | - | - | ");
         let pad = width - row.len() - "finished | - |\n".len();
         text.push_str(&format!("{row}{}finished | - |\n", " ".repeat(pad)));

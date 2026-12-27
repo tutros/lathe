@@ -7,8 +7,9 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use common::Env;
+use lathe::commands::run;
 use sbxm::backend::{ExecOutput, FakeBackend};
-use sbxm::commands::{run, template_build};
+use sbxm::commands::template_build;
 use sbxm::harness::Harness;
 
 const CLAUDE_PONG: &str = include_str!("../../src/fixtures/claude-stream-json-pong.jsonl");
@@ -62,8 +63,8 @@ fn build(env: &Env, backend: &FakeBackend, harness: Harness, warm: Option<&Path>
             ..Default::default()
         },
         backend,
-        &sbxm::task::record::SystemProbe,
-        &sbxm::task::TemplateTasks,
+        &lathe::task::record::SystemProbe,
+        &lathe::task::TemplateTasks,
         &mut out,
         &mut Vec::new(),
     )

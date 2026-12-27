@@ -10,11 +10,11 @@ use common::task_fixture::{
     CLAUDE_DONE, CODEX_DONE, Fixture, Play, ctx, fixture_with, ok, play, play_reviews, source,
     worked_task,
 };
+use lathe::github::fake::FakeGitHub;
+use lathe::task::pipeline;
+use lathe::task::record;
+use lathe::task::risk::Level;
 use sbxm::backend::FakeBackend;
-use sbxm::github::fake::FakeGitHub;
-use sbxm::task::pipeline;
-use sbxm::task::record;
-use sbxm::task::risk::Level;
 
 const FINDING: &str = "Must-fix findings: 1\n\nRisk: low\n\n\
     ## Must fix\n\n\

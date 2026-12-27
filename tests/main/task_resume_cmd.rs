@@ -1,16 +1,14 @@
 //! Issue 118: `sbxm task resume (--issue N | --spec FILE) [--rounds N]` as a command.
 
 use crate::common;
-
-use assert_cmd::Command;
 use common::task_fixture::{
     CLAUDE_DONE, CODEX_DONE, Fixture, Play, fixture_with, ok, play_reviews, play_tasks,
     ready_spec_task, worked_task,
 };
+use lathe::commands::task_resume::{Options, Target, run};
+use lathe::task::gates::FakeHostRunner;
+use lathe::task::record::{self, ProcessProbe, Stage, Status};
 use sbxm::backend::FakeBackend;
-use sbxm::commands::task_resume::{Options, Target, run};
-use sbxm::task::gates::FakeHostRunner;
-use sbxm::task::record::{self, ProcessProbe, Stage, Status};
 
 fn config() -> Fixture {
     fixture_with(
@@ -85,7 +83,7 @@ fn go(f: &Fixture, opts: &Options, backend: &FakeBackend, probe: &dyn ProcessPro
         &f.env.config_dir(),
         opts,
         backend,
-        &sbxm::github::fake::FakeGitHub::default(),
+        &lathe::github::fake::FakeGitHub::default(),
         probe,
         &FakeHostRunner::default(),
         &mut out,
@@ -145,8 +143,8 @@ fn rounds_says_how_many_rounds_the_task_now_has_and_a_new_stop_names_rounds_agai
     // One round: round 1 finds one, the fix round runs, round 2 still finds one: stopped.
     let first = backend(&f, &[ONE, ONE]);
     let mut prepared = worked_task(&f, &first);
-    let env = sbxm::task::pipeline::TaskEnv {
-        progress: &sbxm::task::pipeline::quiet,
+    let env = lathe::task::pipeline::TaskEnv {
+        progress: &lathe::task::pipeline::quiet,
         config_dir: &f.env.config_dir(),
         config: &f.config,
         backend: &first,
@@ -159,7 +157,7 @@ fn rounds_says_how_many_rounds_the_task_now_has_and_a_new_stop_names_rounds_agai
         clone_source: None,
         hold: None,
     };
-    sbxm::task::pipeline::review_issue(&env, &mut prepared).unwrap();
+    lathe::task::pipeline::review_issue(&env, &mut prepared).unwrap();
     let backend = backend(&f, &[ONE]);
 
     let out = go(&f, &options(&f, Some(1)), &backend, &Gone);
@@ -229,8 +227,7 @@ fn issue_zero_is_refused() {
 
 #[test]
 fn the_cli_has_resume_with_issue_spec_and_rounds() {
-    let output = Command::cargo_bin("sbxm")
-        .unwrap()
+    let output = common::lathe_command()
         .args(["task", "resume", "--help"])
         .assert()
         .success()
@@ -244,8 +241,7 @@ fn the_cli_has_resume_with_issue_spec_and_rounds() {
 
 #[test]
 fn the_cli_needs_a_target() {
-    Command::cargo_bin("sbxm")
-        .unwrap()
+    common::lathe_command()
         .args(["task", "resume"])
         .assert()
         .failure();
@@ -295,8 +291,8 @@ fn a_spec_task_is_resumed_by_its_file() {
 fn stopped(f: &Fixture) {
     let first = backend(f, &[ONE, ONE]);
     let mut prepared = worked_task(f, &first);
-    let env = sbxm::task::pipeline::TaskEnv {
-        progress: &sbxm::task::pipeline::quiet,
+    let env = lathe::task::pipeline::TaskEnv {
+        progress: &lathe::task::pipeline::quiet,
         config_dir: &f.env.config_dir(),
         config: &f.config,
         backend: &first,
@@ -309,7 +305,7 @@ fn stopped(f: &Fixture) {
         clone_source: None,
         hold: None,
     };
-    sbxm::task::pipeline::review_issue(&env, &mut prepared).unwrap();
+    lathe::task::pipeline::review_issue(&env, &mut prepared).unwrap();
 }
 
 #[test]
@@ -359,8 +355,8 @@ fn gates_that_cannot_run_fail_the_resume_with_the_reason_and_no_further_round() 
     // One round: round 1 finds one, the fix round runs, round 2 still finds one: stopped.
     let first = backend(&f, &[ONE, ONE]);
     let mut prepared = worked_task(&f, &first);
-    let env = sbxm::task::pipeline::TaskEnv {
-        progress: &sbxm::task::pipeline::quiet,
+    let env = lathe::task::pipeline::TaskEnv {
+        progress: &lathe::task::pipeline::quiet,
         config_dir: &f.env.config_dir(),
         config: &f.config,
         backend: &first,
@@ -373,7 +369,7 @@ fn gates_that_cannot_run_fail_the_resume_with_the_reason_and_no_further_round() 
         clone_source: None,
         hold: None,
     };
-    sbxm::task::pipeline::review_issue(&env, &mut prepared).unwrap();
+    lathe::task::pipeline::review_issue(&env, &mut prepared).unwrap();
     let red = backend(&f, &[CLEAN]).with_failing_exec_matching("cargo test");
 
     let out = go(&f, &options(&f, Some(2)), &red, &Gone);
@@ -476,7 +472,7 @@ fn a_resume_is_refused_while_another_live_command_holds_the_task() {
     let f = config();
     leave_in(&f, Stage::Working, Status::Failed);
     let meta = record::task_dir(&f.env.base_dir(), "issue-41");
-    let _held = sbxm::task::lock::ProcessLock::acquire(&meta, "task issue-41", &Alive).unwrap();
+    let _held = lathe::task::lock::ProcessLock::acquire(&meta, "task issue-41", &Alive).unwrap();
     let before = std::fs::read(meta.join("task.json")).unwrap();
     let backend = backend(&f, &[CLEAN]);
 

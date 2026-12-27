@@ -1,16 +1,14 @@
 //! M2a slice 5: `sbxm run init [path]` writes a starter run-config that is
 //! valid as written (P1, decisions 96, 43), and refuses to overwrite.
 
-use std::path::Path;
-
-use assert_cmd::Command;
+use crate::common;
+use lathe::run::config::RunConfig;
 use sbxm::harness::Harness;
-use sbxm::run::config::RunConfig;
+use std::path::Path;
 use tempfile::TempDir;
 
 fn run_init(dir: &Path, args: &[&str]) -> assert_cmd::assert::Assert {
-    Command::cargo_bin("sbxm")
-        .unwrap()
+    common::lathe_command()
         .current_dir(dir)
         // The command must not need (or touch) the real config.
         .env("SBXM_CONFIG_DIR", dir.join("no-such-config"))

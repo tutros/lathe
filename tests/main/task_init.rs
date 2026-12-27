@@ -1,16 +1,14 @@
 //! M2b slice 1: `sbxm task init [path]` writes a starter `sbxm-task.toml`
 //! that is valid as written for a Rust repo, and refuses to overwrite (spec §4).
 
+use crate::common;
+use lathe::task::config::{FILE_NAME, TaskConfig};
 use std::fs;
 use std::path::Path;
-
-use assert_cmd::Command;
-use sbxm::task::config::{FILE_NAME, TaskConfig};
 use tempfile::TempDir;
 
 fn task_init(dir: &Path, args: &[&str]) -> assert_cmd::assert::Assert {
-    Command::cargo_bin("sbxm")
-        .unwrap()
+    common::lathe_command()
         .current_dir(dir)
         // The command must not need (or touch) the real config.
         .env("SBXM_CONFIG_DIR", dir.join("no-such-config"))
@@ -132,7 +130,7 @@ fn the_starter_loads_with_its_loop_section_uncommented() {
         .replace("# usage_wait", "usage_wait");
     std::fs::write(&path, text).unwrap();
     std::fs::write(tmp.path().join("Cargo.toml"), "[package]\n").unwrap();
-    let config = sbxm::task::config::TaskConfig::load(tmp.path()).unwrap();
+    let config = lathe::task::config::TaskConfig::load(tmp.path()).unwrap();
     assert_eq!(
         config.task_loop.usage_wait,
         std::time::Duration::from_secs(30 * 60)

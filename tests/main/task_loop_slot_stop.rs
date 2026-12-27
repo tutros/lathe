@@ -14,12 +14,12 @@ use common::task_fixture::{
     CLAUDE_DONE, CODEX_DONE, Fixture, Play, Probe, fixture_with, issue_text, ok, play_reviews,
     play_tasks, ready_open_issue, worked_task,
 };
+use lathe::commands::task_loop::{self, Env, Options, Steps, StopFlag};
+use lathe::github::fake::{FakeGitHub, GhCall};
+use lathe::task::gates::FakeHostRunner;
+use lathe::task::outcome::Kind;
+use lathe::task::record;
 use sbxm::backend::FakeBackend;
-use sbxm::commands::task_loop::{self, Env, Options, Steps, StopFlag};
-use sbxm::github::fake::{FakeGitHub, GhCall};
-use sbxm::task::gates::FakeHostRunner;
-use sbxm::task::outcome::Kind;
-use sbxm::task::record;
 
 const REPO: &str = "o/r";
 const ISSUE: u32 = 550;
@@ -256,8 +256,8 @@ fn worked(review: Option<&str>) -> Fixture {
         });
     let mut prepared = worked_task(&f, &backend);
     if review.is_some() {
-        let env = sbxm::task::pipeline::TaskEnv {
-            progress: &sbxm::task::pipeline::quiet,
+        let env = lathe::task::pipeline::TaskEnv {
+            progress: &lathe::task::pipeline::quiet,
             config_dir: &f.env.config_dir(),
             config: &f.config,
             backend: &backend,
@@ -270,7 +270,7 @@ fn worked(review: Option<&str>) -> Fixture {
             clone_source: None,
             hold: None,
         };
-        sbxm::task::pipeline::review_issue(&env, &mut prepared).unwrap();
+        lathe::task::pipeline::review_issue(&env, &mut prepared).unwrap();
     }
     let dir = record::task_dir(&f.env.base_dir(), "issue-41");
     let mut rec = record::read(&dir.join("task.json")).unwrap();

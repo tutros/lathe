@@ -5,11 +5,11 @@
 use crate::common;
 
 use common::Env as TestEnv;
-use sbxm::commands::task_loop;
-use sbxm::github::Issue;
-use sbxm::github::fake::{FakeGitHub, GhCall};
-use sbxm::task::loop_pause::{self, MediumState};
-use sbxm::task::trial;
+use lathe::commands::task_loop;
+use lathe::github::Issue;
+use lathe::github::fake::{FakeGitHub, GhCall};
+use lathe::task::loop_pause::{self, MediumState};
+use lathe::task::trial;
 
 const REPO: &str = "o/r";
 const NOW: u64 = 1_793_613_600;

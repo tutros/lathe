@@ -9,10 +9,10 @@ use std::collections::BTreeMap;
 use std::path::PathBuf;
 
 use common::Env;
+use lathe::commands::{run, run_show};
+use lathe::eval::score::{self, PairInput};
+use lathe::run::config::{Criterion, CriterionKind};
 use sbxm::backend::{ExecOutput, FakeBackend};
-use sbxm::commands::{run, run_show};
-use sbxm::eval::score::{self, PairInput};
-use sbxm::run::config::{Criterion, CriterionKind};
 use serde_json::{Value, json};
 
 fn criterion(id: &str, kind: CriterionKind, weight: f64) -> Criterion {

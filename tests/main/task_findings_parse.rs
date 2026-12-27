@@ -1,7 +1,7 @@
 //! M2b slice 11, step 1: parsing a review file into findings (spec §11, decision 134). The cases
 //! are ported from the removed Pester tests, on the same fixtures.
 
-use sbxm::task::findings::{self, Review};
+use lathe::task::findings::{self, Review};
 
 const CODEX: &str = include_str!("../fixtures/review-findings/review-m2a-codex.md");
 const DASH: char = '\u{2014}';

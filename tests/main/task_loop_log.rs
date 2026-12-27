@@ -14,10 +14,10 @@ use std::time::Duration;
 use anyhow::{Result, anyhow};
 use common::Env as TestEnv;
 use common::task_fixture::{Probe, issue_text, ready_open_issue};
-use sbxm::commands::task_loop::{self, Env, Options, Steps};
-use sbxm::github::fake::{FakeGitHub, GhCall};
-use sbxm::github::{Issue, IssueRequest};
-use sbxm::task::loop_log;
+use lathe::commands::task_loop::{self, Env, Options, Steps};
+use lathe::github::fake::{FakeGitHub, GhCall};
+use lathe::github::{Issue, IssueRequest};
+use lathe::task::loop_log;
 
 const REPO: &str = "o/r";
 const READY: &str = "ready-for-worker";

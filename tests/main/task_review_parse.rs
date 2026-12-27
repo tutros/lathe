@@ -8,7 +8,7 @@
 //! anything else counts as new, and an invalid claim (an unknown id, or a different file) also
 //! gets a warning.
 
-use sbxm::task::review::{
+use lathe::task::review::{
     invalid_repeat_claims, must_fix_count, open_from_saved, repeats_a_must_fix_finding, with_header,
 };
 

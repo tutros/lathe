@@ -11,14 +11,14 @@ use common::dir_link;
 use common::task_fixture::{
     CLAUDE_DONE, Fixture, Play, Probe, backend, fixture, ok, play, ready_spec_task,
 };
+use lathe::commands::task_finish;
+use lathe::github::fake::FakeGitHub;
+use lathe::github::{PrInfo, PrState};
+use lathe::task::finish::finish;
+use lathe::task::merged::{archive_dir, archive_task, plan, remove};
+use lathe::task::record::{self, Process, Stage, Status};
 use sbxm::backend::FakeBackend;
-use sbxm::commands::task_finish;
 use sbxm::confirm::Confirm;
-use sbxm::github::fake::FakeGitHub;
-use sbxm::github::{PrInfo, PrState};
-use sbxm::task::finish::finish;
-use sbxm::task::merged::{archive_dir, archive_task, plan, remove};
-use sbxm::task::record::{self, Process, Stage, Status};
 
 /// As `review::with_header` saves it: the reviewer's line, a blank line, then the review.
 const REVIEW: &str = "Reviewer: codex (default)\n\nMust-fix findings: 0\n\nNothing found.\n";
@@ -269,7 +269,7 @@ fn archiving_passes_over_a_symlinked_archive_destination() {
     );
 }
 
-fn found_merged(f: &Fixture, number: u32) -> sbxm::task::merged::MergedPlan {
+fn found_merged(f: &Fixture, number: u32) -> lathe::task::merged::MergedPlan {
     let github = FakeGitHub::default().with_pr(PrInfo {
         number,
         head_ref: "issue-41".into(),
@@ -289,7 +289,7 @@ fn found_merged(f: &Fixture, number: u32) -> sbxm::task::merged::MergedPlan {
 fn removing_archives_first_then_deletes_the_sandbox_and_folders_and_reports_freed_disk() {
     let f = fixture();
     let url = finished_task(&f);
-    let number = sbxm::task::finish::pr_number(&url).unwrap();
+    let number = lathe::task::finish::pr_number(&url).unwrap();
     let found = found_merged(&f, number);
     assert_eq!(found.candidates.len(), 1);
     let confirm = Yes::new();
@@ -322,7 +322,7 @@ fn removing_archives_first_then_deletes_the_sandbox_and_folders_and_reports_free
 fn removing_with_yes_asks_nothing() {
     let f = fixture();
     let url = finished_task(&f);
-    let number = sbxm::task::finish::pr_number(&url).unwrap();
+    let number = lathe::task::finish::pr_number(&url).unwrap();
     let found = found_merged(&f, number);
     let confirm = Yes::new();
     let mut out = Vec::new();
@@ -347,7 +347,7 @@ fn removing_with_yes_asks_nothing() {
 fn removing_without_yes_or_a_terminal_is_refused_and_nothing_is_touched() {
     let f = fixture();
     let url = finished_task(&f);
-    let number = sbxm::task::finish::pr_number(&url).unwrap();
+    let number = lathe::task::finish::pr_number(&url).unwrap();
     let found = found_merged(&f, number);
     let mut out = Vec::new();
 
@@ -371,7 +371,7 @@ fn removing_without_yes_or_a_terminal_is_refused_and_nothing_is_touched() {
 #[test]
 fn removing_nothing_merged_prints_a_message_and_asks_nothing() {
     let f = fixture();
-    let found = sbxm::task::merged::MergedPlan::default();
+    let found = lathe::task::merged::MergedPlan::default();
     let confirm = Yes::new();
     let mut out = Vec::new();
 
@@ -493,7 +493,7 @@ fn removing_a_merged_spec_task_names_its_worktree_and_branch_cleanup_commands() 
 fn removing_never_fails_when_the_disk_cannot_be_read() {
     let f = fixture();
     let url = finished_task(&f);
-    let number = sbxm::task::finish::pr_number(&url).unwrap();
+    let number = lathe::task::finish::pr_number(&url).unwrap();
     let found = found_merged(&f, number);
     let confirm = Yes::new();
     let mut out = Vec::new();
@@ -523,7 +523,7 @@ const GIB: u64 = 1024 * 1024 * 1024;
 fn removing_reports_the_state_dirs_drive_separately_from_the_base_dirs() {
     let f = fixture();
     let url = finished_task(&f);
-    let number = sbxm::task::finish::pr_number(&url).unwrap();
+    let number = lathe::task::finish::pr_number(&url).unwrap();
     let found = found_merged(&f, number);
     let state = state_dir_on_another_drive(&f);
     script(&f.env.base_dir(), vec![Some(GIB), Some(2 * GIB)]);
@@ -565,7 +565,7 @@ fn removing_reports_the_state_dirs_drive_separately_from_the_base_dirs() {
 fn removing_prints_one_line_when_the_state_dir_shares_the_base_dirs_drive() {
     let f = fixture();
     let url = finished_task(&f);
-    let number = sbxm::task::finish::pr_number(&url).unwrap();
+    let number = lathe::task::finish::pr_number(&url).unwrap();
     let found = found_merged(&f, number);
     script(&f.env.base_dir(), vec![Some(GIB), Some(2 * GIB)]);
     let mut out = Vec::new();
@@ -594,7 +594,7 @@ fn removing_prints_one_line_when_the_state_dir_shares_the_base_dirs_drive() {
 fn removing_prints_one_line_when_the_state_dirs_drive_letter_differs_only_in_case() {
     let f = fixture();
     let url = finished_task(&f);
-    let number = sbxm::task::finish::pr_number(&url).unwrap();
+    let number = lathe::task::finish::pr_number(&url).unwrap();
     let found = found_merged(&f, number);
     let base = f.env.base_dir();
     let letter = base.to_string_lossy().chars().next().unwrap();
@@ -630,7 +630,7 @@ fn removing_prints_one_line_when_the_state_dirs_drive_letter_differs_only_in_cas
 fn removing_leaves_out_the_state_dirs_line_when_it_cannot_be_read() {
     let f = fixture();
     let url = finished_task(&f);
-    let number = sbxm::task::finish::pr_number(&url).unwrap();
+    let number = lathe::task::finish::pr_number(&url).unwrap();
     let found = found_merged(&f, number);
     let state = state_dir_on_another_drive(&f);
     script(&f.env.base_dir(), vec![Some(GIB), Some(2 * GIB)]);
@@ -669,7 +669,7 @@ fn removing_leaves_out_the_state_dirs_line_when_it_cannot_be_read() {
 fn removing_prints_only_the_base_dirs_line_without_a_known_state_dir() {
     let f = fixture();
     let url = finished_task(&f);
-    let number = sbxm::task::finish::pr_number(&url).unwrap();
+    let number = lathe::task::finish::pr_number(&url).unwrap();
     let found = found_merged(&f, number);
     let mut out = Vec::new();
 
@@ -780,7 +780,7 @@ fn archiving_skips_a_record_that_is_a_link() {
 fn removing_a_task_whose_folder_is_a_link_archives_and_deletes_nothing() {
     let f = fixture();
     let url = finished_task(&f);
-    let number = sbxm::task::finish::pr_number(&url).unwrap();
+    let number = lathe::task::finish::pr_number(&url).unwrap();
     let found = found_merged(&f, number);
     let elsewhere = link_task_folder(&f, &meta(&f));
     let mut out = Vec::new();
@@ -827,7 +827,7 @@ impl std::io::Write for FailsOnArchivedLine {
 fn a_failed_output_line_does_not_leave_a_new_archive_blocking_retry() {
     let f = fixture();
     let url = finished_task(&f);
-    let number = sbxm::task::finish::pr_number(&url).unwrap();
+    let number = lathe::task::finish::pr_number(&url).unwrap();
     let found = found_merged(&f, number);
     let mut out = FailsOnArchivedLine(Vec::new());
 
@@ -865,7 +865,7 @@ fn same_free_space(_: &Path) -> std::io::Result<u64> {
 fn removing_reports_the_disk_even_when_free_space_did_not_grow() {
     let f = fixture();
     let url = finished_task(&f);
-    let number = sbxm::task::finish::pr_number(&url).unwrap();
+    let number = lathe::task::finish::pr_number(&url).unwrap();
     let found = found_merged(&f, number);
     let mut out = Vec::new();
 
@@ -891,7 +891,7 @@ fn removing_reports_the_disk_even_when_free_space_did_not_grow() {
 fn a_failed_removal_and_a_failed_output_line_are_both_reported() {
     let f = fixture();
     let url = finished_task(&f);
-    let number = sbxm::task::finish::pr_number(&url).unwrap();
+    let number = lathe::task::finish::pr_number(&url).unwrap();
     let found = found_merged(&f, number);
     let mut out = FailsOnArchivedLine(Vec::new());
 
@@ -923,7 +923,7 @@ fn a_failed_removal_and_a_failed_output_line_are_both_reported() {
 fn a_rerun_after_a_failed_removal_reuses_its_own_identical_archive() {
     let f = fixture();
     let url = finished_task(&f);
-    let number = sbxm::task::finish::pr_number(&url).unwrap();
+    let number = lathe::task::finish::pr_number(&url).unwrap();
     let stuck = FakeBackend::failing_remove().and_sandboxes(vec![sbxm::backend::SandboxInfo {
         name: "sbxm-task-issue-41-claude".into(),
         agent: "claude".into(),
@@ -1012,7 +1012,7 @@ fn a_rerun_reuses_an_archive_that_matches_the_folder_exactly() {
 fn a_rerun_reuses_the_archive_when_the_folder_lost_one_record_and_the_removal_finishes() {
     let f = fixture();
     let url = finished_task(&f);
-    let number = sbxm::task::finish::pr_number(&url).unwrap();
+    let number = lathe::task::finish::pr_number(&url).unwrap();
     fs::write(meta(&f).join("gates.log"), "gate output\n").unwrap();
     let archive = archive_task(&f.env.base_dir(), "issue-41").unwrap();
     // The first removal deleted gates.log before it failed on a file in use.

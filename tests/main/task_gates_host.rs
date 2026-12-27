@@ -10,9 +10,9 @@ use std::time::{Duration, Instant};
 
 use common::git;
 use common::task_fixture::{Fixture, fixture, source};
-use sbxm::task::gates::{FakeHostRunner, HostRunner, ShellHostRunner, run_host_tier};
-use sbxm::task::repo::{self, Identity};
-use sbxm::task::rewrite;
+use lathe::task::gates::{FakeHostRunner, HostRunner, ShellHostRunner, run_host_tier};
+use lathe::task::repo::{self, Identity};
+use lathe::task::rewrite;
 
 fn cmds(list: &[&str]) -> Vec<String> {
     list.iter().map(|s| (*s).to_owned()).collect()

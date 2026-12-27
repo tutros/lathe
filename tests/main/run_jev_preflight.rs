@@ -7,8 +7,8 @@ use crate::common;
 use std::path::{Path, PathBuf};
 
 use common::Env;
+use lathe::commands::run;
 use sbxm::backend::{CustomSecret, FakeBackend};
-use sbxm::commands::run;
 
 fn helper(env: &Env) -> PathBuf {
     let path = env.tmp.path().join("tools").join("jev-token");
@@ -120,8 +120,8 @@ fn a_scoped_secret_or_another_host_or_env_is_no_conflict() {
         secret("global", "httpbin.org", "JEV_API_KEY"),
         secret("global", "api.typesafe.ai", "OTHER_KEY"),
     ]);
-    let config = sbxm::run::config::RunConfig::load(&config(&env, &helper(&env))).unwrap();
-    sbxm::run::preflight::check(&env.config_dir(), &config, &backend).unwrap();
+    let config = lathe::run::config::RunConfig::load(&config(&env, &helper(&env))).unwrap();
+    lathe::run::preflight::check(&env.config_dir(), &config, &backend).unwrap();
     assert!(backend.log().is_empty(), "{:?}", backend.log());
 }
 
@@ -140,6 +140,6 @@ fn a_run_without_jev_never_lists_custom_secrets() {
          [[contestants]]\nharness = \"claude\"\nmodel = \"b\"\n",
     )
     .unwrap();
-    let config = sbxm::run::config::RunConfig::load(&path).unwrap();
-    sbxm::run::preflight::check(&env.config_dir(), &config, &backend).unwrap();
+    let config = lathe::run::config::RunConfig::load(&path).unwrap();
+    lathe::run::preflight::check(&env.config_dir(), &config, &backend).unwrap();
 }

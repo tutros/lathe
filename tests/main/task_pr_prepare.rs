@@ -8,11 +8,11 @@ use std::fs;
 
 use common::git;
 use common::task_fixture::{Fixture, add_pr_head, ctx, fixture_with, issue_text, source};
+use lathe::github::fake::FakeGitHub;
+use lathe::github::{PrInfo, PrState};
+use lathe::task::pipeline;
+use lathe::task::record::{self, Kind, NewTask, Process, Stage, Status};
 use sbxm::backend::FakeBackend;
-use sbxm::github::fake::FakeGitHub;
-use sbxm::github::{PrInfo, PrState};
-use sbxm::task::pipeline;
-use sbxm::task::record::{self, Kind, NewTask, Process, Stage, Status};
 
 fn config() -> Fixture {
     fixture_with(

@@ -14,10 +14,10 @@ use common::task_fixture::{
     CLAUDE_DONE, CODEX_DONE, Fixture, Play, ctx, fixture_with, ok, play_reviews, play_tasks,
     source, worked_task,
 };
+use lathe::github::fake::FakeGitHub;
+use lathe::task::pipeline::{self, Prepared, ReviewReport};
+use lathe::task::record::{self, Stage, Status};
 use sbxm::backend::{ExecOutput, ExecSpec, FakeBackend};
-use sbxm::github::fake::FakeGitHub;
-use sbxm::task::pipeline::{self, Prepared, ReviewReport};
-use sbxm::task::record::{self, Stage, Status};
 
 /// The session id in `CLAUDE_DONE`.
 const SESSION: &str = "92ae7cb6-403a-4abc-a295-072f335d20cb";

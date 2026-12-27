@@ -10,15 +10,15 @@
 
 use std::collections::BTreeSet;
 
-use sbxm::task::finish::{check_can_finish, check_can_retry_summaries, plan_removal};
-use sbxm::task::machine::{
+use lathe::task::finish::{check_can_finish, check_can_retry_summaries, plan_removal};
+use lathe::task::machine::{
     Event, STAGES, ShouldFixRound, State, Stop, dead_ends, matching, states, verdict,
 };
-use sbxm::task::pipeline::{check_can_gate, check_can_review, check_can_review_pr};
-use sbxm::task::record::{
+use lathe::task::pipeline::{check_can_gate, check_can_review, check_can_review_pr};
+use lathe::task::record::{
     self, Kind, NewTask, Process, ProcessProbe, Record, ReviewResult, Stopped,
 };
-use sbxm::task::resume::{check_can_resume, check_can_resume_with, check_should_fix};
+use lathe::task::resume::{check_can_resume, check_can_resume_with, check_should_fix};
 
 const T0: u64 = 1_790_000_000;
 

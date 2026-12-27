@@ -12,13 +12,13 @@ use std::time::Duration;
 
 use anyhow::{Result, anyhow};
 
+use lathe::commands::task_fix;
+use lathe::commands::task_loop::{self, Env, Options, Steps};
+use lathe::github::fake::FakeGitHub;
+use lathe::task::gates::FakeHostRunner;
+use lathe::task::location::{self, NEEDS_CLOUD_SLOTS, RUN_CLOUD_LABEL, RUN_LOCAL_LABEL};
+use lathe::task::record::{self, Kind, NewTask, Process, Record};
 use sbxm::backend::{FakeBackend, Location};
-use sbxm::commands::task_fix;
-use sbxm::commands::task_loop::{self, Env, Options, Steps};
-use sbxm::github::fake::FakeGitHub;
-use sbxm::task::gates::FakeHostRunner;
-use sbxm::task::location::{self, NEEDS_CLOUD_SLOTS, RUN_CLOUD_LABEL, RUN_LOCAL_LABEL};
-use sbxm::task::record::{self, Kind, NewTask, Process, Record};
 
 use common::task_fixture::{Probe, issue_text, ready_open_issue};
 
@@ -110,7 +110,7 @@ fn opened_pr7(base: &std::path::Path, repo: &str, at: Location) {
     record::write(&dir, &rec).unwrap();
 }
 
-fn pr7_closing(issues: Vec<u32>) -> sbxm::github::PrInfo {
+fn pr7_closing(issues: Vec<u32>) -> lathe::github::PrInfo {
     let mut pr = common::fix_task::pr7(&"a".repeat(40));
     pr.closing_issues = issues;
     pr
@@ -457,9 +457,9 @@ fn status_says_why_a_queued_run_cloud_issue_waits_while_cloud_slots_is_unset() {
     let repo = Ok(REPO.to_owned());
 
     let unset =
-        sbxm::status::looping::fetch_checking(&gh, &repo, &env.base_dir(), None, None, false);
+        lathe::status::looping::fetch_checking(&gh, &repo, &env.base_dir(), None, None, false);
     let set =
-        sbxm::status::looping::fetch_checking(&gh, &repo, &env.base_dir(), None, Some(2), false);
+        lathe::status::looping::fetch_checking(&gh, &repo, &env.base_dir(), None, Some(2), false);
 
     assert_eq!(
         unset.blocked.get(&3).map(String::as_str),
@@ -611,8 +611,7 @@ fn the_loops_resolve_of_a_cloud_tasks_pr_runs_in_the_cloud() {
 #[test]
 fn task_fix_cloud_and_local_conflict() {
     let tmp = tempfile::TempDir::new().unwrap();
-    let output = assert_cmd::Command::cargo_bin("sbxm")
-        .unwrap()
+    let output = common::lathe_command()
         .env("SBXM_CONFIG_DIR", tmp.path())
         .args(["task", "fix", "--pr", "7", "--cloud", "--local"])
         .assert()
@@ -631,7 +630,7 @@ fn task_fix_cloud_and_local_conflict() {
 #[test]
 fn a_queued_run_job_of_a_run_cloud_issue_runs_in_the_cloud() {
     let (env, repo_root) = loop_fixture(Some(2));
-    let queue = sbxm::task::jobs::queue_dir(&env.base_dir());
+    let queue = lathe::task::jobs::queue_dir(&env.base_dir());
     fs::create_dir_all(&queue).unwrap();
     fs::write(queue.join("r.json"), r#"{"kind": "run", "issue": 3}"#).unwrap();
 
@@ -648,14 +647,14 @@ fn a_queued_run_job_of_a_run_cloud_issue_runs_in_the_cloud() {
 #[test]
 fn a_queued_run_job_of_a_run_cloud_issue_is_refused_while_cloud_slots_is_unset() {
     let (env, repo_root) = loop_fixture(None);
-    let queue = sbxm::task::jobs::queue_dir(&env.base_dir());
+    let queue = lathe::task::jobs::queue_dir(&env.base_dir());
     fs::create_dir_all(&queue).unwrap();
     fs::write(queue.join("r.json"), r#"{"kind": "run", "issue": 3}"#).unwrap();
 
     let (calls, out) = run_loop(&env, &repo_root, &ready_issue(&[RUN_CLOUD_LABEL]));
 
     assert!(calls.is_empty(), "{calls:?}");
-    let done = sbxm::task::jobs::done_dir(&env.base_dir()).join("r.json");
+    let done = lathe::task::jobs::done_dir(&env.base_dir()).join("r.json");
     let result = fs::read_to_string(&done).unwrap();
     assert!(result.contains("\"refused\""), "{result}\n{out}");
     assert!(result.contains(NEEDS_CLOUD_SLOTS), "{result}");
@@ -760,7 +759,7 @@ fn the_opener_wins_over_a_later_fix_live_or_archived() {
             );
         }
         let opener = if archived {
-            sbxm::task::merged::archive_root(&base).join("issue-41")
+            lathe::task::merged::archive_root(&base).join("issue-41")
         } else {
             record::task_dir(&base, "issue-41")
         };
@@ -903,7 +902,7 @@ fn a_run_cloud_issue_does_not_wait_for_the_local_disk_and_a_run_local_one_does()
 #[test]
 fn a_queued_run_job_of_a_run_cloud_issue_does_not_wait_for_the_local_disk() {
     let (env, repo_root) = loop_fixture(Some(2));
-    let queue = sbxm::task::jobs::queue_dir(&env.base_dir());
+    let queue = lathe::task::jobs::queue_dir(&env.base_dir());
     fs::create_dir_all(&queue).unwrap();
     fs::write(queue.join("r.json"), r#"{"kind": "run", "issue": 3}"#).unwrap();
 
@@ -948,7 +947,7 @@ fn conflicting_loop_pr(env: &common::Env, at: Location) -> FakeGitHub {
         .with_default_branch("main")
         .with_branch_head("main", &"a".repeat(40))
         .with_pr(pr)
-        .with_mergeable(101, sbxm::github::Mergeable::Conflicting)
+        .with_mergeable(101, lathe::github::Mergeable::Conflicting)
         .with_open_issues(vec![])
 }
 

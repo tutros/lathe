@@ -11,10 +11,10 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use common::Env;
+use lathe::commands::run;
+use lathe::eval::jev;
+use lathe::run::config::{Criterion, CriterionKind};
 use sbxm::backend::{ExecOutput, ExecSpec, FakeBackend, SecretSource};
-use sbxm::commands::run;
-use sbxm::eval::jev;
-use sbxm::run::config::{Criterion, CriterionKind};
 use serde_json::{Value, json};
 
 const CLAUDE_PONG: &str = include_str!("../../src/fixtures/claude-stream-json-pong.jsonl");
@@ -1047,7 +1047,7 @@ fn codex_verdict(a_correct: bool) -> String {
 }
 
 fn show(env: &Env, ran: &Ran) -> String {
-    sbxm::commands::run_show::render(&env.config_dir(), &ran.summary.run_id, &Default::default())
+    lathe::commands::run_show::render(&env.config_dir(), &ran.summary.run_id, &Default::default())
         .unwrap()
 }
 

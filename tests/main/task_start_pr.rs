@@ -13,12 +13,12 @@ use common::task_fixture::{
     CLAUDE_DONE, Fixture, Probe, add_pr_head, backend, ctx, fixture, is_bundle, is_headless,
     issue_text, ok, source,
 };
+use lathe::commands::task_status;
+use lathe::github::fake::{FakeGitHub, GhCall};
+use lathe::github::{IssueText, PrInfo, PrState};
+use lathe::task::pipeline;
+use lathe::task::record::{self, Kind, NewTask, PrBranch, Process};
 use sbxm::backend::{ExecOutput, FakeBackend};
-use sbxm::commands::task_status;
-use sbxm::github::fake::{FakeGitHub, GhCall};
-use sbxm::github::{IssueText, PrInfo, PrState};
-use sbxm::task::pipeline;
-use sbxm::task::record::{self, Kind, NewTask, PrBranch, Process};
 
 fn pr(number: u32, state: PrState, fork: bool) -> PrInfo {
     PrInfo {

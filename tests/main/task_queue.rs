@@ -15,12 +15,12 @@ use std::time::Duration;
 use anyhow::{Result, anyhow};
 use common::Env as TestEnv;
 use common::task_fixture::{Probe, issue_text, ready_open_issue};
-use sbxm::commands::task_loop::{self, Env, Steps};
-use sbxm::commands::task_queue::{self, Options};
-use sbxm::github::fake::FakeGitHub;
-use sbxm::github::{Issue, PrInfo, PrState};
-use sbxm::task::jobs::{self, Job, JobHarness};
-use sbxm::task::record::{self, Kind, NewTask, Process, Record};
+use lathe::commands::task_loop::{self, Env, Steps};
+use lathe::commands::task_queue::{self, Options};
+use lathe::github::fake::FakeGitHub;
+use lathe::github::{Issue, PrInfo, PrState};
+use lathe::task::jobs::{self, Job, JobHarness};
+use lathe::task::record::{self, Kind, NewTask, Process, Record};
 
 const REPO: &str = "o/r";
 const READY: &str = "ready-for-worker";
@@ -755,8 +755,7 @@ fn a_queued_run_is_taken_by_the_loop() {
 fn the_command_writes_the_job_and_prints_its_path() {
     let f = fixture();
 
-    let output = assert_cmd::Command::cargo_bin("sbxm")
-        .unwrap()
+    let output = common::lathe_command()
         .env("SBXM_CONFIG_DIR", f.env.config_dir())
         .args(["task", "queue", "rm-merged"])
         .assert()
@@ -779,8 +778,7 @@ fn the_command_writes_the_job_and_prints_its_path() {
 #[test]
 fn the_command_refuses_a_harness_template_build_does_not_take() {
     let f = fixture();
-    assert_cmd::Command::cargo_bin("sbxm")
-        .unwrap()
+    common::lathe_command()
         .env("SBXM_CONFIG_DIR", f.env.config_dir())
         .args([
             "task",

@@ -4,13 +4,10 @@
 use crate::common;
 
 use std::path::Path;
-
-use assert_cmd::Command;
 use tempfile::TempDir;
 
 fn sbxm(dir: &Path, args: &[&str]) -> std::process::Output {
-    Command::cargo_bin("sbxm")
-        .unwrap()
+    common::lathe_command()
         .current_dir(dir)
         // The command must not need (or touch) the real config.
         .env("SBXM_CONFIG_DIR", dir.join("no-such-config"))
@@ -55,8 +52,7 @@ fn a_no_target_command_emits_no_logging_warning() {
 #[test]
 fn the_help_says_it_is_a_dry_run_unless_create() {
     let dir = TempDir::new().unwrap();
-    let out = Command::cargo_bin("sbxm")
-        .unwrap()
+    let out = common::lathe_command()
         .current_dir(dir.path())
         .env("SBXM_CONFIG_DIR", dir.path().join("no-such-config"))
         .args(["task", "file-findings", "--help"])
@@ -82,8 +78,7 @@ fn exactly_one_source_is_allowed() {
 #[test]
 fn a_task_that_does_not_exist_is_refused_in_one_line() {
     let env = common::Env::new();
-    let out = Command::cargo_bin("sbxm")
-        .unwrap()
+    let out = common::lathe_command()
         .current_dir(env.tmp.path())
         .env("SBXM_CONFIG_DIR", env.config_dir())
         .args(["task", "file-findings", "--issue", "12"])

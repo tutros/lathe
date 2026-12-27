@@ -15,15 +15,15 @@ use std::time::Duration;
 use anyhow::{Result, anyhow};
 use common::Env as TestEnv;
 use common::task_fixture::{Probe, issue_text, ready_open_issue};
-use sbxm::commands::task_loop::{self, Env, Options, Steps};
-use sbxm::github::fake::FakeGitHub;
-use sbxm::github::{PrInfo, PrState, RunStatus, WorkflowRun};
-use sbxm::notify::{FakeNotifier, Notification, shown_path};
-use sbxm::task::pipeline::MissingSecret;
-use sbxm::task::record::{
+use lathe::commands::task_loop::{self, Env, Options, Steps};
+use lathe::github::fake::FakeGitHub;
+use lathe::github::{PrInfo, PrState, RunStatus, WorkflowRun};
+use lathe::notify::{FakeNotifier, Notification, shown_path};
+use lathe::task::pipeline::MissingSecret;
+use lathe::task::record::{
     self, Kind, NewTask, PrBranch, Process, Record, ReviewResult, Stage, Status,
 };
-use sbxm::task::risk::Level;
+use lathe::task::risk::Level;
 
 const REPO: &str = "o/r";
 const READY: &str = "ready-for-worker";

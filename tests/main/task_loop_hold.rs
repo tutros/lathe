@@ -9,12 +9,12 @@ use std::path::Path;
 
 use common::git;
 use common::task_fixture::Probe;
-use sbxm::github::fake::FakeGitHub;
-use sbxm::github::{PrFile, PrFiles, PrInfo, PrState};
-use sbxm::run::results::format_timestamp;
-use sbxm::task::hold::{self, Check, Checker, Wait};
-use sbxm::task::queue::LOOP_HOOK;
-use sbxm::task::record::{self, Kind, NewTask, Process, Record, Stage, Stamp, Status};
+use lathe::github::fake::FakeGitHub;
+use lathe::github::{PrFile, PrFiles, PrInfo, PrState};
+use lathe::run::results::format_timestamp;
+use lathe::task::hold::{self, Check, Checker, Wait};
+use lathe::task::queue::LOOP_HOOK;
+use lathe::task::record::{self, Kind, NewTask, Process, Record, Stage, Stamp, Status};
 
 const REPO: &str = "o/r";
 const START: u64 = 1_793_613_600;
@@ -409,10 +409,10 @@ mod pipeline_hold {
         CLAUDE_DONE, CODEX_DONE, Fixture, Play, fixture_with, ok, play_reviews, play_tasks,
         worked_task,
     };
+    use lathe::task::gates::FakeHostRunner;
+    use lathe::task::outcome;
+    use lathe::task::pipeline::{self, TaskEnv};
     use sbxm::backend::FakeBackend;
-    use sbxm::task::gates::FakeHostRunner;
-    use sbxm::task::outcome;
-    use sbxm::task::pipeline::{self, TaskEnv};
 
     pub const CLEAN: &str = "Must-fix findings: 0\nRisk: low\n\nNothing.\n";
 
@@ -542,11 +542,11 @@ mod release {
     use super::*;
     use common::task_fixture::{CLAUDE_DONE, CODEX_DONE, Fixture, is_bundle, is_headless, ok};
     use common::task_fixture::{play_reviews, worked_task};
+    use lathe::task::gates::FakeHostRunner;
+    use lathe::task::pipeline::{self, TaskEnv};
+    use lathe::task::record::ProcessProbe;
+    use lathe::task::resume;
     use sbxm::backend::FakeBackend;
-    use sbxm::task::gates::FakeHostRunner;
-    use sbxm::task::pipeline::{self, TaskEnv};
-    use sbxm::task::record::ProcessProbe;
-    use sbxm::task::resume;
     use std::process::Command;
     use std::sync::Arc;
     use std::sync::atomic::{AtomicUsize, Ordering};
@@ -950,8 +950,8 @@ mod looping {
     use anyhow::{Result, anyhow};
     use common::Env as TestEnv;
     use common::task_fixture::{issue_text, ready_open_issue};
-    use sbxm::commands::task_loop::{self, Env, Options, Steps};
-    use sbxm::task::pipeline::OnHold;
+    use lathe::commands::task_loop::{self, Env, Options, Steps};
+    use lathe::task::pipeline::OnHold;
     use std::cell::{Cell, RefCell};
     use std::io::Write;
     use std::path::PathBuf;
@@ -1286,8 +1286,8 @@ mod looping {
 mod shown {
     use super::*;
     use common::Env as TestEnv;
-    use sbxm::commands::task_facts::{self, Options};
-    use sbxm::run::results::parse_timestamp;
+    use lathe::commands::task_facts::{self, Options};
+    use lathe::run::results::parse_timestamp;
     use serde_json::Value;
 
     #[test]
@@ -1311,8 +1311,8 @@ mod shown {
             ],
         );
         record::write(&record::task_dir(&base, &rec.id), &rec).unwrap();
-        let rows = sbxm::status::tasks::rows(&base, &Probe).unwrap();
-        let text = sbxm::status::tasks::render(&rows, START + 60, None);
+        let rows = lathe::status::tasks::rows(&base, &Probe).unwrap();
+        let text = lathe::status::tasks::render(&rows, START + 60, None);
         assert!(
             text.contains(
                 "issue-9 held: waits on #12 (PR, awaits your merge), issue-8 (in review)"
@@ -1386,10 +1386,10 @@ mod cloud {
         CLEAN, cloud_backend, cloud_backend_listing, identity, spec, task_record, worker_sandbox,
     };
     use common::task_fixture::fixture_with;
+    use lathe::commands::task_resume::{self, Options, Target};
+    use lathe::task::pipeline::{self, OnHold, Prepared, TaskEnv};
+    use lathe::task::record::ProcessProbe;
     use sbxm::backend::Location;
-    use sbxm::commands::task_resume::{self, Options, Target};
-    use sbxm::task::pipeline::{self, OnHold, Prepared, TaskEnv};
-    use sbxm::task::record::ProcessProbe;
 
     struct Gone;
 
@@ -1408,9 +1408,9 @@ mod cloud {
         let worker = worker_sandbox(&id);
         let root = f.env.tmp.path().join("cloud-fs");
         let backend = cloud_backend(&root, &id, &[CLEAN]);
-        sbxm::commands::task_start::run_spec(
+        lathe::commands::task_start::run_spec(
             &f.env.config_dir(),
-            &sbxm::commands::task_start::SpecOptions {
+            &lathe::commands::task_start::SpecOptions {
                 repo_root: f.env.tmp.path().join("target-repo"),
                 spec: spec.clone(),
                 worker_harness: None,
@@ -1445,7 +1445,7 @@ mod cloud {
             config: &f.config,
             backend: &backend,
             probe: &Gone,
-            host: &sbxm::task::gates::FakeHostRunner::default(),
+            host: &lathe::task::gates::FakeHostRunner::default(),
             sleep: &|_| {},
             scoped_secrets: &[],
             disk: Box::leak(Box::default()),
@@ -1495,7 +1495,7 @@ mod cloud {
             backend,
             &FakeGitHub::default(),
             &Gone,
-            &sbxm::task::gates::FakeHostRunner::default(),
+            &lathe::task::gates::FakeHostRunner::default(),
             &mut out,
             &mut warn,
         );
@@ -1552,9 +1552,9 @@ mod spec_jobs {
     use super::*;
     use anyhow::{Result, anyhow};
     use common::Env as TestEnv;
-    use sbxm::commands::task_loop::{self, Env, Options, Steps};
-    use sbxm::task::jobs;
-    use sbxm::task::pipeline::OnHold;
+    use lathe::commands::task_loop::{self, Env, Options, Steps};
+    use lathe::task::jobs;
+    use lathe::task::pipeline::OnHold;
     use std::cell::{Cell, RefCell};
     use std::io::Write;
     use std::path::PathBuf;
@@ -1609,7 +1609,7 @@ mod spec_jobs {
             rec.status = Status::Ok;
             rec.review = Some(record::ReviewResult {
                 round: 1,
-                risk: sbxm::task::risk::Level::High,
+                risk: lathe::task::risk::Level::High,
                 ..Default::default()
             });
             record::write(&dir, &rec).unwrap();
