@@ -1,8 +1,8 @@
 //! Issue 512: one function gives a task's flag and the command that continues it, by its kind
 //! (issue, PR review, fix, spec); each output pinned here.
 
-use sbxm::task::next;
-use sbxm::task::record::{Kind, NewTask, Process, Record, ReviewResult, Stage, Status};
+use lathe::task::next;
+use lathe::task::record::{Kind, NewTask, Process, Record, ReviewResult, Stage, Status};
 
 fn task(kind: Kind, number: u32) -> Record {
     let id = (kind == Kind::Spec).then_some("spec-plan-0123456789ab");

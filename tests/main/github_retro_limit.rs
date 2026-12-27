@@ -6,9 +6,9 @@
 use std::sync::Mutex;
 
 use anyhow::{Result, bail};
-use sbxm::github::GitHubBackend;
-use sbxm::github::gh::{GhBackend, GhRunner};
-use sbxm::task::retro::{self, Due};
+use lathe::github::GitHubBackend;
+use lathe::github::gh::{GhBackend, GhRunner};
+use lathe::task::retro::{self, Due};
 
 const END: &str = "2026-11-16";
 /// PRs merged on the window's end day: `gh pr list` lists them (merged:>=end), the count doesn't.

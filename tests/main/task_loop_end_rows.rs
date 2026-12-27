@@ -15,9 +15,9 @@ use std::time::Duration;
 use anyhow::{Result, anyhow};
 use common::Env as TestEnv;
 use common::task_fixture::{issue_text, ready_open_issue};
-use sbxm::commands::task_loop::{self, Env, Options, Steps};
-use sbxm::github::fake::FakeGitHub;
-use sbxm::task::record::{
+use lathe::commands::task_loop::{self, Env, Options, Steps};
+use lathe::github::fake::FakeGitHub;
+use lathe::task::record::{
     self, Agent, Kind, NewTask, Process, ProcessProbe, Record, ReviewResult, RunInfo, Stage, Status,
 };
 
@@ -64,7 +64,7 @@ impl Script {
         self.calls.borrow_mut().push(call);
         write_record(&self.base, issue);
         Err(match self.fail {
-            Fail::SignIn => sbxm::task::pipeline::NotSignedIn::new("Not authenticated to Docker")
+            Fail::SignIn => lathe::task::pipeline::NotSignedIn::new("Not authenticated to Docker")
                 .then(vec![format!("sbxm task run --issue {issue}")])
                 .into(),
             Fail::UsageLimit => anyhow!("You've hit your usage limit"),

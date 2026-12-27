@@ -11,11 +11,11 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 use common::Env;
+use lathe::commands::{run, run_show};
+use lathe::eval::cosine::{CosineEntry, Embedder, FailingEmbedder};
+use lathe::eval::score;
+use lathe::run::results;
 use sbxm::backend::{ExecOutput, FakeBackend};
-use sbxm::commands::{run, run_show};
-use sbxm::eval::cosine::{CosineEntry, Embedder, FailingEmbedder};
-use sbxm::eval::score;
-use sbxm::run::results;
 use serde_json::Value;
 
 const CLAUDE_PONG: &str = include_str!("../../src/fixtures/claude-stream-json-pong.jsonl");

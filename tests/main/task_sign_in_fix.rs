@@ -1,9 +1,9 @@
 //! Issue 502: a fix task's lapsed harness sign-in names `task resume --pr N` (issue 485) as the
 //! way on, not "no command continues one yet".
 
+use lathe::task::pipeline::harness_sign_in_lapsed;
+use lathe::task::record::{Kind, NewTask, Process, Record};
 use sbxm::harness::Harness;
-use sbxm::task::pipeline::harness_sign_in_lapsed;
-use sbxm::task::record::{Kind, NewTask, Process, Record};
 
 fn fix_task_of_pr_7() -> Record {
     Record::new(

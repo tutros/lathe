@@ -2,9 +2,9 @@
 //! armed. Two hours from the head's latest `sbxm/review` success; a `hold` label stops arming, a
 //! `go` label arms at once, neither arms when the window ends. Nothing calls it before #550.
 
-use sbxm::github::PostedStatus;
-use sbxm::github::fake::FakeGitHub;
-use sbxm::task::window::{self, Window};
+use lathe::github::PostedStatus;
+use lathe::github::fake::FakeGitHub;
+use lathe::task::window::{self, Window};
 
 const REPO: &str = "o/r";
 const HEAD: &str = "0123456789abcdef0123456789abcdef01234567";

@@ -18,17 +18,17 @@ use std::time::Duration;
 use anyhow::{Result, anyhow};
 use common::Env as TestEnv;
 use common::task_fixture::{Probe, issue_text, open_issue};
-use sbxm::commands::task_loop::{self, Env, Options, Steps};
-use sbxm::github::fake::{FakeGitHub, GhCall};
-use sbxm::github::{
+use lathe::commands::task_loop::{self, Env, Options, Steps};
+use lathe::github::fake::{FakeGitHub, GhCall};
+use lathe::github::{
     CommitStatus, GitHubBackend, Issue, LabelEvent, Mergeable, PostedStatus, PrFile, PrFiles,
     PrInfo, PrState, RunStatus, StatusState, WorkflowRun,
 };
-use sbxm::notify::FakeNotifier;
-use sbxm::task::loop_pause::{self, MediumPause};
-use sbxm::task::record::{self, Kind, NewTask, Process, Record, ReviewResult, Stage, Status};
-use sbxm::task::risk::Level;
-use sbxm::task::trial::{self, Armed, How, Merge};
+use lathe::notify::FakeNotifier;
+use lathe::task::loop_pause::{self, MediumPause};
+use lathe::task::record::{self, Kind, NewTask, Process, Record, ReviewResult, Stage, Status};
+use lathe::task::risk::Level;
+use lathe::task::trial::{self, Armed, How, Merge};
 
 pub(super) const REPO: &str = "o/r";
 pub(super) const START: u64 = 1_793_613_600;

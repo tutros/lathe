@@ -14,14 +14,14 @@ use common::task_fixture::{
     CLAUDE_DONE, Fixture, Play, Probe, backend, fixture, issue_text, ok, play, ready_spec_task,
     source,
 };
+use lathe::commands::task_finish::{self, Target};
+use lathe::commands::task_start::{self, SpecOptions};
+use lathe::github::fake::{FakeGitHub, GhCall};
+use lathe::github::{IssueText, ListedPr, PrInfo, PrRequest, PrState};
+use lathe::task::fixes;
+use lathe::task::record::{self, Record, Stage, Status, Stopped};
+use lathe::task::repo::Identity;
 use sbxm::backend::FakeBackend;
-use sbxm::commands::task_finish::{self, Target};
-use sbxm::commands::task_start::{self, SpecOptions};
-use sbxm::github::fake::{FakeGitHub, GhCall};
-use sbxm::github::{IssueText, ListedPr, PrInfo, PrRequest, PrState};
-use sbxm::task::fixes;
-use sbxm::task::record::{self, Record, Stage, Status, Stopped};
-use sbxm::task::repo::Identity;
 
 // --- The `Fixes:` line -------------------------------------------------------------------------
 
@@ -337,7 +337,7 @@ fn the_local_sink_makes_no_github_call_at_start_whatever_the_line() {
 
 #[test]
 fn task_run_refuses_a_closed_issue_before_any_sandbox() {
-    use sbxm::commands::task_run::{SpecOptions as RunOptions, run_spec};
+    use lathe::commands::task_run::{SpecOptions as RunOptions, run_spec};
     let f = pr_fixture();
     let spec = spec_file(&f, "Fixes: #436\n");
     let backend = FakeBackend::with_secrets(&["anthropic", "openai"]);
@@ -370,7 +370,7 @@ fn task_run_refuses_a_closed_issue_before_any_sandbox() {
         &backend,
         &github,
         &Probe,
-        &sbxm::task::gates::FakeHostRunner::default(),
+        &lathe::task::gates::FakeHostRunner::default(),
         &mut out,
         &mut warn,
     );
@@ -531,9 +531,9 @@ fn finish_pushes_opens_a_pr_fixing_every_number_and_posts_the_review() {
     // The PR's title is the spec's first heading.
     assert_eq!(request.title, "Docs batch");
     // `task review --pr N` finds the in-task review that covers the PR's head.
-    let number = sbxm::task::finish::pr_number(&url).unwrap();
+    let number = lathe::task::finish::pr_number(&url).unwrap();
     assert_eq!(
-        sbxm::task::finish::reviewed_pr_task(&f.env.base_dir(), "o/r", number).map(|t| t.0),
+        lathe::task::finish::reviewed_pr_task(&f.env.base_dir(), "o/r", number).map(|t| t.0),
         Some(id)
     );
 }
@@ -671,16 +671,15 @@ fn a_failed_pr_create_names_the_spec_retry() {
 
 #[test]
 fn this_repos_sbxm_task_toml_sets_the_pr_sink() {
-    let config =
-        sbxm::task::config::TaskConfig::load(Path::new(env!("CARGO_MANIFEST_DIR"))).unwrap();
-    assert_eq!(config.sink, sbxm::task::config::Sink::Pr);
+    let config = lathe::task::config::TaskConfig::load(common::repo_root()).unwrap();
+    assert_eq!(config.sink, lathe::task::config::Sink::Pr);
 }
 
 // --- A `task run` list (decision 193) -----------------------------------------------------------
 
 #[test]
 fn a_list_refuses_a_later_specs_closed_issue_before_the_first_target_starts() {
-    use sbxm::commands::task_run::{ListOptions, Target as RunTarget, run_list};
+    use lathe::commands::task_run::{ListOptions, Target as RunTarget, run_list};
     let f = pr_fixture();
     let first = f.env.tmp.path().join("first.md");
     fs::write(&first, "Fixes: #435\n").unwrap();
@@ -718,7 +717,7 @@ fn a_list_refuses_a_later_specs_closed_issue_before_the_first_target_starts() {
         &backend,
         &github,
         &Probe,
-        &sbxm::task::gates::FakeHostRunner::default(),
+        &lathe::task::gates::FakeHostRunner::default(),
         &mut out,
         &mut warn,
     );

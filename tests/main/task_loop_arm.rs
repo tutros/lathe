@@ -13,11 +13,11 @@ use std::time::Duration;
 use anyhow::{Result, anyhow};
 use common::Env as TestEnv;
 use common::task_fixture::{Probe, issue_text, ready_open_issue};
-use sbxm::commands::task_loop::{self, Env, Options, Steps};
-use sbxm::github::fake::{FakeGitHub, GhCall};
-use sbxm::github::{PrFile, PrFiles, PrInfo, PrState};
-use sbxm::task::record::{self, Kind, NewTask, Process, Record, ReviewResult, Stage, Status};
-use sbxm::task::risk::Level;
+use lathe::commands::task_loop::{self, Env, Options, Steps};
+use lathe::github::fake::{FakeGitHub, GhCall};
+use lathe::github::{PrFile, PrFiles, PrInfo, PrState};
+use lathe::task::record::{self, Kind, NewTask, Process, Record, ReviewResult, Stage, Status};
+use lathe::task::risk::Level;
 
 const REPO: &str = "o/r";
 const READY: &str = "ready-for-worker";
@@ -456,7 +456,7 @@ mod not_run {
 
 mod out_of_reach {
     use super::*;
-    use sbxm::task::review;
+    use lathe::task::review;
 
     /// A low-risk review whose not-run list is the one `## Not run` in `sections` gives.
     fn low_from(sections: &str) -> Review {
@@ -738,7 +738,7 @@ fn a_failed_arming_warns_counts_toward_the_cap_and_the_loop_goes_on() {
         f.log_text()
     );
     // Neither PR has auto-merge, so both await the user.
-    use sbxm::github::GitHubBackend;
+    use lathe::github::GitHubBackend;
     assert!(!gh.pr_merge_state(REPO, 103).unwrap().auto_merge);
 }
 
@@ -791,7 +791,7 @@ fn the_real_cleanup_step_removes_a_finished_task_whose_pr_merged_and_keeps_an_op
             .unwrap();
     }
     let backend = sbxm::backend::FakeBackend::default();
-    let host = sbxm::task::gates::FakeHostRunner::default();
+    let host = lathe::task::gates::FakeHostRunner::default();
     let steps = task_loop::TaskSteps {
         config_dir: &f.env.config_dir(),
         repo_root: f.repo_root.clone(),
@@ -810,7 +810,7 @@ fn the_real_cleanup_step_removes_a_finished_task_whose_pr_merged_and_keeps_an_op
     assert!(!record::task_dir(&f.base(), "issue-3").exists());
     assert!(record::task_dir(&f.base(), "issue-4").exists());
     assert!(
-        sbxm::task::merged::archive_dir(&f.base(), "issue-3")
+        lathe::task::merged::archive_dir(&f.base(), "issue-3")
             .join("task.json")
             .is_file()
     );

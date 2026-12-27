@@ -12,15 +12,15 @@ use common::task_fixture::{
     CLAUDE_DONE, CODEX_DONE, Fixture, Play, Probe, add_pr_head, fixture_with, ok, play,
     play_reviews,
 };
+use lathe::commands::task_fix::{Options, run};
+use lathe::github::fake::{FakeGitHub, GhCall};
+use lathe::github::{PrComment, PrInfo, PrState};
+use lathe::task::gates::FakeHostRunner;
+use lathe::task::pr_fix::review_to_fix;
+use lathe::task::record;
+use lathe::task::repo::Identity;
+use lathe::task::review::pr_comment;
 use sbxm::backend::FakeBackend;
-use sbxm::commands::task_fix::{Options, run};
-use sbxm::github::fake::{FakeGitHub, GhCall};
-use sbxm::github::{PrComment, PrInfo, PrState};
-use sbxm::task::gates::FakeHostRunner;
-use sbxm::task::pr_fix::review_to_fix;
-use sbxm::task::record;
-use sbxm::task::repo::Identity;
-use sbxm::task::review::pr_comment;
 
 fn config() -> Fixture {
     fixture_with(

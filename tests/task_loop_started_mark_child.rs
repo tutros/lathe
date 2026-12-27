@@ -2,8 +2,8 @@
 //! command keeps the mark. This binary is such a child: it sets the loop for the whole process, as
 //! `main` does from the loop's environment variable.
 
-use sbxm::task::queue::{LOOP_HOOK, LOOP_STARTED_HOOK, opened_by_loop};
-use sbxm::task::record::{self, Kind, NewTask, Process, Record};
+use lathe::task::queue::{LOOP_HOOK, LOOP_STARTED_HOOK, opened_by_loop};
+use lathe::task::record::{self, Kind, NewTask, Process, Record};
 
 const START: u64 = 1_793_613_600;
 

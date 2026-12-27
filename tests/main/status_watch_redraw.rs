@@ -2,6 +2,7 @@
 //! from the start of a draw, the two `sbx` listings run in parallel, each section is written as
 //! its read returns, and later `--watch` frames overwrite the previous one in place.
 
+use crate::common;
 use std::io::Write;
 use std::path::Path;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -9,9 +10,9 @@ use std::sync::mpsc;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
+use lathe::commands::status::{self, Env};
+use lathe::task::record::{self, Kind, NewTask, Process, ProcessProbe, Record, Stage};
 use sbxm::backend::FakeBackend;
-use sbxm::commands::status::{self, Env};
-use sbxm::task::record::{self, Kind, NewTask, Process, ProcessProbe, Record, Stage};
 
 const T0: u64 = 1_790_000_000;
 const CLEAR: &str = "\x1B[2J\x1B[H";
@@ -27,8 +28,8 @@ impl ProcessProbe for Probe {
     }
 }
 
-fn disk() -> sbxm::status::footer::Disk {
-    sbxm::status::footer::Disk {
+fn disk() -> lathe::status::footer::Disk {
+    lathe::status::footer::Disk {
         free_space: |_| Ok(40 * 1024 * 1024 * 1024),
         same_drive: |_, _| true,
         state_dir: Some(std::path::PathBuf::from("/state")),
@@ -440,8 +441,7 @@ fn not_a_terminal_draws_once_with_no_escape_codes() {
 
 #[test]
 fn status_help_no_longer_says_it_never_calls_sbx() {
-    let output = assert_cmd::Command::cargo_bin("sbxm")
-        .unwrap()
+    let output = common::lathe_command()
         .args(["status", "--help"])
         .assert()
         .success()

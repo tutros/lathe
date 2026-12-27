@@ -3,9 +3,9 @@
 //! PR, both shown once through `notified.json`'s `window:<pr>:<head>` key. Nothing calls it
 //! before #550.
 
-use sbxm::github::fake::{FakeGitHub, GhCall};
-use sbxm::notify::{FakeNotifier, Shown};
-use sbxm::task::window::{self, Notice, Pr, Window, Zone};
+use lathe::github::fake::{FakeGitHub, GhCall};
+use lathe::notify::{FakeNotifier, Shown};
+use lathe::task::window::{self, Notice, Pr, Window, Zone};
 
 const REPO: &str = "o/r";
 const HEAD: &str = "0123456789abcdef0123456789abcdef01234567";

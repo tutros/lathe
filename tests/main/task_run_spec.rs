@@ -10,15 +10,15 @@ use common::task_fixture::{
     CLAUDE_DONE, CLEAN_REVIEW, CODEX_DONE, Fixture, Play, Probe, fixture_with, ok, play,
     play_reviews, source, spec_file,
 };
+use lathe::commands::task_finish;
+use lathe::commands::task_run::{SpecOptions, run_spec};
+use lathe::commands::task_start::Restart;
+use lathe::github::fake::FakeGitHub;
+use lathe::task::gates::FakeHostRunner;
+use lathe::task::record::{self, Stage, Status};
+use lathe::task::repo::Identity;
 use sbxm::backend::{ExecOutput, FakeBackend};
-use sbxm::commands::task_finish;
-use sbxm::commands::task_run::{SpecOptions, run_spec};
-use sbxm::commands::task_start::Restart;
 use sbxm::confirm::Confirm;
-use sbxm::github::fake::FakeGitHub;
-use sbxm::task::gates::FakeHostRunner;
-use sbxm::task::record::{self, Stage, Status};
-use sbxm::task::repo::Identity;
 
 fn config() -> Fixture {
     fixture_with(
@@ -291,7 +291,7 @@ fn restart_settles_the_old_task_before_its_worker_runs() {
             "the new task's preparation has completed"
         );
         assert!(
-            !sbxm::task::finish::has_leftover(&f.env.base_dir(), &id),
+            !lathe::task::finish::has_leftover(&f.env.base_dir(), &id),
             "settled before the worker ran, not left set aside"
         );
         gate.open();
@@ -387,7 +387,7 @@ fn restart_settles_after_preparation_even_if_printing_a_warning_fails() {
         "the new task's preparation has completed"
     );
     assert!(
-        !sbxm::task::finish::has_leftover(&f.env.base_dir(), &id),
+        !lathe::task::finish::has_leftover(&f.env.base_dir(), &id),
         "settled once prepared, even though printing its warning failed"
     );
 }
@@ -529,7 +529,7 @@ fn restart_refuses_before_the_prompt_while_a_leftover_copy_exists() {
     first.result.unwrap();
     let b = backend_for(&f, &id, &[CLEAN_REVIEW]);
     // An earlier `--restart` that was interrupted after discarding but before settling.
-    sbxm::task::finish::set_aside(
+    lathe::task::finish::set_aside(
         &f.env.base_dir(),
         &id,
         true,
@@ -675,7 +675,7 @@ fn restart_fails_after_the_discard_if_the_spec_becomes_unusable_during_confirmat
         "the old task was put back"
     );
     assert!(
-        !sbxm::task::finish::has_leftover(&f.env.base_dir(), &id),
+        !lathe::task::finish::has_leftover(&f.env.base_dir(), &id),
         "nothing left set aside"
     );
 }
@@ -748,7 +748,7 @@ fn restart_fails_after_the_discard_if_the_spec_is_removed_during_confirmation() 
         "the old task was put back"
     );
     assert!(
-        !sbxm::task::finish::has_leftover(&f.env.base_dir(), &id),
+        !lathe::task::finish::has_leftover(&f.env.base_dir(), &id),
         "nothing left set aside"
     );
 }
@@ -822,7 +822,7 @@ fn restart_fails_after_the_discard_if_the_worker_secret_vanishes_during_confirma
         "the old task was put back"
     );
     assert!(
-        !sbxm::task::finish::has_leftover(&f.env.base_dir(), &id),
+        !lathe::task::finish::has_leftover(&f.env.base_dir(), &id),
         "nothing left set aside"
     );
 }
@@ -1120,7 +1120,7 @@ fn restart_puts_the_old_task_back_even_when_the_screen_stops_taking_output() {
         "the old task is back: {message}"
     );
     assert!(
-        !sbxm::task::finish::has_leftover(&f.env.base_dir(), &id),
+        !lathe::task::finish::has_leftover(&f.env.base_dir(), &id),
         "{message}"
     );
 }

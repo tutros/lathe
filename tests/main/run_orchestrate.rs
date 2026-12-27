@@ -7,13 +7,13 @@ use crate::common;
 use std::path::{Path, PathBuf};
 
 use common::Env;
+use lathe::run::config::RunConfig;
+use lathe::run::id::RunRoots;
+use lathe::run::kits::{self, RunKits};
+use lathe::run::orchestrate::{self, PairOutcome, in_sandbox_path};
 use sbxm::backend::{ExecOutput, FakeBackend, SkillsStore, Stdin};
 use sbxm::harness::Harness;
 use sbxm::headless::RunStatus;
-use sbxm::run::config::RunConfig;
-use sbxm::run::id::RunRoots;
-use sbxm::run::kits::{self, RunKits};
-use sbxm::run::orchestrate::{self, PairOutcome, in_sandbox_path};
 
 const RUN_ID: &str = "2026-09-30-abc123";
 /// Real output fixtures from slices 1 and 2.

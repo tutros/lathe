@@ -7,8 +7,8 @@ use crate::common;
 use std::path::PathBuf;
 
 use common::Env;
+use lathe::commands::{run, run_show};
 use sbxm::backend::{ExecOutput, FakeBackend};
-use sbxm::commands::{run, run_show};
 use serde_json::{Value, json};
 
 const CLAUDE_PONG: &str = include_str!("../../src/fixtures/claude-stream-json-pong.jsonl");

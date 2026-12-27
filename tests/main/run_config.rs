@@ -8,10 +8,10 @@ use std::path::PathBuf;
 use std::time::Duration;
 
 use common::Env;
+use lathe::run::config::{CriterionKind, RunConfig};
+use lathe::run::preflight;
 use sbxm::backend::FakeBackend;
 use sbxm::harness::Harness;
-use sbxm::run::config::{CriterionKind, RunConfig};
-use sbxm::run::preflight;
 
 const TASK: &str = "[task]\nprompt = \"Do it\"\n\n";
 const CLAUDE: &str =

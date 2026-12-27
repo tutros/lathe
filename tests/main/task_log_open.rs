@@ -6,8 +6,8 @@ use crate::common;
 use std::fs;
 
 use common::task_fixture::fixture;
-use sbxm::commands::task_log;
-use sbxm::task::record;
+use lathe::commands::task_log;
+use lathe::task::record;
 
 #[test]
 fn the_opened_log_starts_with_this_processs_header_and_then_the_lines() {

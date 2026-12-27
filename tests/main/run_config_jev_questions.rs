@@ -7,7 +7,7 @@ use crate::common;
 use std::path::PathBuf;
 
 use common::Env;
-use sbxm::run::config::{QuestionKind, RunConfig};
+use lathe::run::config::{QuestionKind, RunConfig};
 
 const BASE: &str = "[task]\nprompt = \"Do it\"\n\n\
                     [[contestants]]\nharness = \"claude\"\nmodel = \"a\"\n\n\

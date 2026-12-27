@@ -4,11 +4,11 @@
 use crate::common;
 
 use common::Env as TestEnv;
+use lathe::commands::status::{self, Env};
+use lathe::status::footer::Disk;
+use lathe::task::record::ProcessProbe;
 use sbxm::backend::FakeBackend;
-use sbxm::commands::status::{self, Env};
 use sbxm::config::GlobalConfig;
-use sbxm::status::footer::Disk;
-use sbxm::task::record::ProcessProbe;
 
 struct Gone;
 

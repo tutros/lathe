@@ -3,11 +3,11 @@
 //! `hold` labellings counted from its label history, and the comments the loop posts. Also the
 //! medium pause (`task loop --pause-medium`), which `--clear-pause` lifts with the red-main one.
 
-use sbxm::github::LabelEvent;
-use sbxm::github::fake::{FakeGitHub, GhCall};
-use sbxm::github::{GitHubBackend, Issue};
-use sbxm::task::loop_pause::{self, MediumPause, Pause};
-use sbxm::task::trial::{self, Armed, How, Merge, Trial};
+use lathe::github::LabelEvent;
+use lathe::github::fake::{FakeGitHub, GhCall};
+use lathe::github::{GitHubBackend, Issue};
+use lathe::task::loop_pause::{self, MediumPause, Pause};
+use lathe::task::trial::{self, Armed, How, Merge, Trial};
 
 const REPO: &str = "o/r";
 

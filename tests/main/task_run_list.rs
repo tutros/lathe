@@ -11,15 +11,15 @@ use common::task_fixture::{
     CLAUDE_DONE, CODEX_DONE, Fixture, Play, Probe, fixture_with, issue_text, ok, open_issue,
     play_tasks, source,
 };
+use lathe::commands::task_run::{ListOptions, Target, run_list};
+use lathe::commands::task_start::Restart;
+use lathe::github::fake::FakeGitHub;
+use lathe::task::gates::FakeHostRunner;
+use lathe::task::record::{self, Stage, Status};
+use lathe::task::repo::Identity;
 use sbxm::backend::{ExecOutput, ExecSpec, FakeBackend};
-use sbxm::commands::task_run::{ListOptions, Target, run_list};
-use sbxm::commands::task_start::Restart;
 use sbxm::confirm::Confirm;
-use sbxm::github::fake::FakeGitHub;
 use sbxm::harness::Harness;
-use sbxm::task::gates::FakeHostRunner;
-use sbxm::task::record::{self, Stage, Status};
-use sbxm::task::repo::Identity;
 
 const CLEAN: &str = "Must-fix findings: 0\n\nNothing found.\n";
 
@@ -93,7 +93,7 @@ fn github() -> FakeGitHub {
 /// Like [`github`], with `extra` open issues added for a test of one of `select::select`'s own
 /// rules (issue 201 review M-1): the base set (41, 42, 43) stays the same so `github_with` can
 /// stand in for `github` in every list test, just with one more candidate.
-fn github_with(extra: Vec<sbxm::github::Issue>) -> FakeGitHub {
+fn github_with(extra: Vec<lathe::github::Issue>) -> FakeGitHub {
     let mut open = vec![
         open_issue(41, &["should-fix"], ""),
         open_issue(42, &["should-fix"], ""),

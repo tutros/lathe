@@ -7,10 +7,10 @@ use std::fs;
 use common::task_fixture::{
     CLAUDE_DONE, Fixture, Play, Probe, backend, fixture, ok, play, worked_task,
 };
-use sbxm::commands::task_finish::{Options, Target, run};
-use sbxm::github::fake::{FakeGitHub, GhCall};
-use sbxm::github::{ListedPr, PrState};
-use sbxm::task::record::{self, Process, Stage, Status};
+use lathe::commands::task_finish::{Options, Target, run};
+use lathe::github::fake::{FakeGitHub, GhCall};
+use lathe::github::{ListedPr, PrState};
+use lathe::task::record::{self, Process, Stage, Status};
 
 fn ready(f: &Fixture) {
     let b = backend()
@@ -286,7 +286,7 @@ fn a_finish_is_refused_while_another_live_command_holds_the_task() {
     let f = fixture();
     ready(&f);
     let meta = record::task_dir(&f.env.base_dir(), "issue-41");
-    let _held = sbxm::task::lock::ProcessLock::acquire(&meta, "task issue-41", &Probe).unwrap();
+    let _held = lathe::task::lock::ProcessLock::acquire(&meta, "task issue-41", &Probe).unwrap();
     let before = fs::read(meta.join("task.json")).unwrap();
     let github = FakeGitHub::default();
 

@@ -3,12 +3,11 @@
 //! with the note as its description, after checking the note (not empty, at most GitHub's 140
 //! characters) and that the PR is open. The loop arms only when the head has `success`.
 
+use crate::common;
+use lathe::commands::task_real_check::{self, Options};
+use lathe::github::fake::{FakeGitHub, GhCall};
+use lathe::github::{CommitStatus, GitHubBackend, PrInfo, PrState, StatusState};
 use std::path::Path;
-
-use assert_cmd::Command;
-use sbxm::commands::task_real_check::{self, Options};
-use sbxm::github::fake::{FakeGitHub, GhCall};
-use sbxm::github::{CommitStatus, GitHubBackend, PrInfo, PrState, StatusState};
 use tempfile::TempDir;
 
 const REPO: &str = "o/r";
@@ -168,8 +167,7 @@ fn a_failed_post_is_an_error() {
 // The command line.
 
 fn cli(dir: &Path, args: &[&str]) -> String {
-    let out = Command::cargo_bin("sbxm")
-        .unwrap()
+    let out = common::lathe_command()
         .current_dir(dir)
         // The command must not need (or touch) the real config.
         .env("SBXM_CONFIG_DIR", dir.join("no-such-config"))

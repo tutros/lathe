@@ -14,16 +14,16 @@ use std::path::{Path, PathBuf};
 use anyhow::Result;
 use common::Env as TestEnv;
 use common::task_fixture::{issue_text, ready_open_issue};
-use sbxm::backend::FakeBackend;
-use sbxm::commands::status::{self, LoopSource};
-use sbxm::commands::task_loop::{self, Options, Steps};
-use sbxm::github::fake::FakeGitHub;
-use sbxm::github::{Issue, IssueText};
-use sbxm::run::results::format_timestamp;
-use sbxm::task::queue::{LOOP_HOOK, LockFile, lock_path};
-use sbxm::task::record::{
+use lathe::commands::status::{self, LoopSource};
+use lathe::commands::task_loop::{self, Options, Steps};
+use lathe::github::fake::FakeGitHub;
+use lathe::github::{Issue, IssueText};
+use lathe::run::results::format_timestamp;
+use lathe::task::queue::{LOOP_HOOK, LockFile, lock_path};
+use lathe::task::record::{
     self, Kind, NewTask, Process, ProcessProbe, Record, ReviewResult, Stage, Stamp, Status,
 };
+use sbxm::backend::FakeBackend;
 
 const REPO: &str = "o/r";
 const T0: u64 = 1_790_000_000;
@@ -343,7 +343,7 @@ fn frame(base: &Path, gh: &FakeGitHub) -> String {
         monotonic: Box::new(|| std::time::Duration::ZERO),
         slots: None,
         cloud_slots: None,
-        disk: sbxm::status::footer::Disk {
+        disk: lathe::status::footer::Disk {
             free_space: |_| Ok(40 * 1024 * 1024 * 1024),
             same_drive: |_, _| true,
             state_dir: Some(PathBuf::from("/state")),

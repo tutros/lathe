@@ -14,15 +14,15 @@ use common::task_fixture::{
     CLAUDE_DONE, Fixture, Play, Probe, backend, ctx, fixture, ok, play, ready_spec_task, source,
     spec_file, worked_task,
 };
+use lathe::commands::{task_finish, task_rm};
+use lathe::github::fake::FakeGitHub;
+use lathe::github::{PrInfo, PrState};
+use lathe::task::finish::{finish, pr_number};
+use lathe::task::merged::{self, archive_dir, archive_root, archive_task};
+use lathe::task::pipeline;
+use lathe::task::record::{self, Process, Stage, Status};
 use sbxm::backend::FakeBackend;
-use sbxm::commands::{task_finish, task_rm};
 use sbxm::confirm::Confirm;
-use sbxm::github::fake::FakeGitHub;
-use sbxm::github::{PrInfo, PrState};
-use sbxm::task::finish::{finish, pr_number};
-use sbxm::task::merged::{self, archive_dir, archive_root, archive_task};
-use sbxm::task::pipeline;
-use sbxm::task::record::{self, Process, Stage, Status};
 
 const REVIEW: &str = "Reviewer: codex (default)\n\nMust-fix findings: 0\n\nNothing found.\n";
 

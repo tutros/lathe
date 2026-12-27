@@ -8,12 +8,12 @@ use std::path::Path;
 
 use common::Env as TestEnv;
 use common::task_fixture::ready_open_issue;
+use lathe::commands::status::{self, Env, LoopSource};
+use lathe::github::fake::FakeGitHub;
+use lathe::github::{Issue, IssueText};
+use lathe::task::queue::{largest_first, lock_path, queue_order};
+use lathe::task::record::{Process, ProcessProbe};
 use sbxm::backend::FakeBackend;
-use sbxm::commands::status::{self, Env, LoopSource};
-use sbxm::github::fake::FakeGitHub;
-use sbxm::github::{Issue, IssueText};
-use sbxm::task::queue::{largest_first, lock_path, queue_order};
-use sbxm::task::record::{Process, ProcessProbe};
 
 #[test]
 fn task_loop_priority_high_issues_come_first_by_size_then_oldest() {
@@ -83,7 +83,7 @@ fn status_frame(base: &Path, gh: &FakeGitHub) -> String {
         monotonic: Box::new(|| std::time::Duration::ZERO),
         slots: None,
         cloud_slots: None,
-        disk: sbxm::status::footer::Disk {
+        disk: lathe::status::footer::Disk {
             free_space: |_| Ok(40 * 1024 * 1024 * 1024),
             same_drive: |_, _| true,
             state_dir: Some(std::path::PathBuf::from("/state")),

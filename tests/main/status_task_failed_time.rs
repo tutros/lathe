@@ -10,14 +10,14 @@ use common::task_fixture::{
     CLAUDE_DONE, CODEX_DONE, Fixture, Play, ctx, fixture_with, ok, play_reviewer, play_tasks,
     worked_task,
 };
-use sbxm::backend::FakeBackend;
-use sbxm::github::fake::FakeGitHub;
-use sbxm::run::results::{format_timestamp, now};
-use sbxm::status::tasks::{self, TaskRow, TaskTime};
-use sbxm::task::pipeline::{self, Tiers};
-use sbxm::task::record::{
+use lathe::github::fake::FakeGitHub;
+use lathe::run::results::{format_timestamp, now};
+use lathe::status::tasks::{self, TaskRow, TaskTime};
+use lathe::task::pipeline::{self, Tiers};
+use lathe::task::record::{
     self, Kind, NewTask, Process, ProcessProbe, Record, Stage, Stamp, Status,
 };
+use sbxm::backend::FakeBackend;
 
 const T0: u64 = 1_790_000_000;
 const DAY: u64 = 86_400;
@@ -142,7 +142,7 @@ fn finish_stamps_a_failure_with_the_clock() {
     let at = record
         .ended_at
         .as_deref()
-        .and_then(sbxm::run::results::parse_timestamp)
+        .and_then(lathe::run::results::parse_timestamp)
         .expect("an end time");
     assert!(
         (before..=after).contains(&at),
@@ -366,10 +366,10 @@ fn a_review_that_fails_saves_its_end_time_and_status_shows_a_fixed_total() {
     let ended = saved
         .ended_at
         .as_deref()
-        .and_then(sbxm::run::results::parse_timestamp)
+        .and_then(lathe::run::results::parse_timestamp)
         .expect("an end time");
     assert!((before..=after).contains(&ended));
-    let prepared_at = sbxm::run::results::parse_timestamp(&saved.stages[0].at).unwrap();
+    let prepared_at = lathe::run::results::parse_timestamp(&saved.stages[0].at).unwrap();
     assert_eq!(
         tasks::rows(&f.env.base_dir(), &Probe).unwrap()[0].time,
         TaskTime::Took(Some(ended - prepared_at))

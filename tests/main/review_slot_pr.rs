@@ -10,12 +10,12 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use common::task_fixture::{Fixture, Probe, add_pr_head};
-use sbxm::commands::task_review::{Options, run};
+use lathe::commands::task_review::{Options, run};
+use lathe::github::fake::FakeGitHub;
+use lathe::task::gates::FakeHostRunner;
+use lathe::task::record::{Process, ProcessProbe};
 use sbxm::disk::Guard;
-use sbxm::github::fake::FakeGitHub;
 use sbxm::slot::{Gate, Holder, Registry};
-use sbxm::task::gates::FakeHostRunner;
-use sbxm::task::record::{Process, ProcessProbe};
 
 const A: u32 = 4_600_001;
 const NEW_HEAD: &str = "3333333333333333333333333333333333333333";

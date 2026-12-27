@@ -8,8 +8,8 @@ use std::path::Path;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 
-use sbxm::task::record::{self, Kind, NewTask, Process, Record};
-use sbxm::task::runlog::{RunLog, Tee};
+use lathe::task::record::{self, Kind, NewTask, Process, Record};
+use lathe::task::runlog::{RunLog, Tee};
 
 const T0: u64 = 1_790_000_000; // 2026-09-21T14:13:20Z
 
@@ -252,7 +252,7 @@ fn the_tee_passes_every_byte_on_unchanged_and_logs_whole_lines() {
 
 #[test]
 fn the_header_names_the_command_the_exe_its_hash_the_commit_and_the_pid() {
-    let text = sbxm::task::runlog::header(
+    let text = lathe::task::runlog::header(
         T0,
         &["sbxm".to_owned(), "task".to_owned(), "start".to_owned()],
         Path::new("/bin/sbxm"),
@@ -264,13 +264,13 @@ fn the_header_names_the_command_the_exe_its_hash_the_commit_and_the_pid() {
         text,
         "# 2026-09-21T14:13:20Z sbxm task start | exe /bin/sbxm | sha256 abc123 | commit 415da41 | pid 4242"
     );
-    let unknown = sbxm::task::runlog::header(T0, &[], Path::new("x"), "h", None, 1);
+    let unknown = lathe::task::runlog::header(T0, &[], Path::new("x"), "h", None, 1);
     assert!(unknown.contains("| commit unknown |"), "{unknown}");
 }
 
 #[test]
 fn a_secret_on_the_command_line_is_masked_in_the_header() {
-    let text = sbxm::task::runlog::header(
+    let text = lathe::task::runlog::header(
         T0,
         &[
             "sbxm".to_owned(),

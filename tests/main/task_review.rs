@@ -12,12 +12,12 @@ use common::task_fixture::{
     CLAUDE_DONE, CODEX_DONE, Fixture, Play, ctx, fixture_with, ok, play_reviewer, play_tasks,
     worked_task,
 };
+use lathe::github::fake::FakeGitHub;
+use lathe::task::gates::FakeHostRunner;
+use lathe::task::pipeline::{self, Prepared, Tiers};
+use lathe::task::record::{self, Stage, Status};
+use lathe::task::review::with_scope;
 use sbxm::backend::{ExecOutput, FakeBackend};
-use sbxm::github::fake::FakeGitHub;
-use sbxm::task::gates::FakeHostRunner;
-use sbxm::task::pipeline::{self, Prepared, Tiers};
-use sbxm::task::record::{self, Stage, Status};
-use sbxm::task::review::with_scope;
 
 fn config() -> Fixture {
     fixture_with(

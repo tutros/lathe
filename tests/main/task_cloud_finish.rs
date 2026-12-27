@@ -12,10 +12,10 @@ use std::time::Duration;
 
 use common::cloud_task::{CLEAN, cloud_backend, spec, task_record, task_run, worker_sandbox};
 use common::task_fixture::{Fixture, Probe, fixture_with, ready_spec_task};
+use lathe::commands::task_finish::{Options, Target, run_with_sleep};
+use lathe::github::fake::FakeGitHub;
+use lathe::task::record::{self, Stage};
 use sbxm::backend::{FakeBackend, Location};
-use sbxm::commands::task_finish::{Options, Target, run_with_sleep};
-use sbxm::github::fake::FakeGitHub;
-use sbxm::task::record::{self, Stage};
 
 const LOCAL_TOML: &str = "[sandbox]\nprofile = \"default\"\nlocation = \"local\"\n\n[gates]\nsandbox = [\"cargo test\"]\n";
 

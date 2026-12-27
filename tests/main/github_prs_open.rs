@@ -4,9 +4,9 @@
 use std::sync::Mutex;
 
 use anyhow::{Result, bail};
-use sbxm::github::fake::{FakeGitHub, GhCall};
-use sbxm::github::gh::{GhBackend, GhRunner};
-use sbxm::github::{GitHubBackend, ListedPr, PrState};
+use lathe::github::fake::{FakeGitHub, GhCall};
+use lathe::github::gh::{GhBackend, GhRunner};
+use lathe::github::{GitHubBackend, ListedPr, PrState};
 
 struct Scripted {
     calls: Mutex<Vec<Vec<String>>>,

@@ -9,13 +9,13 @@ use common::task_fixture::{
     CLAUDE_DONE, CODEX_DONE, Fixture, Play, Probe, fixture_with, issue_text, ok, open_issue,
     play_reviews, play_tasks, source,
 };
+use lathe::commands::task_run::{Options, run};
+use lathe::github::fake::FakeGitHub;
+use lathe::task::gates::FakeHostRunner;
+use lathe::task::outcome::{self, Kind, Outcome, Read};
+use lathe::task::record;
+use lathe::task::repo::Identity;
 use sbxm::backend::{ExecOutput, FakeBackend};
-use sbxm::commands::task_run::{Options, run};
-use sbxm::github::fake::FakeGitHub;
-use sbxm::task::gates::FakeHostRunner;
-use sbxm::task::outcome::{self, Kind, Outcome, Read};
-use sbxm::task::record;
-use sbxm::task::repo::Identity;
 
 const CLEAN: &str = "Must-fix findings: 0\n\nNothing found.\n";
 
@@ -178,7 +178,7 @@ fn a_command_that_fails_to_name_its_task_leaves_an_earlier_outcome_alone_only_fo
 
 /// Plants `issue-41`'s lock as a live command run by hand holds it.
 fn plant_live_lock(f: &Fixture) {
-    let mut held = serde_json::to_value(sbxm::task::record::Process::new(4242, 0)).unwrap();
+    let mut held = serde_json::to_value(lathe::task::record::Process::new(4242, 0)).unwrap();
     held["token"] = "hand".into();
     fs::write(dir(f).join("lock.json"), held.to_string()).unwrap();
 }
@@ -190,11 +190,11 @@ fn a_command_refused_by_a_live_holder_leaves_the_tasks_outcome_to_the_holder() {
     let holders = Outcome::new(Kind::Ready, None, "");
     plant_live_lock(&f);
 
-    let e = sbxm::commands::task_resume::run(
+    let e = lathe::commands::task_resume::run(
         &f.env.config_dir(),
-        &sbxm::commands::task_resume::Options {
+        &lathe::commands::task_resume::Options {
             repo_root: f.env.tmp.path().join("target-repo"),
-            target: sbxm::commands::task_resume::Target::Issue(41),
+            target: lathe::commands::task_resume::Target::Issue(41),
             rounds: None,
             should_fix: false,
             disk: Default::default(),
@@ -210,7 +210,7 @@ fn a_command_refused_by_a_live_holder_leaves_the_tasks_outcome_to_the_holder() {
     )
     .unwrap_err();
 
-    assert!(e.is::<sbxm::task::lock::InUse>(), "{e:#}");
+    assert!(e.is::<lathe::task::lock::InUse>(), "{e:#}");
     assert_eq!(outcome::read(&dir(&f)), Read::Outcome(holders));
 }
 
@@ -227,7 +227,7 @@ fn a_held_outcome_goes_only_where_the_loop_said() {
         &mut Vec::new(),
         |rec, _, _| {
             rec.at(&f.env.base_dir(), "issue-41")?;
-            sbxm::task::pipeline::lock_task(&f.env.base_dir(), "issue-41", &Probe).map(drop)
+            lathe::task::pipeline::lock_task(&f.env.base_dir(), "issue-41", &Probe).map(drop)
         },
     );
 

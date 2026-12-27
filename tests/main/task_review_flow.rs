@@ -11,13 +11,13 @@ use common::task_fixture::{
     CLAUDE_DONE, CODEX_DONE, Fixture, Play, ctx, ctx_with_host, fixture_with, ok, play_reviews,
     play_tasks, source, worked_task,
 };
+use lathe::github::fake::FakeGitHub;
+use lathe::task::gates::FakeHostRunner;
+use lathe::task::pipeline::{self, Prepared, ReviewReport, Tiers};
+use lathe::task::record::{self, Stage, Status};
+use lathe::task::repo;
+use lathe::task::risk::Level;
 use sbxm::backend::{ExecOutput, FakeBackend};
-use sbxm::github::fake::FakeGitHub;
-use sbxm::task::gates::FakeHostRunner;
-use sbxm::task::pipeline::{self, Prepared, ReviewReport, Tiers};
-use sbxm::task::record::{self, Stage, Status};
-use sbxm::task::repo;
-use sbxm::task::risk::Level;
 
 /// `fix_rounds` set to 1: the tests that only care about a single fix round stay as simple as
 /// before this issue's change.

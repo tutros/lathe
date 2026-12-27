@@ -2,7 +2,7 @@
 //! `review.md`, the risk section and a draft's unresolved section) can't close other issues or
 //! PRs, or notify anyone; sbxm's own `Fixes #N` stays active.
 
-use sbxm::task::finish::{SECTION_CAP, pr_body};
+use lathe::task::finish::{SECTION_CAP, pr_body};
 
 const ZWSP: char = '\u{200b}';
 const RISK: &str = "## Risk: \u{26aa} unknown\n";

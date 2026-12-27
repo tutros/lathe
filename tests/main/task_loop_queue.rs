@@ -7,7 +7,7 @@ use crate::common;
 use std::fs;
 
 use common::task_fixture::open_issue;
-use sbxm::task::queue::{
+use lathe::task::queue::{
     self, Report, Row, Skipped, append_row, is_usage_limit, pr_number, queue_order, span,
 };
 

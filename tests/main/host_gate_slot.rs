@@ -13,11 +13,11 @@ use common::task_fixture::{
     CLAUDE_DONE, CODEX_DONE, Fixture, Play, Probe, backend, fixture_with, is_headless, issue_text,
     ok, open_issue, play_reviews, play_tasks, source, worked_task,
 };
+use lathe::github::fake::FakeGitHub;
+use lathe::task::gates::FakeHostRunner;
+use lathe::task::pipeline::Tiers;
+use lathe::task::record;
 use sbxm::backend::{FakeBackend, Location};
-use sbxm::github::fake::FakeGitHub;
-use sbxm::task::gates::FakeHostRunner;
-use sbxm::task::pipeline::Tiers;
-use sbxm::task::record;
 
 /// The host command: it passes in the real shell `task start`'s own gate run uses, too.
 const HOST: &str = "exit 0";
@@ -83,7 +83,7 @@ fn run_cloud(
     let mut opts = run_options(f, spec, Some(Location::Cloud));
     opts.disk = disk;
     let (mut out, mut warn) = (Vec::new(), Vec::new());
-    let result = sbxm::commands::task_run::run_spec(
+    let result = lathe::commands::task_run::run_spec(
         &f.env.config_dir(),
         &opts,
         None,
@@ -266,7 +266,7 @@ fn a_local_tasks_host_gates_run_in_the_slot_it_holds_without_a_second_ticket() {
         .with_default_branch("main")
         .with_issue_text(issue_text(41))
         .with_open_issues(vec![open_issue(41, &["should-fix"], "")]);
-    let opts = sbxm::commands::task_run::Options {
+    let opts = lathe::commands::task_run::Options {
         repo_root: f.env.tmp.path().join("target-repo"),
         issue: 41,
         worker_harness: None,
@@ -286,7 +286,7 @@ fn a_local_tasks_host_gates_run_in_the_slot_it_holds_without_a_second_ticket() {
     };
     let (mut out, mut warn) = (Vec::new(), Vec::new());
 
-    let result = sbxm::commands::task_run::run(
+    let result = lathe::commands::task_run::run(
         &f.env.config_dir(),
         &opts,
         None,
@@ -324,7 +324,7 @@ fn task_gates_of_the_host_tier_with_no_wait_and_the_slot_held_is_refused_running
     worked_task(&f, &backend);
     let host = FakeHostRunner::default();
     let gates = |tiers, disk| {
-        let opts = sbxm::commands::task_gates::Options {
+        let opts = lathe::commands::task_gates::Options {
             repo_root: f.env.tmp.path().join("target-repo"),
             issue: 41,
             tiers,
@@ -332,7 +332,7 @@ fn task_gates_of_the_host_tier_with_no_wait_and_the_slot_held_is_refused_running
             identity: None,
             disk,
         };
-        sbxm::commands::task_gates::run(
+        lathe::commands::task_gates::run(
             &f.env.config_dir(),
             &opts,
             &backend,
@@ -365,7 +365,7 @@ fn cloud_issue_gated(f: &Fixture) -> FakeBackend {
         .with_default_branch("main")
         .with_issue_text(issue_text(41))
         .with_open_issues(vec![open_issue(41, &["should-fix"], "")]);
-    let opts = sbxm::commands::task_start::Options {
+    let opts = lathe::commands::task_start::Options {
         repo_root: f.env.tmp.path().join("target-repo"),
         issues: vec![41],
         workers: None,
@@ -383,7 +383,7 @@ fn cloud_issue_gated(f: &Fixture) -> FakeBackend {
         location: Some(Location::Cloud),
     };
     let (mut out, mut warn) = (Vec::new(), Vec::new());
-    let started = sbxm::commands::task_start::run_with(
+    let started = lathe::commands::task_start::run_with(
         &f.env.config_dir(),
         &opts,
         None,
@@ -416,9 +416,9 @@ fn cloud_gates(
     host: &FakeHostRunner,
 ) -> Ran {
     let mut out = Vec::new();
-    let result = sbxm::commands::task_gates::run(
+    let result = lathe::commands::task_gates::run(
         &f.env.config_dir(),
-        &sbxm::commands::task_gates::Options {
+        &lathe::commands::task_gates::Options {
             repo_root: f.env.tmp.path().join("target-repo"),
             issue: 41,
             tiers,
@@ -509,7 +509,7 @@ fn a_cloud_issue_runs_host_gates_give_the_slot_back_before_the_review_goes_on() 
         .with_default_branch("main")
         .with_issue_text(issue_text(41))
         .with_open_issues(vec![open_issue(41, &["should-fix"], "")]);
-    let opts = sbxm::commands::task_run::Options {
+    let opts = lathe::commands::task_run::Options {
         repo_root: f.env.tmp.path().join("target-repo"),
         issue: 41,
         worker_harness: None,
@@ -528,7 +528,7 @@ fn a_cloud_issue_runs_host_gates_give_the_slot_back_before_the_review_goes_on() 
     };
     let (mut out, mut warn) = (Vec::new(), Vec::new());
 
-    let result = sbxm::commands::task_run::run(
+    let result = lathe::commands::task_run::run(
         &f.env.config_dir(),
         &opts,
         None,

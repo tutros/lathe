@@ -10,10 +10,10 @@ use std::path::PathBuf;
 use common::task_fixture::{
     CLAUDE_DONE, CODEX_DONE, Fixture, Play, ctx, fixture_with, ok, play, play_reviews, source,
 };
+use lathe::github::fake::FakeGitHub;
+use lathe::task::pipeline::{self, Prepared};
+use lathe::task::record::{self, Stage, Status};
 use sbxm::backend::FakeBackend;
-use sbxm::github::fake::FakeGitHub;
-use sbxm::task::pipeline::{self, Prepared};
-use sbxm::task::record::{self, Stage, Status};
 
 fn config() -> Fixture {
     fixture_with(

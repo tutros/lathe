@@ -5,8 +5,8 @@
 
 use crate::common;
 
-use sbxm::github::{JobLog, PrInfo, PrState, RunStatus, WorkflowRun};
-use sbxm::task::pr_fix::{CHECK_LOG_LIMIT, check_log, failed_run};
+use lathe::github::{JobLog, PrInfo, PrState, RunStatus, WorkflowRun};
+use lathe::task::pr_fix::{CHECK_LOG_LIMIT, check_log, failed_run};
 
 const HEAD: &str = "0123456789abcdef0123456789abcdef01234567";
 
@@ -285,8 +285,8 @@ mod gh_backend {
     use std::sync::Mutex;
 
     use anyhow::{Result, bail};
-    use sbxm::github::gh::{GhBackend, GhRunner};
-    use sbxm::github::{GitHubBackend, JobLog};
+    use lathe::github::gh::{GhBackend, GhRunner};
+    use lathe::github::{GitHubBackend, JobLog};
 
     struct Scripted {
         calls: Mutex<Vec<Vec<String>>>,
@@ -369,8 +369,8 @@ mod gh_backend {
 }
 
 mod fake_backend {
-    use sbxm::github::fake::{FakeGitHub, GhCall};
-    use sbxm::github::{GitHubBackend, JobLog};
+    use lathe::github::fake::{FakeGitHub, GhCall};
+    use lathe::github::{GitHubBackend, JobLog};
 
     #[test]
     fn the_fake_answers_the_scripted_log_and_records_the_call() {
@@ -405,13 +405,13 @@ mod command {
         CLAUDE_DONE, CODEX_DONE, Fixture, Play, Probe, add_pr_head, fixture_with, is_headless, ok,
         play, play_reviews,
     };
+    use lathe::commands::task_fix::{Options, run};
+    use lathe::github::fake::{FakeGitHub, GhCall};
+    use lathe::github::{JobLog, PrInfo, PrState, RunStatus, WorkflowRun};
+    use lathe::task::gates::FakeHostRunner;
+    use lathe::task::record;
+    use lathe::task::repo::Identity;
     use sbxm::backend::FakeBackend;
-    use sbxm::commands::task_fix::{Options, run};
-    use sbxm::github::fake::{FakeGitHub, GhCall};
-    use sbxm::github::{JobLog, PrInfo, PrState, RunStatus, WorkflowRun};
-    use sbxm::task::gates::FakeHostRunner;
-    use sbxm::task::record;
-    use sbxm::task::repo::Identity;
 
     fn config() -> Fixture {
         fixture_with(
@@ -691,8 +691,8 @@ mod prompt {
 
     use std::fs;
 
-    use sbxm::task::config::Prompts;
-    use sbxm::task::prompts::{self, Role};
+    use lathe::task::config::Prompts;
+    use lathe::task::prompts::{self, Role};
 
     fn rendered() -> String {
         let template = prompts::template(Role::WorkerPrFixCheck, &Prompts::default()).unwrap();
@@ -759,12 +759,11 @@ mod prompt {
 }
 
 mod cli {
-    use assert_cmd::Command;
+    use crate::common;
 
     #[test]
     fn task_fix_help_names_check_run() {
-        let out = Command::cargo_bin("sbxm")
-            .unwrap()
+        let out = common::lathe_command()
             .args(["task", "fix", "--help"])
             .output()
             .unwrap();
@@ -774,8 +773,7 @@ mod cli {
 
     #[test]
     fn a_check_run_that_is_not_a_number_is_refused_by_the_parser() {
-        let out = Command::cargo_bin("sbxm")
-            .unwrap()
+        let out = common::lathe_command()
             .args(["task", "fix", "--pr", "7", "--check-run", "abc"])
             .output()
             .unwrap();
@@ -789,8 +787,8 @@ mod later_prompts {
     //! Review S-1: the in-task review and the fix rounds of a fix task serve a review-based fix
     //! and a log-fix alike, so they name both sources and never claim review findings exist.
 
-    use sbxm::task::config::Prompts;
-    use sbxm::task::prompts::{self, Role};
+    use lathe::task::config::Prompts;
+    use lathe::task::prompts::{self, Role};
 
     fn rendered(role: Role) -> String {
         let template = prompts::template(role, &Prompts::default()).unwrap();

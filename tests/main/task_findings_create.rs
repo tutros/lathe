@@ -7,10 +7,10 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use anyhow::Result;
-use sbxm::commands::task_file_findings::{self, Options, Source};
-use sbxm::github::fake::{FakeGitHub, GhCall};
-use sbxm::github::{GitHubBackend, Issue};
-use sbxm::task::findings::pr_of;
+use lathe::commands::task_file_findings::{self, Options, Source};
+use lathe::github::fake::{FakeGitHub, GhCall};
+use lathe::github::{GitHubBackend, Issue};
+use lathe::task::findings::pr_of;
 use tempfile::TempDir;
 
 fn small() -> String {

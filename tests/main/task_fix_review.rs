@@ -3,9 +3,9 @@
 //! the PR's head, and its must-fix findings (only those) are the worker's input. Every refusal
 //! says what was found and why it stops.
 
-use sbxm::github::{PrComment, PrInfo, PrState};
-use sbxm::task::pr_fix::review_to_fix;
-use sbxm::task::review::{in_task_pr_comment, pr_comment};
+use lathe::github::{PrComment, PrInfo, PrState};
+use lathe::task::pr_fix::review_to_fix;
+use lathe::task::review::{in_task_pr_comment, pr_comment};
 
 const HEAD: &str = "1234567890abcdef1234567890abcdef12345678";
 const OLD: &str = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";

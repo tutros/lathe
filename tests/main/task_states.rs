@@ -3,11 +3,10 @@
 //! is checked against the spec's section 5.2 by `the_generated_table_matches_the_spec` below, so
 //! the two cannot silently drift apart.
 
+use crate::common;
+use lathe::commands::task_states;
 use std::fs;
 use std::path::Path;
-
-use assert_cmd::Command;
-use sbxm::commands::task_states;
 
 #[test]
 fn starts_with_the_header_row() {
@@ -23,7 +22,7 @@ fn has_one_row_per_table_entry() {
     let text = task_states::render();
     // The header is two lines (the titles, the `---` separator); every other line is one row.
     let lines: Vec<&str> = text.lines().collect();
-    assert_eq!(lines.len(), sbxm::task::machine::TABLE.len() + 2, "{text}");
+    assert_eq!(lines.len(), lathe::task::machine::TABLE.len() + 2, "{text}");
 }
 
 #[test]
@@ -44,8 +43,7 @@ fn flags_an_interrupted_row() {
 #[test]
 fn the_cli_command_prints_the_same_table() {
     let tmp = tempfile::tempdir().unwrap();
-    let output = Command::cargo_bin("sbxm")
-        .unwrap()
+    let output = common::lathe_command()
         .current_dir(tmp.path())
         .env("SBXM_CONFIG_DIR", tmp.path().join("no-such-config"))
         .args(["task", "states"])
@@ -82,7 +80,8 @@ fn generated_table_block(spec_source: &str) -> String {
 /// `TABLE` and that block disagree, so the file cannot go stale.
 #[test]
 fn the_generated_table_matches_the_spec() {
-    let spec = fs::read_to_string(Path::new("sdlc/specs/task-state-machine.md")).unwrap();
+    let spec =
+        fs::read_to_string(common::repo_root().join("sdlc/specs/task-state-machine.md")).unwrap();
     let spec_table = generated_table_block(&spec);
 
     let generated = task_states::render();
@@ -144,7 +143,8 @@ fn crlf_checkout(tmp: &Path, text: &str) -> String {
 /// genuinely CRLF file content rather than a synthetic one.
 #[test]
 fn the_generated_table_matches_the_spec_on_a_crlf_checkout() {
-    let spec = fs::read_to_string(Path::new("sdlc/specs/task-state-machine.md")).unwrap();
+    let spec =
+        fs::read_to_string(common::repo_root().join("sdlc/specs/task-state-machine.md")).unwrap();
     let tmp = tempfile::tempdir().unwrap();
     let crlf_spec = crlf_checkout(tmp.path(), &spec);
     assert!(

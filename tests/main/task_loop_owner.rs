@@ -15,11 +15,11 @@ use std::time::Duration;
 use anyhow::{Result, anyhow};
 use common::Env as TestEnv;
 use common::task_fixture::Probe;
-use sbxm::commands::task_loop::child::{Child, Exit, Spawner};
-use sbxm::commands::task_loop::{self, Env, Options, Steps, TaskSteps};
-use sbxm::github::fake::FakeGitHub;
-use sbxm::status::looping;
-use sbxm::task::record::{
+use lathe::commands::task_loop::child::{Child, Exit, Spawner};
+use lathe::commands::task_loop::{self, Env, Options, Steps, TaskSteps};
+use lathe::github::fake::FakeGitHub;
+use lathe::status::looping;
+use lathe::task::record::{
     self, Kind, NewTask, Process, ProcessProbe, Record, ReviewResult, Stage, Status,
 };
 
@@ -169,7 +169,7 @@ fn each_child_is_given_the_loops_own_process() {
     fs::create_dir_all(&repo_root).unwrap();
     let gh = FakeGitHub::default();
     let backend = sbxm::backend::FakeBackend::default();
-    let host = sbxm::task::gates::FakeHostRunner::default();
+    let host = lathe::task::gates::FakeHostRunner::default();
     let spawner = Kept::default();
     let config_dir = env.config_dir();
     let steps = TaskSteps {
@@ -422,7 +422,7 @@ fn fixture() -> Fixture {
         "[sandbox]\nprofile = \"default\"\n\n[gates]\nsandbox = []\n",
     )
     .unwrap();
-    let lock = sbxm::task::queue::lock_path(&env.base_dir());
+    let lock = lathe::task::queue::lock_path(&env.base_dir());
     fs::create_dir_all(lock.parent().unwrap()).unwrap();
     fs::write(&lock, serde_json::to_string(&process(LOOP)).unwrap()).unwrap();
     Fixture { env, repo_root }
@@ -510,7 +510,7 @@ fn a_child_cut_off_again_is_parked_with_its_saved_reviews_in_its_row() {
 
     let out = restart(&f, &script);
 
-    let log = fs::read_to_string(sbxm::task::loop_log::path(&f.env.base_dir(), START))
+    let log = fs::read_to_string(lathe::task::loop_log::path(&f.env.base_dir(), START))
         .unwrap_or_default();
     assert!(
         log.contains("| 1 (2) | parked at working: cut off again after its resume |"),

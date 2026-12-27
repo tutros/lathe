@@ -1,10 +1,10 @@
 //! The summary-only finish retry (issues 430, 467) in the state machine: `task states` documents
 //! it as its own operation, and the check `task finish` makes before retrying agrees with it.
 
-use sbxm::commands::task_states;
-use sbxm::task::finish::check_can_retry_summaries;
-use sbxm::task::machine::{Event, State, verdict};
-use sbxm::task::record::{Kind, NewTask, Process, ProcessProbe, Record, Stage, Status};
+use lathe::commands::task_states;
+use lathe::task::finish::check_can_retry_summaries;
+use lathe::task::machine::{Event, State, verdict};
+use lathe::task::record::{Kind, NewTask, Process, ProcessProbe, Record, Stage, Status};
 
 const T0: u64 = 1_790_000_000;
 

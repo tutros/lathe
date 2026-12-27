@@ -3,7 +3,7 @@
 //! whole process, as `main` does from the loop's environment variable, so no test here may
 //! expect a task without one.
 
-use sbxm::task::record::{self, Kind, NewTask, Process, Record, Stage, Status};
+use lathe::task::record::{self, Kind, NewTask, Process, Record, Stage, Status};
 
 /// 2026-11-02T10:00:00Z.
 const START: u64 = 1_793_613_600;

@@ -14,14 +14,14 @@ use common::task_fixture::{
     CLAUDE_DONE, CODEX_DONE, Fixture, Play, Probe, backend, ctx, fixture, fixture_with, issue_text,
     ok, open_issue, play_reviews, play_tasks, source,
 };
+use lathe::commands::{task_log, task_run};
+use lathe::github::fake::FakeGitHub;
+use lathe::task::gates::FakeHostRunner;
+use lathe::task::pipeline;
+use lathe::task::record::{self, Kind, NewTask, Process, Record};
+use lathe::task::repo::Identity;
+use lathe::task::runlog::{self, RunLog, Tee};
 use sbxm::backend::FakeBackend;
-use sbxm::commands::{task_log, task_run};
-use sbxm::github::fake::FakeGitHub;
-use sbxm::task::gates::FakeHostRunner;
-use sbxm::task::pipeline;
-use sbxm::task::record::{self, Kind, NewTask, Process, Record};
-use sbxm::task::repo::Identity;
-use sbxm::task::runlog::{self, RunLog, Tee};
 
 const PULL: [&str; 3] = [
     "{name}: RESOLVE SETUP",

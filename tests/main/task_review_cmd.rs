@@ -6,12 +6,12 @@ use common::task_fixture::{
     CLAUDE_DONE, CODEX_DONE, Fixture, Play, Probe, fixture_with, ok, play_reviews, play_tasks,
     worked_task,
 };
+use lathe::commands::task_review::{Options, Target, run};
+use lathe::github::fake::FakeGitHub;
+use lathe::task::gates::FakeHostRunner;
+use lathe::task::record;
 use sbxm::backend::{ExecOutput, FakeBackend};
-use sbxm::commands::task_review::{Options, Target, run};
-use sbxm::github::fake::FakeGitHub;
 use sbxm::harness::Harness;
-use sbxm::task::gates::FakeHostRunner;
-use sbxm::task::record;
 
 pub(crate) fn config(reviewer: &str) -> Fixture {
     fixture_with(&format!(
@@ -467,8 +467,8 @@ fn a_missing_config_file_says_how_to_make_one() {
 // ---- `task review --pr N` ----
 
 use common::task_fixture::{add_pr_head, issue_text, source};
-use sbxm::github::fake::GhCall;
-use sbxm::github::{CommitStatus, PrInfo, PrState, StatusState};
+use lathe::github::fake::GhCall;
+use lathe::github::{CommitStatus, PrInfo, PrState, StatusState};
 
 fn pr_info() -> PrInfo {
     PrInfo {
@@ -1125,9 +1125,7 @@ fn a_task_recording_another_repos_pr_or_continuing_the_pr_does_not_count() {
 /// a head an issue task's in-task review covered and the one for the PR task's own last round.
 #[test]
 fn the_force_help_names_both_reasons_a_head_counts_as_reviewed() {
-    use assert_cmd::Command;
-    let output = Command::cargo_bin("sbxm")
-        .unwrap()
+    let output = common::lathe_command()
         .args(["task", "review", "--help"])
         .assert()
         .success()
@@ -1200,9 +1198,9 @@ fn antigravity_worker(fix_rounds: u32) -> Fixture {
             &["should-fix"],
             "",
         )]);
-    sbxm::commands::task_start::run(
+    lathe::commands::task_start::run(
         &f.env.config_dir(),
-        &sbxm::commands::task_start::Options {
+        &lathe::commands::task_start::Options {
             repo_root: f.env.tmp.path().join("target-repo"),
             issues: vec![41],
             workers: None,
@@ -1239,7 +1237,7 @@ fn antigravity_worker(fix_rounds: u32) -> Fixture {
 fn saved(f: &Fixture) -> (Vec<u8>, Vec<u32>) {
     (
         std::fs::read(meta(f).join("task.json")).unwrap(),
-        sbxm::task::review::saved_rounds(&meta(f)),
+        lathe::task::review::saved_rounds(&meta(f)),
     )
 }
 
@@ -1426,8 +1424,8 @@ fn a_codex_reviewer_without_a_model_records_none() {
 /// the local `pr-7` task already records that head as reviewed.
 #[test]
 fn the_command_a_cut_review_refusal_names_reviews_the_head_again() {
-    use sbxm::github::PrComment;
-    use sbxm::task::pr_fix::review_to_fix;
+    use lathe::github::PrComment;
+    use lathe::task::pr_fix::review_to_fix;
 
     let f = config("codex");
     let head = add_pr_head(&f, 7);
@@ -1494,7 +1492,7 @@ fn a_review_is_refused_while_another_live_command_holds_the_task() {
     let backend = backend(&f, &[CLEAN]);
     worked_task(&f, &backend);
     let meta = record::task_dir(&f.env.base_dir(), "issue-41");
-    let _held = sbxm::task::lock::ProcessLock::acquire(&meta, "task issue-41", &Probe).unwrap();
+    let _held = lathe::task::lock::ProcessLock::acquire(&meta, "task issue-41", &Probe).unwrap();
     let before = (
         std::fs::read(meta.join("task.json")).unwrap(),
         backend.execs().len(),

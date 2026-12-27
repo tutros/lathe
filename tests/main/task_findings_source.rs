@@ -4,10 +4,10 @@
 use std::fs;
 use std::path::Path;
 
-use sbxm::commands::task_file_findings::{self, Options, Source};
-use sbxm::github::GitHubBackend;
-use sbxm::github::fake::FakeGitHub;
-use sbxm::task::record::{self, Kind, NewTask, Process, Record};
+use lathe::commands::task_file_findings::{self, Options, Source};
+use lathe::github::GitHubBackend;
+use lathe::github::fake::FakeGitHub;
+use lathe::task::record::{self, Kind, NewTask, Process, Record};
 use tempfile::TempDir;
 
 fn small() -> String {

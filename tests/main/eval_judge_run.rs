@@ -5,14 +5,14 @@
 use crate::common;
 
 use common::Env;
+use lathe::eval::judge::{self, JudgeRun};
+use lathe::run::config::RunConfig;
+use lathe::run::id::RunRoots;
+use lathe::run::kits::{self, RunKits};
+use lathe::run::orchestrate::{self, PairOutcome};
+use lathe::run::preflight;
 use sbxm::backend::{ExecOutput, FakeBackend, SkillsStore};
-use sbxm::eval::judge::{self, JudgeRun};
 use sbxm::harness::Harness;
-use sbxm::run::config::RunConfig;
-use sbxm::run::id::RunRoots;
-use sbxm::run::kits::{self, RunKits};
-use sbxm::run::orchestrate::{self, PairOutcome};
-use sbxm::run::preflight;
 use serde_json::json;
 
 const RUN_ID: &str = "2026-09-30-abc123";

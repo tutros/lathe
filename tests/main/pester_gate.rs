@@ -4,16 +4,17 @@
 //! sandbox.
 #![cfg(unix)]
 
+use crate::common;
 use std::fs;
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use sbxm::task::config::TaskConfig;
+use lathe::task::config::TaskConfig;
 use tempfile::TempDir;
 
 fn pester_gate() -> String {
-    let config = TaskConfig::load(Path::new(env!("CARGO_MANIFEST_DIR"))).unwrap();
+    let config = TaskConfig::load(common::repo_root()).unwrap();
     let gates: Vec<_> = config
         .gates
         .sandbox

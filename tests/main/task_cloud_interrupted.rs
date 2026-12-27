@@ -20,10 +20,10 @@ use common::cloud_task::{
     task_record, task_run, worker_sandbox,
 };
 use common::task_fixture::{Fixture, fixture_with};
+use lathe::github::fake::FakeGitHub;
+use lathe::task::record::{self, ProcessProbe, SandboxRole};
 use sbxm::backend::{FakeBackend, Location};
 use sbxm::confirm::Confirm;
-use sbxm::github::fake::FakeGitHub;
-use sbxm::task::record::{self, ProcessProbe, SandboxRole};
 
 const LOCAL_TOML: &str = "[sandbox]\nprofile = \"default\"\nlocation = \"local\"\n\n[gates]\nsandbox = [\"cargo test\"]\n";
 
@@ -74,10 +74,10 @@ fn rm(
     forget: bool,
 ) -> (anyhow::Result<()>, String) {
     let mut out = Vec::new();
-    let result = sbxm::commands::task_rm::run_with_sleep(
+    let result = lathe::commands::task_rm::run_with_sleep(
         &f.env.config_dir(),
-        &sbxm::commands::task_rm::Options {
-            target: sbxm::commands::task_rm::Target::Spec(spec.to_path_buf()),
+        &lathe::commands::task_rm::Options {
+            target: lathe::commands::task_rm::Target::Spec(spec.to_path_buf()),
             yes: true,
             force: true,
             repo_root: f.env.tmp.path().join("target-repo"),
@@ -168,11 +168,11 @@ fn resume(
     rounds: Option<u32>,
     forget: bool,
 ) -> anyhow::Result<()> {
-    sbxm::commands::task_resume::run(
+    lathe::commands::task_resume::run(
         &f.env.config_dir(),
-        &sbxm::commands::task_resume::Options {
+        &lathe::commands::task_resume::Options {
             repo_root: f.env.tmp.path().join("target-repo"),
-            target: sbxm::commands::task_resume::Target::Spec(spec.to_path_buf()),
+            target: lathe::commands::task_resume::Target::Spec(spec.to_path_buf()),
             rounds,
             should_fix: false,
             disk: Default::default(),
@@ -180,9 +180,9 @@ fn resume(
             forget_ambiguous: forget,
         },
         backend,
-        &sbxm::github::fake::FakeGitHub::default(),
+        &lathe::github::fake::FakeGitHub::default(),
         &Gone,
-        &sbxm::task::gates::FakeHostRunner::default(),
+        &lathe::task::gates::FakeHostRunner::default(),
         &mut Vec::new(),
         &mut Vec::new(),
     )
@@ -643,10 +643,10 @@ fn finish_leaves_an_ambiguous_create_alone_and_warns() {
     let cloud = one_cloud(FakeBackend::default(), &[&worker], &[&worker]);
     let mut out = Vec::new();
 
-    sbxm::commands::task_finish::run_with_sleep(
+    lathe::commands::task_finish::run_with_sleep(
         &f.env.config_dir(),
-        &sbxm::commands::task_finish::Options {
-            target: sbxm::commands::task_finish::Target::Spec(spec.clone()),
+        &lathe::commands::task_finish::Options {
+            target: lathe::commands::task_finish::Target::Spec(spec.clone()),
             repo_root: f.env.tmp.path().join("target-repo"),
             push_unresolved: false,
         },
@@ -678,12 +678,12 @@ fn plan_removal_refuses_an_ambiguous_create_unless_told_to_forget_it() {
 
     let message = format!(
         "{:#}",
-        sbxm::task::finish::plan_removal(&f.env.base_dir(), &id, &Gone).unwrap_err()
+        lathe::task::finish::plan_removal(&f.env.base_dir(), &id, &Gone).unwrap_err()
     );
     assert_ambiguous(&message, &worker, "--forget-ambiguous");
 
     let plan =
-        sbxm::task::finish::plan_removal_forgetting(&f.env.base_dir(), &id, &Gone, true).unwrap();
+        lathe::task::finish::plan_removal_forgetting(&f.env.base_dir(), &id, &Gone, true).unwrap();
     assert!(plan.sandboxes.is_empty(), "{:?}", plan.sandboxes);
     assert!(plan.listing().contains(&worker), "{}", plan.listing());
 }
@@ -706,9 +706,9 @@ fn start_with_secrets(
     secrets: &[sbxm::backend::ScopedSecret],
 ) -> anyhow::Result<()> {
     let options = common::cloud_task::run_options(f, spec.to_path_buf(), Some(Location::Cloud));
-    sbxm::commands::task_start::run_spec_with_seams(
+    lathe::commands::task_start::run_spec_with_seams(
         &f.env.config_dir(),
-        &sbxm::commands::task_start::SpecOptions {
+        &lathe::commands::task_start::SpecOptions {
             repo_root: options.repo_root,
             spec: options.spec,
             worker_harness: None,
@@ -742,15 +742,15 @@ fn review_with_secrets(
     backend: &FakeBackend,
     secrets: &[sbxm::backend::ScopedSecret],
 ) -> anyhow::Result<()> {
-    let mut prepared = sbxm::task::pipeline::Prepared::open(&f.env.base_dir(), id)?;
+    let mut prepared = lathe::task::pipeline::Prepared::open(&f.env.base_dir(), id)?;
     let who = identity();
-    let env = sbxm::task::pipeline::TaskEnv {
-        progress: &sbxm::task::pipeline::quiet,
+    let env = lathe::task::pipeline::TaskEnv {
+        progress: &lathe::task::pipeline::quiet,
         config_dir: &f.env.config_dir(),
         config: &f.config,
         backend,
         probe: &common::task_fixture::Probe,
-        host: &sbxm::task::gates::FakeHostRunner::default(),
+        host: &lathe::task::gates::FakeHostRunner::default(),
         sleep: &|_| {},
         scoped_secrets: secrets,
         disk: Box::leak(Box::default()),
@@ -758,7 +758,7 @@ fn review_with_secrets(
         clone_source: None,
         hold: None,
     };
-    sbxm::task::pipeline::review_issue(&env, &mut prepared).map(|_| ())
+    lathe::task::pipeline::review_issue(&env, &mut prepared).map(|_| ())
 }
 
 /// The refusal of a reviewer name the cloud already has, with scoped secrets (review round 3,

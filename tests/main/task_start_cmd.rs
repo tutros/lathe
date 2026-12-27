@@ -10,13 +10,13 @@ use common::task_fixture::{
     CLAUDE_DONE, Fixture, Play, Probe, backend, fixture, issue_text, ok, open_issue, play_tasks,
     source,
 };
+use lathe::commands::task_start::{self, Options, github_repo};
+use lathe::github::fake::FakeGitHub;
+use lathe::github::{Issue, PrInfo, PrState};
+use lathe::task::record;
+use lathe::task::repo::Identity;
 use sbxm::backend::FakeBackend;
-use sbxm::commands::task_start::{self, Options, github_repo};
-use sbxm::github::fake::FakeGitHub;
-use sbxm::github::{Issue, PrInfo, PrState};
 use sbxm::harness::Harness;
-use sbxm::task::record;
-use sbxm::task::repo::Identity;
 
 fn options(f: &Fixture) -> Options {
     Options {
@@ -111,7 +111,7 @@ fn a_start_with_no_free_slot_and_no_wait_refuses_creating_nothing() {
     let err = format!("{:#}", out.result.unwrap_err());
     assert!(err.starts_with(&common::slot::refusal()), "{err}");
     assert!(backend.creates().is_empty(), "{:?}", backend.log());
-    assert!(!sbxm::task::record::task_dir(&f.env.base_dir(), "issue-41").exists());
+    assert!(!lathe::task::record::task_dir(&f.env.base_dir(), "issue-41").exists());
 }
 
 #[test]
@@ -688,7 +688,7 @@ fn an_issue_selection_already_skips_never_costs_a_pr_lookup_or_a_warning() {
         let looked_up: Vec<_> = github
             .calls()
             .into_iter()
-            .filter(|c| matches!(c, sbxm::github::fake::GhCall::Pr(..)))
+            .filter(|c| matches!(c, lathe::github::fake::GhCall::Pr(..)))
             .collect();
         assert!(looked_up.is_empty(), "{looked_up:?}");
     }

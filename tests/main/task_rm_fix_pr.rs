@@ -5,10 +5,10 @@
 use crate::common;
 
 use common::fix_task::*;
+use lathe::commands::task_rm;
+use lathe::github::fake::FakeGitHub;
+use lathe::task::finish::finish_fix;
 use sbxm::backend::FakeBackend;
-use sbxm::commands::task_rm;
-use sbxm::github::fake::FakeGitHub;
-use sbxm::task::finish::finish_fix;
 
 #[test]
 fn rm_pr_removes_an_interrupted_fix_task_with_no_commits_and_its_sandbox() {

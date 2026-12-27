@@ -7,10 +7,10 @@ use crate::common;
 use std::path::{Path, PathBuf};
 
 use common::Env;
+use lathe::run::config::RunConfig;
+use lathe::run::kits::{self, RunKits};
 use sbxm::backend::FakeBackend;
 use sbxm::harness::Harness;
-use sbxm::run::config::RunConfig;
-use sbxm::run::kits::{self, RunKits};
 
 const TASK: &str = "[task]\nprompt = \"Do it\"\n\n";
 

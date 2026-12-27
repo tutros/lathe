@@ -7,8 +7,8 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use common::task_fixture::{CLAUDE_DONE, CODEX_DONE, Fixture, fixture_with, is_headless, ok};
+use lathe::task::record::{self, Record, SandboxRole};
 use sbxm::backend::{ExecOutput, FakeBackend, Location, SandboxInfo};
-use sbxm::task::record::{self, Record, SandboxRole};
 
 const LOCAL_TOML: &str = "[sandbox]\nprofile = \"default\"\nlocation = \"local\"\n\n[gates]\nsandbox = [\"cargo test\"]\n";
 
@@ -22,8 +22,8 @@ const ONE: &str = "Must-fix findings: 1\n\nRisk: low\n\n## Must fix\n\n### M-1 -
 /// The cloud minimum (P12).
 const CLOUD_MIN: &str = sbxm::backend::SBX_MIN;
 
-fn identity() -> sbxm::task::repo::Identity {
-    sbxm::task::repo::Identity {
+fn identity() -> lathe::task::repo::Identity {
+    lathe::task::repo::Identity {
         name: "Dev".into(),
         email: "dev@example.com".into(),
     }
@@ -160,8 +160,8 @@ fn run_options(
     f: &Fixture,
     spec: PathBuf,
     location: Option<Location>,
-) -> sbxm::commands::task_run::SpecOptions {
-    sbxm::commands::task_run::SpecOptions {
+) -> lathe::commands::task_run::SpecOptions {
+    lathe::commands::task_run::SpecOptions {
         repo_root: f.env.tmp.path().join("target-repo"),
         spec,
         worker_harness: None,
@@ -190,14 +190,14 @@ struct Ran {
 /// `task run --spec FILE` with `location` (`None` leaves it to the config).
 fn task_run(f: &Fixture, spec: PathBuf, location: Option<Location>, backend: &FakeBackend) -> Ran {
     let (mut out, mut warn) = (Vec::new(), Vec::new());
-    let result = sbxm::commands::task_run::run_spec(
+    let result = lathe::commands::task_run::run_spec(
         &f.env.config_dir(),
         &run_options(f, spec, location),
         None,
         backend,
-        &sbxm::github::fake::FakeGitHub::default(),
+        &lathe::github::fake::FakeGitHub::default(),
         &common::task_fixture::Probe,
-        &sbxm::task::gates::FakeHostRunner::default(),
+        &lathe::task::gates::FakeHostRunner::default(),
         &mut out,
         &mut warn,
     );
@@ -337,7 +337,7 @@ fn a_cloud_run_whose_first_review_is_clean_is_ready_with_every_sandbox_removed()
     assert_eq!(create.name, reviewer);
     assert_eq!(
         create.ttl,
-        Some(sbxm::task::lifetime::reviewer_ttl(&f.config).unwrap())
+        Some(lathe::task::lifetime::reviewer_ttl(&f.config).unwrap())
     );
     assert_eq!(create.workspace, None);
     assert_eq!(create.template, None);
@@ -375,7 +375,7 @@ fn a_cloud_run_whose_first_review_is_clean_is_ready_with_every_sandbox_removed()
     );
     // One line at each create and each removal, for `run.log` (decision 265); no host clone,
     // and every staging folder gone.
-    let ttl = sbxm::backend::ttl_arg(sbxm::task::lifetime::reviewer_ttl(&f.config).unwrap());
+    let ttl = sbxm::backend::ttl_arg(lathe::task::lifetime::reviewer_ttl(&f.config).unwrap());
     for line in [
         format!("cloud sandbox {reviewer} created (reviewer, TTL {ttl})"),
         format!("cloud sandbox {reviewer} removed"),
@@ -397,14 +397,14 @@ fn a_cloud_run_whose_first_review_is_clean_is_ready_with_every_sandbox_removed()
     assert_eq!(staged, 0);
 }
 
-fn pr_7() -> sbxm::github::PrInfo {
-    sbxm::github::PrInfo {
+fn pr_7() -> lathe::github::PrInfo {
+    lathe::github::PrInfo {
         number: 7,
         head_ref: "feature-x".into(),
         head_oid: "0000000000000000000000000000000000000000".into(),
         is_cross_repository: false,
         head_repo: String::new(),
-        state: sbxm::github::PrState::Open,
+        state: lathe::github::PrState::Open,
         title: "Add the x feature".into(),
         body: "Adds x.\n\nFixes #4".into(),
         closing_issues: vec![4],
@@ -412,10 +412,10 @@ fn pr_7() -> sbxm::github::PrInfo {
     }
 }
 
-fn pr_options(f: &Fixture, location: Option<Location>) -> sbxm::commands::task_review::Options {
-    sbxm::commands::task_review::Options {
+fn pr_options(f: &Fixture, location: Option<Location>) -> lathe::commands::task_review::Options {
+    lathe::commands::task_review::Options {
         repo_root: f.env.tmp.path().join("target-repo"),
-        target: sbxm::commands::task_review::Target::Pr(7),
+        target: lathe::commands::task_review::Target::Pr(7),
         repo: Some("o/r".into()),
         base: Some("main".into()),
         clone_source: Some(common::task_fixture::source(f)),
@@ -435,18 +435,18 @@ fn pr_options(f: &Fixture, location: Option<Location>) -> sbxm::commands::task_r
 /// `task review` with `opts`.
 fn task_review(
     f: &Fixture,
-    opts: &sbxm::commands::task_review::Options,
+    opts: &lathe::commands::task_review::Options,
     backend: &FakeBackend,
-    github: &sbxm::github::fake::FakeGitHub,
+    github: &lathe::github::fake::FakeGitHub,
 ) -> Ran {
     let (mut out, mut warn) = (Vec::new(), Vec::new());
-    let result = sbxm::commands::task_review::run(
+    let result = lathe::commands::task_review::run(
         &f.env.config_dir(),
         opts,
         backend,
         github,
         &common::task_fixture::Probe,
-        &sbxm::task::gates::FakeHostRunner::default(),
+        &lathe::task::gates::FakeHostRunner::default(),
         &mut out,
         &mut warn,
     );
@@ -466,7 +466,7 @@ fn a_cloud_pr_review_runs_in_a_reviewer_sandbox_and_posts_the_review() {
     common::task_fixture::add_pr_head(&f, 7);
     let root = f.env.tmp.path().join("cloud-fs");
     let backend = cloud_backend(&root, "pr-7", &[CLEAN]);
-    let github = sbxm::github::fake::FakeGitHub::default()
+    let github = lathe::github::fake::FakeGitHub::default()
         .with_pr(pr_7())
         .with_issue_text(common::task_fixture::issue_text(4));
 
@@ -504,7 +504,7 @@ fn a_cloud_pr_review_runs_in_a_reviewer_sandbox_and_posts_the_review() {
         github
             .calls()
             .iter()
-            .any(|c| matches!(c, sbxm::github::fake::GhCall::PrComment { .. })),
+            .any(|c| matches!(c, lathe::github::fake::GhCall::PrComment { .. })),
         "{:?}",
         github.calls()
     );
@@ -528,7 +528,7 @@ fn an_interrupted_cloud_pr_review_removes_the_leftover_reviewer_and_runs_again()
     let f = fixture_with(LOCAL_TOML);
     common::task_fixture::add_pr_head(&f, 7);
     let root = f.env.tmp.path().join("cloud-fs");
-    let github = sbxm::github::fake::FakeGitHub::default()
+    let github = lathe::github::fake::FakeGitHub::default()
         .with_pr(pr_7())
         .with_issue_text(common::task_fixture::issue_text(4));
     let opts = pr_options(&f, Some(Location::Cloud));
@@ -587,7 +587,7 @@ fn an_interrupted_cloud_pr_review_removes_the_recorded_reviewer_of_another_harne
     let f = fixture_with(LOCAL_TOML);
     common::task_fixture::add_pr_head(&f, 7);
     let root = f.env.tmp.path().join("cloud-fs");
-    let github = sbxm::github::fake::FakeGitHub::default()
+    let github = lathe::github::fake::FakeGitHub::default()
         .with_pr(pr_7())
         .with_issue_text(common::task_fixture::issue_text(4));
     let opts = pr_options(&f, Some(Location::Cloud));
@@ -766,11 +766,11 @@ fn a_worker_sandbox_gone_before_a_fix_round_is_made_again_and_removed_at_ready()
     assert_eq!(rebuilt.name, worker);
     assert_eq!(
         rebuilt.ttl,
-        Some(sbxm::task::lifetime::worker_ttl(&f.config, f.config.fix_rounds).unwrap())
+        Some(lathe::task::lifetime::worker_ttl(&f.config, f.config.fix_rounds).unwrap())
     );
     assert_eq!(rebuilt.workspace, None);
     let ttl = sbxm::backend::ttl_arg(
-        sbxm::task::lifetime::worker_ttl(&f.config, f.config.fix_rounds).unwrap(),
+        lathe::task::lifetime::worker_ttl(&f.config, f.config.fix_rounds).unwrap(),
     );
     for line in [
         format!("cloud sandbox {worker} is gone; it is made again for the fix round"),
@@ -817,9 +817,9 @@ fn rounds_exhausted_with_a_finding_left_is_ready_with_every_sandbox_removed() {
 
 const CLOUD_TOML: &str = "[sandbox]\nprofile = \"default\"\nlocation = \"cloud\"\n\n[gates]\nsandbox = [\"cargo test\"]\n";
 
-fn spec_review_options(f: &Fixture, spec: PathBuf) -> sbxm::commands::task_review::Options {
+fn spec_review_options(f: &Fixture, spec: PathBuf) -> lathe::commands::task_review::Options {
     let mut opts = pr_options(f, None);
-    opts.target = sbxm::commands::task_review::Target::Spec(spec);
+    opts.target = lathe::commands::task_review::Target::Spec(spec);
     opts.identity = Some(identity());
     opts
 }
@@ -827,9 +827,9 @@ fn spec_review_options(f: &Fixture, spec: PathBuf) -> sbxm::commands::task_revie
 /// `task start --spec FILE --cloud` alone: the task waits for its review at `gating/passed`, its
 /// worker sandbox kept.
 fn start_cloud(f: &Fixture, spec: PathBuf, backend: &FakeBackend) {
-    sbxm::commands::task_start::run_spec(
+    lathe::commands::task_start::run_spec(
         &f.env.config_dir(),
-        &sbxm::commands::task_start::SpecOptions {
+        &lathe::commands::task_start::SpecOptions {
             repo_root: f.env.tmp.path().join("target-repo"),
             spec,
             worker_harness: None,
@@ -846,7 +846,7 @@ fn start_cloud(f: &Fixture, spec: PathBuf, backend: &FakeBackend) {
             location: Some(Location::Cloud),
         },
         backend,
-        &sbxm::github::fake::FakeGitHub::default(),
+        &lathe::github::fake::FakeGitHub::default(),
         &common::task_fixture::Probe,
         &mut Vec::new(),
         &mut Vec::new(),
@@ -867,7 +867,7 @@ fn a_spec_review_of_a_task_recorded_cloud_runs_in_the_cloud_with_no_flag() {
         &f,
         &spec_review_options(&f, spec),
         &backend,
-        &sbxm::github::fake::FakeGitHub::default(),
+        &lathe::github::fake::FakeGitHub::default(),
     );
 
     ran.result.unwrap();
@@ -906,11 +906,11 @@ fn a_spec_review_of_a_task_recorded_local_runs_here_with_no_flag() {
             worker(sandbox, spec);
             reviewer(sandbox, spec);
         });
-    let github = sbxm::github::fake::FakeGitHub::default();
+    let github = lathe::github::fake::FakeGitHub::default();
     let source = common::task_fixture::source(&f);
     let context = common::task_fixture::ctx(&f, &source, &backend, &github);
-    let mut prepared = sbxm::task::pipeline::prepare_spec(&context, &spec).unwrap();
-    sbxm::task::pipeline::run_worker(&context, &mut prepared).unwrap();
+    let mut prepared = lathe::task::pipeline::prepare_spec(&context, &spec).unwrap();
+    lathe::task::pipeline::run_worker(&context, &mut prepared).unwrap();
     // The start that made it has ended: its lock (issue 58) goes with it.
     prepared.lock = None;
 
@@ -954,7 +954,7 @@ fn a_codex_reviewer_without_its_cloud_login_refuses_a_cloud_run_before_any_write
 
     let error = ran.result.unwrap_err();
     assert!(
-        error.is::<sbxm::task::pipeline::MissingSecret>(),
+        error.is::<lathe::task::pipeline::MissingSecret>(),
         "{error:#}"
     );
     let message = format!("{error:#}");
@@ -1006,9 +1006,9 @@ fn a_gone_worker_whose_recorded_profile_fails_preflight_refuses_the_review_befor
     let backend = cloud_backend_listing(&f.env.tmp.path().join("cloud-fs"), &id, &[ONE], false);
     let mut start = run_options(&f, spec.clone(), Some(Location::Cloud));
     start.profile = Some("other".into());
-    sbxm::commands::task_start::run_spec(
+    lathe::commands::task_start::run_spec(
         &f.env.config_dir(),
-        &sbxm::commands::task_start::SpecOptions {
+        &lathe::commands::task_start::SpecOptions {
             repo_root: start.repo_root,
             spec: spec.clone(),
             worker_harness: None,
@@ -1025,7 +1025,7 @@ fn a_gone_worker_whose_recorded_profile_fails_preflight_refuses_the_review_befor
             location: start.location,
         },
         &backend,
-        &sbxm::github::fake::FakeGitHub::default(),
+        &lathe::github::fake::FakeGitHub::default(),
         &common::task_fixture::Probe,
         &mut Vec::new(),
         &mut Vec::new(),
@@ -1040,7 +1040,7 @@ fn a_gone_worker_whose_recorded_profile_fails_preflight_refuses_the_review_befor
         &f,
         &spec_review_options(&f, spec),
         &backend,
-        &sbxm::github::fake::FakeGitHub::default(),
+        &lathe::github::fake::FakeGitHub::default(),
     );
 
     let message = format!("{:#}", ran.result.unwrap_err());
@@ -1063,9 +1063,9 @@ fn a_gone_worker_whose_recorded_profile_drifted_refuses_the_review_before_any_ch
     let backend = cloud_backend_listing(&f.env.tmp.path().join("cloud-fs"), &id, &[ONE], false);
     let mut start = run_options(&f, spec.clone(), Some(Location::Cloud));
     start.profile = Some("other".into());
-    sbxm::commands::task_start::run_spec(
+    lathe::commands::task_start::run_spec(
         &f.env.config_dir(),
-        &sbxm::commands::task_start::SpecOptions {
+        &lathe::commands::task_start::SpecOptions {
             repo_root: start.repo_root,
             spec: spec.clone(),
             worker_harness: None,
@@ -1082,7 +1082,7 @@ fn a_gone_worker_whose_recorded_profile_drifted_refuses_the_review_before_any_ch
             location: start.location,
         },
         &backend,
-        &sbxm::github::fake::FakeGitHub::default(),
+        &lathe::github::fake::FakeGitHub::default(),
         &common::task_fixture::Probe,
         &mut Vec::new(),
         &mut Vec::new(),
@@ -1096,7 +1096,7 @@ fn a_gone_worker_whose_recorded_profile_drifted_refuses_the_review_before_any_ch
         &f,
         &spec_review_options(&f, spec),
         &backend,
-        &sbxm::github::fake::FakeGitHub::default(),
+        &lathe::github::fake::FakeGitHub::default(),
     );
 
     let message = format!("{:#}", ran.result.unwrap_err());
@@ -1127,7 +1127,7 @@ fn a_cloud_review_refuses_a_ttl_too_large_before_any_change() {
         &f,
         &spec_review_options(&f, spec),
         &backend,
-        &sbxm::github::fake::FakeGitHub::default(),
+        &lathe::github::fake::FakeGitHub::default(),
     );
 
     let message = format!("{:#}", ran.result.unwrap_err());
@@ -1135,8 +1135,8 @@ fn a_cloud_review_refuses_a_ttl_too_large_before_any_change() {
     assert_unchanged(&f, &id, &backend, &was);
 }
 
-fn list_options(f: &Fixture) -> sbxm::commands::task_run::ListOptions {
-    sbxm::commands::task_run::ListOptions {
+fn list_options(f: &Fixture) -> lathe::commands::task_run::ListOptions {
+    lathe::commands::task_run::ListOptions {
         repo_root: f.env.tmp.path().join("target-repo"),
         worker_harness: None,
         worker_model: None,
@@ -1159,7 +1159,7 @@ fn list_options(f: &Fixture) -> sbxm::commands::task_run::ListOptions {
 /// targets run to `ready` with too little local free disk.
 #[test]
 fn a_cloud_run_list_of_two_specs_with_too_little_local_disk_runs_both_to_ready() {
-    use sbxm::commands::task_run::{ListOptions, Target, run_list};
+    use lathe::commands::task_run::{ListOptions, Target, run_list};
 
     let f = fixture_with(CLOUD_TOML);
     let specs: Vec<PathBuf> = ["one.md", "two.md"]
@@ -1187,9 +1187,9 @@ fn a_cloud_run_list_of_two_specs_with_too_little_local_disk_runs_both_to_ready()
         &specs.into_iter().map(Target::Spec).collect::<Vec<_>>(),
         None,
         &backend,
-        &sbxm::github::fake::FakeGitHub::default(),
+        &lathe::github::fake::FakeGitHub::default(),
         &common::task_fixture::Probe,
-        &sbxm::task::gates::FakeHostRunner::default(),
+        &lathe::task::gates::FakeHostRunner::default(),
         &mut out,
         &mut warn,
     );
@@ -1223,17 +1223,17 @@ fn task_run_restart(
     location: Option<Location>,
     backend: &FakeBackend,
 ) -> anyhow::Result<()> {
-    sbxm::commands::task_run::run_spec(
+    lathe::commands::task_run::run_spec(
         &f.env.config_dir(),
         &run_options(f, spec, location),
-        Some(&sbxm::commands::task_start::Restart {
+        Some(&lathe::commands::task_start::Restart {
             confirm: &Yes,
             yes: true,
         }),
         backend,
-        &sbxm::github::fake::FakeGitHub::default(),
+        &lathe::github::fake::FakeGitHub::default(),
         &common::task_fixture::Probe,
-        &sbxm::task::gates::FakeHostRunner::default(),
+        &lathe::task::gates::FakeHostRunner::default(),
         &mut Vec::new(),
         &mut Vec::new(),
     )
@@ -1355,9 +1355,9 @@ fn a_reviewer_sandbox_gets_the_scoped_secrets_and_its_removal_is_retried_then_th
              is temporarily unavailable; retry the delete"
         )]);
     let secrets = [fake_secret()];
-    sbxm::commands::task_start::run_spec_with_seams(
+    lathe::commands::task_start::run_spec_with_seams(
         &f.env.config_dir(),
-        &sbxm::commands::task_start::SpecOptions {
+        &lathe::commands::task_start::SpecOptions {
             repo_root: f.env.tmp.path().join("target-repo"),
             spec,
             worker_harness: None,
@@ -1374,7 +1374,7 @@ fn a_reviewer_sandbox_gets_the_scoped_secrets_and_its_removal_is_retried_then_th
             location: Some(Location::Cloud),
         },
         &backend,
-        &sbxm::github::fake::FakeGitHub::default(),
+        &lathe::github::fake::FakeGitHub::default(),
         &common::task_fixture::Probe,
         &mut Vec::new(),
         &mut Vec::new(),
@@ -1383,16 +1383,16 @@ fn a_reviewer_sandbox_gets_the_scoped_secrets_and_its_removal_is_retried_then_th
     )
     .unwrap();
     let started = backend.log().len();
-    let mut prepared = sbxm::task::pipeline::Prepared::open(&f.env.base_dir(), &id).unwrap();
+    let mut prepared = lathe::task::pipeline::Prepared::open(&f.env.base_dir(), &id).unwrap();
     let waits = std::sync::Mutex::new(Vec::new());
     let who = identity();
-    let env = sbxm::task::pipeline::TaskEnv {
-        progress: &sbxm::task::pipeline::quiet,
+    let env = lathe::task::pipeline::TaskEnv {
+        progress: &lathe::task::pipeline::quiet,
         config_dir: &f.env.config_dir(),
         config: &f.config,
         backend: &backend,
         probe: &common::task_fixture::Probe,
-        host: &sbxm::task::gates::FakeHostRunner::default(),
+        host: &lathe::task::gates::FakeHostRunner::default(),
         sleep: &|d| waits.lock().unwrap().push(d),
         scoped_secrets: &secrets,
         disk: Box::leak(Box::default()),
@@ -1401,7 +1401,7 @@ fn a_reviewer_sandbox_gets_the_scoped_secrets_and_its_removal_is_retried_then_th
         hold: None,
     };
 
-    sbxm::task::pipeline::review_issue(&env, &mut prepared).unwrap();
+    lathe::task::pipeline::review_issue(&env, &mut prepared).unwrap();
 
     let calls: Vec<String> = backend.log()[started..]
         .iter()
@@ -1482,7 +1482,7 @@ fn a_pr_review_flag_that_contradicts_the_recorded_location_is_refused_before_any
     let f = fixture_with(LOCAL_TOML);
     common::task_fixture::add_pr_head(&f, 7);
     let backend = cloud_backend(&f.env.tmp.path().join("cloud-fs"), "pr-7", &[CLEAN]);
-    let github = sbxm::github::fake::FakeGitHub::default()
+    let github = lathe::github::fake::FakeGitHub::default()
         .with_pr(pr_7())
         .with_issue_text(common::task_fixture::issue_text(4));
     task_review(
@@ -1699,11 +1699,11 @@ fn started_strict(
     f: &Fixture,
     backend: &FakeBackend,
     secrets: &[sbxm::backend::ScopedSecret],
-) -> (String, sbxm::task::pipeline::Prepared) {
+) -> (String, lathe::task::pipeline::Prepared) {
     let (spec, id) = spec(f);
-    sbxm::commands::task_start::run_spec_with_seams(
+    lathe::commands::task_start::run_spec_with_seams(
         &f.env.config_dir(),
-        &sbxm::commands::task_start::SpecOptions {
+        &lathe::commands::task_start::SpecOptions {
             repo_root: f.env.tmp.path().join("target-repo"),
             spec,
             worker_harness: None,
@@ -1720,7 +1720,7 @@ fn started_strict(
             location: Some(Location::Cloud),
         },
         backend,
-        &sbxm::github::fake::FakeGitHub::default(),
+        &lathe::github::fake::FakeGitHub::default(),
         &common::task_fixture::Probe,
         &mut Vec::new(),
         &mut Vec::new(),
@@ -1728,7 +1728,7 @@ fn started_strict(
         secrets,
     )
     .unwrap();
-    let prepared = sbxm::task::pipeline::Prepared::open(&f.env.base_dir(), &id).unwrap();
+    let prepared = lathe::task::pipeline::Prepared::open(&f.env.base_dir(), &id).unwrap();
     (id, prepared)
 }
 
@@ -1754,13 +1754,13 @@ fn a_strict_reviewer_with_a_host_left_is_removed_then_its_secret_then_refused() 
     let (worker, reviewer) = (worker_sandbox(&id), reviewer_sandbox(&id));
     let started = backend.log().len();
     let who = identity();
-    let env = sbxm::task::pipeline::TaskEnv {
-        progress: &sbxm::task::pipeline::quiet,
+    let env = lathe::task::pipeline::TaskEnv {
+        progress: &lathe::task::pipeline::quiet,
         config_dir: &f.env.config_dir(),
         config: &f.config,
         backend: &backend,
         probe: &common::task_fixture::Probe,
-        host: &sbxm::task::gates::FakeHostRunner::default(),
+        host: &lathe::task::gates::FakeHostRunner::default(),
         sleep: &|_| {},
         scoped_secrets: &secrets,
         disk: Box::leak(Box::default()),
@@ -1769,7 +1769,7 @@ fn a_strict_reviewer_with_a_host_left_is_removed_then_its_secret_then_refused() 
         hold: None,
     };
 
-    let result = sbxm::task::pipeline::review_issue(&env, &mut prepared);
+    let result = lathe::task::pipeline::review_issue(&env, &mut prepared);
 
     let message = format!("{:#}", result.unwrap_err());
     assert!(
@@ -1843,13 +1843,13 @@ fn a_rebuilt_strict_fix_sandbox_whose_list_cannot_be_read_is_removed_then_refuse
     let (id, mut prepared) = started_strict(&f, &backend, &secrets);
     let worker = worker_sandbox(&id);
     let who = identity();
-    let env = sbxm::task::pipeline::TaskEnv {
-        progress: &sbxm::task::pipeline::quiet,
+    let env = lathe::task::pipeline::TaskEnv {
+        progress: &lathe::task::pipeline::quiet,
         config_dir: &f.env.config_dir(),
         config: &f.config,
         backend: &backend,
         probe: &common::task_fixture::Probe,
-        host: &sbxm::task::gates::FakeHostRunner::default(),
+        host: &lathe::task::gates::FakeHostRunner::default(),
         sleep: &|_| {},
         scoped_secrets: &secrets,
         disk: Box::leak(Box::default()),
@@ -1863,7 +1863,7 @@ fn a_rebuilt_strict_fix_sandbox_whose_list_cannot_be_read_is_removed_then_refuse
         .filter(|(s, spec)| *s == worker && is_headless(spec))
         .count();
 
-    let result = sbxm::task::pipeline::review_issue(&env, &mut prepared);
+    let result = lathe::task::pipeline::review_issue(&env, &mut prepared);
 
     let message = format!("{:#}", result.unwrap_err());
     assert!(

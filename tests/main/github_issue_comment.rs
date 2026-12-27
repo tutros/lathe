@@ -4,9 +4,9 @@
 use std::sync::Mutex;
 
 use anyhow::{Result, bail};
-use sbxm::github::GitHubBackend;
-use sbxm::github::fake::{FakeGitHub, GhCall};
-use sbxm::github::gh::{GhBackend, GhRunner};
+use lathe::github::GitHubBackend;
+use lathe::github::fake::{FakeGitHub, GhCall};
+use lathe::github::gh::{GhBackend, GhRunner};
 
 /// Plays `gh`: records every call and answers with the queued outputs in order.
 struct Scripted {

@@ -7,8 +7,8 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use sbxm::task::repo::{self, Identity};
-use sbxm::task::rewrite;
+use lathe::task::repo::{self, Identity};
+use lathe::task::rewrite;
 
 /// Whether a fixture git run should be tried again: it failed, and said `Permission denied`. A run
 /// that worked is never repeated whatever it printed: git can report a file it could not write and

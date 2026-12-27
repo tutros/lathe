@@ -2,8 +2,8 @@
 //! `Risk: low|medium|high` line plus a `## Risk` section (parsed like `Must-fix findings:`), and
 //! sbxm raises the level to a minimum from path rules, but never lowers it.
 
-use sbxm::task::review::{risk_level, risk_reasons, saved_risk_level, saved_risk_reasons};
-use sbxm::task::risk::{Level, built_in_rules, floor, render_section};
+use lathe::task::review::{risk_level, risk_reasons, saved_risk_level, saved_risk_reasons};
+use lathe::task::risk::{Level, built_in_rules, floor, render_section};
 
 #[test]
 fn a_low_risk_line_parses() {

@@ -5,7 +5,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use sbxm::task::repo;
+use lathe::task::repo;
 
 /// Plain `git` for building fixtures (not the code under test).
 fn git(dir: &Path, args: &[&str]) -> String {
@@ -73,7 +73,7 @@ fn raw_commit(f: &Fixture, tree: &str, parent: &str) -> String {
 
 #[test]
 fn a_rebuild_over_a_commit_whose_tree_is_missing_writes_nothing() {
-    use sbxm::task::rewrite;
+    use lathe::task::rewrite;
     let f = fixture();
     let base = git(&f.repo_git, &["rev-parse", "refs/heads/main"]);
     let missing_tree = "1".repeat(40);
@@ -191,7 +191,7 @@ fn agent_commit(f: &Fixture, message: &str) -> String {
 
 #[test]
 fn a_commit_with_nothing_to_defang_is_not_written_again() {
-    use sbxm::task::rewrite;
+    use lathe::task::rewrite;
     let f = fixture();
     let agent = agent_commit(&f, "a plain message");
     let before = git(&f.repo_git, &["count-objects"]);
@@ -207,7 +207,7 @@ fn a_commit_with_nothing_to_defang_is_not_written_again() {
 
 #[test]
 fn a_commit_with_a_mention_is_rebuilt_and_written() {
-    use sbxm::task::rewrite;
+    use lathe::task::rewrite;
     let f = fixture();
     let agent = agent_commit(&f, "thanks @someone for #12");
 
@@ -269,7 +269,7 @@ fn a_batch_larger_than_both_pipes_resolves_every_answer_in_order() {
 
 #[test]
 fn a_rebuild_of_a_two_thousand_commit_branch_completes() {
-    use sbxm::task::rewrite;
+    use lathe::task::rewrite;
     let f = fixture();
     let base = git(&f.repo_git, &["rev-parse", "refs/heads/main"]);
     let tree = git(&f.repo_git, &["rev-parse", &format!("{base}^{{tree}}")]);
@@ -321,7 +321,7 @@ fn a_rebuild_of_a_two_thousand_commit_branch_completes() {
 #[cfg(unix)]
 #[test]
 fn a_rebuild_of_twenty_big_commits_stays_within_a_small_address_space() {
-    use sbxm::task::rewrite;
+    use lathe::task::rewrite;
     if let Some(dir) = std::env::var_os("SBXM_MEMORY_CHILD") {
         rewrite::rebuild(Path::new(&dir), "main", "issue-4").unwrap();
         return;
@@ -446,7 +446,7 @@ fn agent_bundle_with(f: &Fixture, work: impl FnOnce(&Path)) -> (PathBuf, String)
 
 #[test]
 fn fetching_and_rebuilding_delivers_the_bundles_commits() {
-    use sbxm::task::rewrite;
+    use lathe::task::rewrite;
     let f = fixture();
     let (workspace, tip) = agent_bundle(&f, "a plain message");
 
@@ -474,7 +474,7 @@ fn fetching_and_rebuilding_delivers_the_bundles_commits() {
 
 #[test]
 fn a_start_that_does_not_resolve_is_refused_before_the_fetch() {
-    use sbxm::task::rewrite;
+    use lathe::task::rewrite;
     let f = fixture();
     let (workspace, _) = agent_bundle(&f, "a plain message");
     let main = git(&f.repo_git, &["rev-parse", "refs/heads/main"]);
@@ -498,7 +498,7 @@ fn a_start_that_does_not_resolve_is_refused_before_the_fetch() {
 
 /// What `fetch_and_rebuild` says the branch is ahead by, and what `git rev-list --count` says.
 fn ahead_both_ways(f: &Fixture, work: impl FnOnce(&Path)) -> (u32, u32) {
-    use sbxm::task::rewrite;
+    use lathe::task::rewrite;
     let (workspace, _) = agent_bundle_with(f, work);
     let ahead = rewrite::fetch_and_rebuild(
         &f.repo_git,
@@ -630,7 +630,7 @@ fn the_changed_paths_at_a_commit_ignore_where_the_branch_has_moved_since() {
         git(clone, &["add", "a.txt"]);
         git(clone, &["commit", "-q", "-m", "a"]);
     });
-    let collected = sbxm::task::rewrite::fetch_and_rebuild(
+    let collected = lathe::task::rewrite::fetch_and_rebuild(
         &f.repo_git,
         &workspace,
         "refs/heads/main",
@@ -657,7 +657,7 @@ fn the_changed_paths_at_a_commit_ignore_where_the_branch_has_moved_since() {
 
 #[test]
 fn a_missing_delivered_branch_is_refused_before_the_fetch() {
-    use sbxm::task::rewrite;
+    use lathe::task::rewrite;
     let f = fixture();
     let (workspace, _) = agent_bundle(&f, "a plain message");
     let main = git(&f.repo_git, &["rev-parse", "refs/heads/main"]);

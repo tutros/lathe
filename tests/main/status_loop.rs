@@ -11,17 +11,17 @@ use std::rc::Rc;
 use std::time::Duration;
 
 use common::Env as TestEnv;
-use sbxm::backend::FakeBackend;
-use sbxm::commands::status::{self, Env, LoopSource};
-use sbxm::github::fake::{FakeGitHub, GhCall};
-use sbxm::github::{Issue, IssueText, PrInfo, PrState};
-use sbxm::run::results::format_timestamp;
-use sbxm::status::looping::{self, Lock, QueueItem, Snapshot, View, Work};
-use sbxm::task::merged;
-use sbxm::task::queue::{LOOP_HOOK, lock_path};
-use sbxm::task::record::{
+use lathe::commands::status::{self, Env, LoopSource};
+use lathe::github::fake::{FakeGitHub, GhCall};
+use lathe::github::{Issue, IssueText, PrInfo, PrState};
+use lathe::run::results::format_timestamp;
+use lathe::status::looping::{self, Lock, QueueItem, Snapshot, View, Work};
+use lathe::task::merged;
+use lathe::task::queue::{LOOP_HOOK, lock_path};
+use lathe::task::record::{
     self, Kind, NewTask, Process, ProcessProbe, Record, Stage, Stamp, Status,
 };
+use sbxm::backend::FakeBackend;
 
 const REPO: &str = "o/r";
 const T0: u64 = 1_790_000_000;
@@ -145,8 +145,8 @@ fn pr(number: u32) -> PrInfo {
 }
 
 /// A footer that reads no real drive: 40 GiB free, the state folder on `base_dir`'s drive.
-fn quiet_disk() -> sbxm::status::footer::Disk {
-    sbxm::status::footer::Disk {
+fn quiet_disk() -> lathe::status::footer::Disk {
+    lathe::status::footer::Disk {
         free_space: |_| Ok(40 * 1024 * 1024 * 1024),
         same_drive: |_, _| true,
         state_dir: Some(std::path::PathBuf::from("/state")),
@@ -877,7 +877,7 @@ fn render_is_pure_over_its_view() {
             blocked: Default::default(),
             open_prs: Ok(Vec::new()),
         }),
-        pause: sbxm::task::loop_pause::State::None,
+        pause: lathe::task::loop_pause::State::None,
         jobs: Default::default(),
     };
 

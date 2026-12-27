@@ -3,7 +3,7 @@
 
 use std::fs;
 
-use sbxm::task::record::{
+use lathe::task::record::{
     self, Kind, NewTask, Process, ProcessProbe, Record, SCHEMA, Stage, Status, is_valid_id,
     spec_id, spec_id_for_canonical,
 };
@@ -604,7 +604,7 @@ fn a_running_task_is_interrupted_when_its_process_is_gone_or_was_replaced() {
 
 #[test]
 fn the_real_probe_sees_this_process_and_not_a_missing_one() {
-    use sbxm::task::record::SystemProbe;
+    use lathe::task::record::SystemProbe;
     let mut record = new_record();
     record
         .advance(Stage::Working, T0, Process::current(&SystemProbe))
@@ -855,8 +855,8 @@ fn a_record_without_a_location_reads_as_local_and_cloud_round_trips() {
 /// absent from a record from before it.
 #[test]
 fn a_record_without_sandboxes_reads_as_none_and_the_list_round_trips() {
+    use lathe::task::record::SandboxRole;
     use sbxm::backend::Location;
-    use sbxm::task::record::SandboxRole;
 
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("task.json");
@@ -895,8 +895,8 @@ fn a_record_without_sandboxes_reads_as_none_and_the_list_round_trips() {
 /// A removal stamps the entry of the sandbox still there, never an earlier one of the same name.
 #[test]
 fn a_removal_stamps_the_open_entry_of_that_sandbox_only() {
+    use lathe::task::record::SandboxRole;
     use sbxm::backend::Location;
-    use sbxm::task::record::SandboxRole;
 
     let mut record = new_record();
     record.add_sandbox("w", SandboxRole::Worker, Location::Cloud, 100, 600);
@@ -926,9 +926,9 @@ fn a_removal_stamps_the_open_entry_of_that_sandbox_only() {
 /// over the entries, each sandbox once, whatever its role.
 #[test]
 fn the_entries_add_up_to_the_sandbox_hours() {
+    use lathe::run::results::parse_timestamp;
+    use lathe::task::record::SandboxRole;
     use sbxm::backend::Location;
-    use sbxm::run::results::parse_timestamp;
-    use sbxm::task::record::SandboxRole;
 
     let hour = 3_600;
     let start = 1_790_000_000;
@@ -974,11 +974,11 @@ fn the_entries_add_up_to_the_sandbox_hours() {
 #[test]
 fn fix_ids_name_the_pr_and_the_reviewed_head_and_are_valid() {
     let head = "1234567890ABCDEF1234567890abcdef12345678";
-    let id = sbxm::task::record::fix_id(7, head).unwrap();
+    let id = lathe::task::record::fix_id(7, head).unwrap();
     assert_eq!(id, "fix-7-1234567890ab");
     assert!(is_valid_id(&id));
-    assert_eq!(sbxm::task::record::fix_id(7, "1234567"), None);
-    assert_eq!(sbxm::task::record::fix_id(0, head), None);
+    assert_eq!(lathe::task::record::fix_id(7, "1234567"), None);
+    assert_eq!(lathe::task::record::fix_id(0, head), None);
     for bad in [
         "fix-7",
         "fix-07-1234567890ab",

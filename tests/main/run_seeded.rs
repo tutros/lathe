@@ -8,11 +8,11 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use common::Env;
+use lathe::run::config::RunConfig;
+use lathe::run::id::RunRoots;
+use lathe::run::kits::{self, RunKits};
+use lathe::run::orchestrate::{self, PairOutcome};
 use sbxm::backend::{ExecOutput, ExecSpec, FakeBackend};
-use sbxm::run::config::RunConfig;
-use sbxm::run::id::RunRoots;
-use sbxm::run::kits::{self, RunKits};
-use sbxm::run::orchestrate::{self, PairOutcome};
 
 const RUN_ID: &str = "2026-09-30-abc123";
 const CLAUDE_PONG: &str = include_str!("../../src/fixtures/claude-stream-json-pong.jsonl");

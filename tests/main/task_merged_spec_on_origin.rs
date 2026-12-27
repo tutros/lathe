@@ -9,12 +9,12 @@ use crate::common;
 use std::path::PathBuf;
 
 use common::task_fixture::{Fixture, Probe, backend, fixture, ready_spec_task};
-use sbxm::commands::task_finish;
-use sbxm::commands::task_rm::{Options, Target, run};
+use lathe::commands::task_finish;
+use lathe::commands::task_rm::{Options, Target, run};
+use lathe::github::fake::FakeGitHub;
+use lathe::task::merged::plan;
+use lathe::task::record;
 use sbxm::confirm::Confirm;
-use sbxm::github::fake::FakeGitHub;
-use sbxm::task::merged::plan;
-use sbxm::task::record;
 
 struct Yes;
 

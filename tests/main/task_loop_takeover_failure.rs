@@ -13,18 +13,18 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 
 use anyhow::{Result, anyhow};
-use sbxm::backend::Location;
-use sbxm::commands::task_loop::{
+use lathe::commands::task_loop::{
     self, Env, Options, Phase, PhaseEnd, RESUMED_HOOK, Started, Steps,
 };
-use sbxm::github::fake::FakeGitHub;
-use sbxm::status::looping;
-use sbxm::task::loop_log;
-use sbxm::task::outcome::{self, Kind, Outcome};
-use sbxm::task::queue::{AdoptedChild, LockFile, lock_path};
-use sbxm::task::record::{
+use lathe::github::fake::FakeGitHub;
+use lathe::status::looping;
+use lathe::task::loop_log;
+use lathe::task::outcome::{self, Kind, Outcome};
+use lathe::task::queue::{AdoptedChild, LockFile, lock_path};
+use lathe::task::record::{
     self, NewTask, Process, ProcessProbe, Record, ReviewResult, Stage, Status,
 };
+use sbxm::backend::Location;
 
 use crate::common;
 
@@ -290,13 +290,13 @@ fn github() -> FakeGitHub {
         .with_branch_head("main", "0123456789abcdef0123456789abcdef01234567");
     for n in [100 + CUT, 100 + LIVE] {
         gh = gh
-            .with_pr(sbxm::github::PrInfo {
+            .with_pr(lathe::github::PrInfo {
                 number: n,
                 head_ref: format!("sbxm/pr-{n}"),
                 head_oid: "0123456789abcdef0123456789abcdef01234567".into(),
                 is_cross_repository: false,
                 head_repo: String::new(),
-                state: sbxm::github::PrState::Open,
+                state: lathe::github::PrState::Open,
                 title: format!("PR {n}"),
                 body: String::new(),
                 closing_issues: Vec::new(),

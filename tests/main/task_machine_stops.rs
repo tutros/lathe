@@ -4,10 +4,10 @@
 //! refusal messages as before. The walk over every (command, state) pair is
 //! `tests/main/task_machine.rs`.
 
-use sbxm::commands::task_states;
-use sbxm::task::machine::{Event, State, Stop, verdict};
-use sbxm::task::record::{Kind, NewTask, Process, ProcessProbe, Record, Stage, Status, Stopped};
-use sbxm::task::resume::{check_can_resume, check_can_resume_with};
+use lathe::commands::task_states;
+use lathe::task::machine::{Event, State, Stop, verdict};
+use lathe::task::record::{Kind, NewTask, Process, ProcessProbe, Record, Stage, Status, Stopped};
+use lathe::task::resume::{check_can_resume, check_can_resume_with};
 
 const T0: u64 = 1_790_000_000;
 

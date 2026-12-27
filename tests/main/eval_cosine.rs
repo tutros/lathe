@@ -6,10 +6,10 @@ use std::cell::RefCell;
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 
-use sbxm::eval::cosine::{self, CosineEntry, Embedder};
+use lathe::eval::cosine::{self, CosineEntry, Embedder};
+use lathe::run::orchestrate::PairOutcome;
+use lathe::run::results;
 use sbxm::headless::{HeadlessResult, RunStatus, Usage};
-use sbxm::run::orchestrate::PairOutcome;
-use sbxm::run::results;
 use serde_json::json;
 
 /// Returns a fixed vector per text (looked up by exact match) and records

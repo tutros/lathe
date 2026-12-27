@@ -9,12 +9,12 @@ use std::sync::{Arc, Mutex};
 use common::task_fixture::{
     CLAUDE_DONE, Fixture, Play, backend, ctx, fixture, issue_text, ok, play_tasks, source,
 };
+use lathe::github::fake::{FakeGitHub, GhCall};
+use lathe::task::pipeline;
+use lathe::task::record::{self, Stage, Status};
+use lathe::task::repo;
 use sbxm::backend::{ExecOutput, FakeBackend};
-use sbxm::github::fake::{FakeGitHub, GhCall};
 use sbxm::headless::RunStatus;
-use sbxm::task::pipeline;
-use sbxm::task::record::{self, Stage, Status};
-use sbxm::task::repo;
 
 fn what() -> Play {
     Play {

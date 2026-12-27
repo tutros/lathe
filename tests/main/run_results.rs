@@ -9,10 +9,10 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 use common::Env;
+use lathe::commands::run;
+use lathe::eval::cosine::CosineEntry;
+use lathe::run::results;
 use sbxm::backend::{ExecOutput, ExecSpec, FakeBackend};
-use sbxm::commands::run;
-use sbxm::eval::cosine::CosineEntry;
-use sbxm::run::results;
 use serde_json::{Value, json};
 
 const CLAUDE_PONG: &str = include_str!("../../src/fixtures/claude-stream-json-pong.jsonl");

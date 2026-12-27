@@ -1,8 +1,8 @@
 //! Issue 545 (#460 guardrail 1): every reviewer prompt asks for the `## Not run` section
 //! `review.rs` parses, in the shape it reads, and tells the reviewer where to see what CI runs.
 
-use sbxm::task::config::Prompts;
-use sbxm::task::prompts::{self, Role};
+use lathe::task::config::Prompts;
+use lathe::task::prompts::{self, Role};
 
 const REVIEWERS: [Role; 4] = [
     Role::Reviewer,

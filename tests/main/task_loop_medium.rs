@@ -5,9 +5,9 @@
 use crate::common;
 
 use common::task_fixture::open_issue;
-use sbxm::github::fake::FakeGitHub;
-use sbxm::github::{Issue, PrFile, PrFiles};
-use sbxm::task::medium::{self, Source};
+use lathe::github::fake::FakeGitHub;
+use lathe::github::{Issue, PrFile, PrFiles};
+use lathe::task::medium::{self, Source};
 
 const REPO: &str = "o/r";
 const PR: u32 = 120;

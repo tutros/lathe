@@ -4,18 +4,16 @@
 
 use crate::common;
 
-use std::fs;
-use std::path::{Path, PathBuf};
-
-use assert_cmd::Command;
 use common::Env;
-use sbxm::commands::task_facts::{self, Options};
-use sbxm::run::results::parse_timestamp;
-use sbxm::task::merged;
-use sbxm::task::record::{
+use lathe::commands::task_facts::{self, Options};
+use lathe::run::results::parse_timestamp;
+use lathe::task::merged;
+use lathe::task::record::{
     self, Agent, Kind, NewTask, Process, Record, RunInfo, Stage, Stamp, Status, Stopped,
 };
 use serde_json::{Value, json};
+use std::fs;
+use std::path::{Path, PathBuf};
 
 const HEADER: &str = "| task | issue | started | size | review rounds | must-fix per round | \
                       wall to ready (s) | worker (s) | worker cost | reviewer (s) | \
@@ -554,8 +552,7 @@ fn task_facts_cli_takes_since_until_and_json() {
     let env = Env::new();
     save_live(&env, &issue_task(1, "2026-11-10T08:00:00Z"));
 
-    let output = Command::cargo_bin("sbxm")
-        .unwrap()
+    let output = common::lathe_command()
         .env("SBXM_CONFIG_DIR", env.config_dir())
         .args([
             "task",
@@ -578,8 +575,7 @@ fn task_facts_cli_takes_since_until_and_json() {
 fn task_facts_cli_fails_on_a_bad_date() {
     let env = Env::new();
 
-    Command::cargo_bin("sbxm")
-        .unwrap()
+    common::lathe_command()
         .env("SBXM_CONFIG_DIR", env.config_dir())
         .args(["task", "facts", "--since", "2026-11-31"])
         .assert()

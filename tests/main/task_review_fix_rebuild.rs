@@ -9,10 +9,10 @@ use common::task_fixture::{
     CLAUDE_DONE, CODEX_DONE, Fixture, Play, ctx, fixture_with, ok, play_reviews, play_tasks,
     source, worked_task,
 };
+use lathe::github::fake::FakeGitHub;
+use lathe::task::pipeline::{self, Prepared, ReviewReport};
+use lathe::task::record::{self, Stage, Status};
 use sbxm::backend::{ExecOutput, FakeBackend, SandboxInfo};
-use sbxm::github::fake::FakeGitHub;
-use sbxm::task::pipeline::{self, Prepared, ReviewReport};
-use sbxm::task::record::{self, Stage, Status};
 
 const WORKER: &str = "sbxm-task-issue-41-claude";
 const CLEAN: &str = "Must-fix findings: 0\n\nNothing found.\n";
@@ -323,17 +323,17 @@ fn resume(f: &Fixture, backend: &FakeBackend, prepared: &mut Prepared) -> anyhow
     let source = source(f);
     let ctx = ctx(f, &source, backend, &github);
     // The failed run's process is over.
-    let env = sbxm::task::pipeline::TaskEnv {
-        progress: &sbxm::task::pipeline::quiet,
+    let env = lathe::task::pipeline::TaskEnv {
+        progress: &lathe::task::pipeline::quiet,
         probe: &Gone,
         ..ctx.env()
     };
-    sbxm::task::resume::resume(&env, prepared, None).map(|_| ())
+    lathe::task::resume::resume(&env, prepared, None).map(|_| ())
 }
 
 struct Gone;
 
-impl sbxm::task::record::ProcessProbe for Gone {
+impl lathe::task::record::ProcessProbe for Gone {
     fn start_time(&self, _pid: u32) -> Option<u64> {
         None
     }

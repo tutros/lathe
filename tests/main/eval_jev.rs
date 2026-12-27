@@ -3,9 +3,9 @@
 
 use std::path::PathBuf;
 
+use lathe::eval::jev::{self, Answered, Outcome, Scored};
+use lathe::run::config::{Criterion, CriterionKind};
 use sbxm::backend::SecretSource;
-use sbxm::eval::jev::{self, Answered, Outcome, Scored};
-use sbxm::run::config::{Criterion, CriterionKind};
 use serde_json::{Value, json};
 
 const GOLDEN: &str = include_str!("../fixtures/jev/request-two-criteria.json");

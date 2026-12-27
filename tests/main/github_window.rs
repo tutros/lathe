@@ -6,8 +6,8 @@
 use std::sync::Mutex;
 
 use anyhow::{Result, bail};
-use sbxm::github::gh::{GhBackend, GhRunner};
-use sbxm::github::{GitHubBackend, PostedStatus};
+use lathe::github::gh::{GhBackend, GhRunner};
+use lathe::github::{GitHubBackend, PostedStatus};
 
 const SHA: &str = "0123456789abcdef0123456789abcdef01234567";
 

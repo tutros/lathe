@@ -11,11 +11,11 @@ use common::task_fixture::{
     CLAUDE_DONE, Fixture, Play, backend, ctx, ctx_with_host, fixture_with, issue_text, ok,
     play_tasks, source,
 };
+use lathe::github::fake::FakeGitHub;
+use lathe::task::gates::FakeHostRunner;
+use lathe::task::pipeline::{self, Tiers};
+use lathe::task::record::{self, Stage, Status};
 use sbxm::backend::{ExecOutput, FakeBackend};
-use sbxm::github::fake::FakeGitHub;
-use sbxm::task::gates::FakeHostRunner;
-use sbxm::task::pipeline::{self, Tiers};
-use sbxm::task::record::{self, Stage, Status};
 
 fn config(sandbox: &str, host: &str) -> Fixture {
     fixture_with(&format!(

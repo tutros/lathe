@@ -12,15 +12,15 @@ use common::task_fixture::{
     CLAUDE_DONE, CODEX_DONE, Fixture, Play, Probe, add_pr_head, ctx, fixture, ok, play,
     play_reviews, source,
 };
+use lathe::github::fake::{FakeGitHub, GhCall};
+use lathe::github::{PrComment, PrInfo, PrState};
+use lathe::task::finish::finish_fix;
+use lathe::task::merged;
+use lathe::task::pipeline::{self, Prepared};
+use lathe::task::pr_fix::{ReviewToFix, review_to_fix};
+use lathe::task::record::{self, Kind, Stage, Status};
+use lathe::task::review::pr_comment;
 use sbxm::backend::{FakeBackend, Location};
-use sbxm::github::fake::{FakeGitHub, GhCall};
-use sbxm::github::{PrComment, PrInfo, PrState};
-use sbxm::task::finish::finish_fix;
-use sbxm::task::merged;
-use sbxm::task::pipeline::{self, Prepared};
-use sbxm::task::pr_fix::{ReviewToFix, review_to_fix};
-use sbxm::task::record::{self, Kind, Stage, Status};
-use sbxm::task::review::pr_comment;
 
 fn pr7(head: &str) -> PrInfo {
     PrInfo {
@@ -340,7 +340,7 @@ fn task_finish_refuses_a_fix_task() {
     let (prepared, head) = ready_fix(&f);
     let message = format!(
         "{:#}",
-        sbxm::task::finish::finish(
+        lathe::task::finish::finish(
             &f.env.base_dir(),
             &prepared.record.id,
             &FakeGitHub::default(),
@@ -432,7 +432,7 @@ fn a_merged_task_another_command_holds_is_left_alone_by_rm_merged() {
     )
     .unwrap();
     let github = FakeGitHub::default().with_pr(merged(&pr7(&head)));
-    let _held = sbxm::task::lock::ProcessLock::acquire(
+    let _held = lathe::task::lock::ProcessLock::acquire(
         &prepared.meta,
         &format!("task {}", prepared.record.id),
         &Probe,

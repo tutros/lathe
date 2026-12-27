@@ -4,12 +4,10 @@
 
 use crate::common;
 
+use common::Env;
+use lathe::task::record::{self, Kind, NewTask, Process, Record, Stage};
 use std::fs;
 use std::path::{Path, PathBuf};
-
-use assert_cmd::Command;
-use common::Env;
-use sbxm::task::record::{self, Kind, NewTask, Process, Record, Stage};
 
 const T0: u64 = 1_790_000_000;
 
@@ -41,8 +39,7 @@ fn working(base: &Path, number: u32) -> PathBuf {
 }
 
 fn sbxm(env: &Env, args: &[&str]) -> std::process::Output {
-    Command::cargo_bin("sbxm")
-        .unwrap()
+    common::lathe_command()
         .env("SBXM_CONFIG_DIR", env.config_dir())
         .current_dir(env.tmp.path())
         .args(args)

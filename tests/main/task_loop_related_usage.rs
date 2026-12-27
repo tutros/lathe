@@ -12,13 +12,13 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use anyhow::{Result, anyhow};
+use lathe::commands::status::{self, LoopSource};
+use lathe::commands::task_loop::{self, Env, Options, Phase, PhaseEnd, Started, Steps};
+use lathe::github::fake::FakeGitHub;
+use lathe::github::{Issue, PrInfo, PrState};
+use lathe::task::outcome::{Kind, Outcome};
+use lathe::task::record::{self, NewTask, Process, Record, ReviewResult, Stage, Status};
 use sbxm::backend::{FakeBackend, Location};
-use sbxm::commands::status::{self, LoopSource};
-use sbxm::commands::task_loop::{self, Env, Options, Phase, PhaseEnd, Started, Steps};
-use sbxm::github::fake::FakeGitHub;
-use sbxm::github::{Issue, PrInfo, PrState};
-use sbxm::task::outcome::{Kind, Outcome};
-use sbxm::task::record::{self, NewTask, Process, Record, ReviewResult, Stage, Status};
 
 use common::task_fixture::{Probe, issue_text, ready_open_issue};
 
@@ -381,7 +381,7 @@ fn pr(number: u32) -> PrInfo {
 
 /// Queues `name` with `json` in the job queue.
 fn queue_job(base: &Path, name: &str, json: &str) {
-    let queue = sbxm::task::jobs::queue_dir(base);
+    let queue = lathe::task::jobs::queue_dir(base);
     fs::create_dir_all(&queue).unwrap();
     fs::write(queue.join(name), json).unwrap();
 }
@@ -604,7 +604,7 @@ fn check_and_status_say_a_related_issue_waits() {
         monotonic: Box::new(|| Duration::ZERO),
         slots: None,
         cloud_slots: None,
-        disk: sbxm::status::footer::Disk {
+        disk: lathe::status::footer::Disk {
             free_space: |_| Ok(40 * 1024 * 1024 * 1024),
             same_drive: |_, _| true,
             state_dir: Some(PathBuf::from("/state")),

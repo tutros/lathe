@@ -4,14 +4,11 @@
 
 use crate::common;
 
+use common::Env;
 use std::fs;
 
-use assert_cmd::Command;
-use common::Env;
-
 fn task_run(env: &Env, repo_root: &std::path::Path, args: &[&str]) -> (bool, String) {
-    let output = Command::cargo_bin("sbxm")
-        .unwrap()
+    let output = common::lathe_command()
         .env("SBXM_CONFIG_DIR", env.config_dir())
         .current_dir(repo_root)
         .args(["task", "run"])
@@ -25,8 +22,7 @@ fn task_run(env: &Env, repo_root: &std::path::Path, args: &[&str]) -> (bool, Str
 }
 
 fn task_run_full(env: &Env, repo_root: &std::path::Path, args: &[&str]) -> (bool, String, String) {
-    let output = Command::cargo_bin("sbxm")
-        .unwrap()
+    let output = common::lathe_command()
         .env("SBXM_CONFIG_DIR", env.config_dir())
         .current_dir(repo_root)
         .args(["task", "run"])
@@ -56,7 +52,7 @@ fn a_run_with_no_target_is_refused_by_clap() {
         stderr.contains("--issue <N>") && stderr.contains("--spec <FILE>"),
         "{stderr}"
     );
-    assert!(stderr.contains("Usage: sbxm task run"), "{stderr}");
+    assert!(stderr.contains("Usage: lathe task run"), "{stderr}");
 }
 
 /// Issue 201, decision 193: `--issue` and `--spec` are no longer mutually exclusive, and each is
@@ -96,8 +92,7 @@ fn a_run_with_the_same_target_flag_repeated_is_a_list_too() {
 /// PR 208 review round 2, S-1: the help names the fix-round budget, not "one fix round".
 #[test]
 fn the_help_names_the_fix_round_budget() {
-    let output = Command::cargo_bin("sbxm")
-        .unwrap()
+    let output = common::lathe_command()
         .args(["task", "run", "--help"])
         .output()
         .unwrap();

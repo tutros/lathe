@@ -14,15 +14,15 @@ use std::time::{Duration, SystemTime};
 
 use anyhow::{Result, anyhow, bail};
 use common::Env as TestEnv;
-use sbxm::commands::task_loop::{self, Env, Options, Steps};
-use sbxm::github::fake::FakeGitHub;
-use sbxm::github::{PrInfo, PrState};
+use lathe::commands::task_loop::{self, Env, Options, Steps};
+use lathe::github::fake::FakeGitHub;
+use lathe::github::{PrInfo, PrState};
+use lathe::task::jobs::{self, Job, JobHarness};
+use lathe::task::pipeline::{HarnessSignedOut, MissingSecret, NotSignedIn};
+use lathe::task::queue;
+use lathe::task::record::{self, Kind, NewTask, Process, Record, ReviewResult, Stage, Status};
+use lathe::task::risk::Level;
 use sbxm::harness::Harness;
-use sbxm::task::jobs::{self, Job, JobHarness};
-use sbxm::task::pipeline::{HarnessSignedOut, MissingSecret, NotSignedIn};
-use sbxm::task::queue;
-use sbxm::task::record::{self, Kind, NewTask, Process, Record, ReviewResult, Stage, Status};
-use sbxm::task::risk::Level;
 use serde_json::Value;
 
 const REPO: &str = "o/r";

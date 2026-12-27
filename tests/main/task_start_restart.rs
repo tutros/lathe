@@ -9,13 +9,13 @@ use common::task_fixture::{
     CLAUDE_DONE, Fixture, Play, Probe, backend, fixture, issue_text, ok, open_issue, play_tasks,
     source,
 };
+use lathe::commands::task_start::{self, Options, Restart};
+use lathe::github::fake::FakeGitHub;
+use lathe::github::{IssueText, PrInfo, PrState};
+use lathe::task::record::{self, Status};
+use lathe::task::repo::Identity;
 use sbxm::backend::FakeBackend;
-use sbxm::commands::task_start::{self, Options, Restart};
 use sbxm::confirm::Confirm;
-use sbxm::github::fake::FakeGitHub;
-use sbxm::github::{IssueText, PrInfo, PrState};
-use sbxm::task::record::{self, Status};
-use sbxm::task::repo::Identity;
 
 struct FakeConfirm {
     interactive: bool,
@@ -272,7 +272,7 @@ fn restart_puts_the_old_task_back_if_the_worker_secret_vanishes_during_confirmat
     );
     assert!(meta(&f).join("repo.git").is_dir(), "the old task is back");
     assert!(
-        !sbxm::task::finish::has_leftover(&f.env.base_dir(), "issue-41"),
+        !lathe::task::finish::has_leftover(&f.env.base_dir(), "issue-41"),
         "nothing left set aside"
     );
 }
@@ -329,7 +329,7 @@ fn restart_puts_the_old_task_back_if_global_config_vanishes_during_confirmation(
     );
     assert!(meta(&f).join("repo.git").is_dir(), "the old task is back");
     assert!(
-        !sbxm::task::finish::has_leftover(&f.env.base_dir(), "issue-41"),
+        !lathe::task::finish::has_leftover(&f.env.base_dir(), "issue-41"),
         "nothing left set aside"
     );
 }
@@ -370,7 +370,7 @@ fn restart_settles_the_old_task_even_when_the_new_worker_then_fails() {
         "the new task exists: its preparation completed"
     );
     assert!(
-        !sbxm::task::finish::has_leftover(&f.env.base_dir(), "issue-41"),
+        !lathe::task::finish::has_leftover(&f.env.base_dir(), "issue-41"),
         "settled, not left set aside, because preparation completed"
     );
 }
@@ -405,7 +405,7 @@ fn restart_settles_the_old_task_and_does_not_try_to_restore_it_when_the_worker_c
         "the new task exists: its preparation completed"
     );
     assert!(
-        !sbxm::task::finish::has_leftover(&f.env.base_dir(), "issue-41"),
+        !lathe::task::finish::has_leftover(&f.env.base_dir(), "issue-41"),
         "settled, not left set aside, because preparation completed"
     );
     assert!(
@@ -450,7 +450,7 @@ fn restart_settles_the_old_task_before_its_worker_runs() {
             "the new task's preparation has completed"
         );
         assert!(
-            !sbxm::task::finish::has_leftover(&f.env.base_dir(), "issue-41"),
+            !lathe::task::finish::has_leftover(&f.env.base_dir(), "issue-41"),
             "settled before the worker ran, not left set aside"
         );
         gate.open();
@@ -469,7 +469,7 @@ fn a_restart_refuses_before_the_prompt_while_a_leftover_copy_exists() {
     started(&f);
     let b = playing(&f);
     // An earlier `--restart` that was interrupted after discarding but before settling.
-    sbxm::task::finish::set_aside(
+    lathe::task::finish::set_aside(
         &f.env.base_dir(),
         "issue-41",
         true,
@@ -855,7 +855,7 @@ fn restart_batch_settles_the_one_that_starts_and_restores_the_one_whose_preparat
         "issue 41's new task is in place"
     );
     assert!(
-        !sbxm::task::finish::has_leftover(&f.env.base_dir(), "issue-41"),
+        !lathe::task::finish::has_leftover(&f.env.base_dir(), "issue-41"),
         "nothing left set aside for issue 41"
     );
     assert!(
@@ -863,7 +863,7 @@ fn restart_batch_settles_the_one_that_starts_and_restores_the_one_whose_preparat
         "issue 42's old task is back"
     );
     assert!(
-        !sbxm::task::finish::has_leftover(&f.env.base_dir(), "issue-42"),
+        !lathe::task::finish::has_leftover(&f.env.base_dir(), "issue-42"),
         "nothing left set aside for issue 42"
     );
     assert!(
@@ -926,7 +926,7 @@ fn restart_batch_restores_a_task_the_command_never_got_to_starting_again() {
         record::read(&meta_of(&f, 41).join("task.json")).is_ok(),
         "issue 41's new task is in place"
     );
-    assert!(!sbxm::task::finish::has_leftover(
+    assert!(!lathe::task::finish::has_leftover(
         &f.env.base_dir(),
         "issue-41"
     ));
@@ -934,7 +934,7 @@ fn restart_batch_restores_a_task_the_command_never_got_to_starting_again() {
         meta_of(&f, 42).join("repo.git").is_dir(),
         "issue 42's old task is back"
     );
-    assert!(!sbxm::task::finish::has_leftover(
+    assert!(!lathe::task::finish::has_leftover(
         &f.env.base_dir(),
         "issue-42"
     ));
@@ -1147,7 +1147,7 @@ fn a_batch_restart_runs_to_its_end_when_the_screen_stops_taking_output() {
             "issue {number}'s task is in place: {message}"
         );
         assert!(
-            !sbxm::task::finish::has_leftover(&f.env.base_dir(), &format!("issue-{number}")),
+            !lathe::task::finish::has_leftover(&f.env.base_dir(), &format!("issue-{number}")),
             "nothing left set aside for issue {number}: {message}"
         );
     }
@@ -1224,7 +1224,7 @@ fn a_restore_whose_cleanup_fails_is_unchanged_when_the_screen_fails() {
     assert!(meta(&f).join("repo.git").is_dir(), "the old task is back");
     assert!(remnant.is_dir(), "the cleanup failed");
     assert!(
-        !sbxm::task::finish::has_leftover(&f.env.base_dir(), "issue-41"),
+        !lathe::task::finish::has_leftover(&f.env.base_dir(), "issue-41"),
         "an empty remnant is not an old copy"
     );
 }
@@ -1350,7 +1350,7 @@ fn a_combined_failure_names_the_preparation_restore_folder_and_output_failures()
     );
     assert!(message.contains("screen output failed"), "{message}");
     assert!(
-        sbxm::task::finish::has_leftover(&f.env.base_dir(), "issue-41"),
+        lathe::task::finish::has_leftover(&f.env.base_dir(), "issue-41"),
         "the old task is still set aside: {message}"
     );
 }
@@ -1361,7 +1361,8 @@ fn a_combined_failure_names_the_preparation_restore_folder_and_output_failures()
 fn restart_is_refused_while_another_live_command_holds_the_old_task() {
     let f = fixture();
     started(&f);
-    let _held = sbxm::task::lock::ProcessLock::acquire(&meta(&f), "task issue-41", &Probe).unwrap();
+    let _held =
+        lathe::task::lock::ProcessLock::acquire(&meta(&f), "task issue-41", &Probe).unwrap();
     let before = std::fs::read(meta(&f).join("task.json")).unwrap();
     let b = playing(&f);
 

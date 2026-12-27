@@ -13,11 +13,11 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Duration;
 
 use common::Env as TestEnv;
+use lathe::commands::status::{self, Env};
+use lathe::status::cloud::{self, Cloud};
+use lathe::status::tasks::{self, TaskRow, TaskTime};
+use lathe::task::record::{self, Kind, NewTask, Process, ProcessProbe, Record, Stage, Status};
 use sbxm::backend::{FakeBackend, Location, SandboxDetail};
-use sbxm::commands::status::{self, Env};
-use sbxm::status::cloud::{self, Cloud};
-use sbxm::status::tasks::{self, TaskRow, TaskTime};
-use sbxm::task::record::{self, Kind, NewTask, Process, ProcessProbe, Record, Stage, Status};
 
 const T0: u64 = 1_790_000_000;
 
@@ -334,7 +334,7 @@ fn must_fix_comes_from_the_last_recorded_review() {
         must_fix: 3,
         full: true,
         repeat: false,
-        risk: sbxm::task::risk::Level::Medium,
+        risk: lathe::task::risk::Level::Medium,
         risk_reasons: vec![],
         not_run: None,
     });
@@ -449,8 +449,8 @@ fn a_task_without_a_repo_yet_shows_no_commit_count() {
 // ---- the command: writes nothing, the backend is the fake, the watch loop -
 
 /// A footer that reads no real drive: 40 GiB free, the state folder on `base_dir`'s drive.
-fn quiet_disk() -> sbxm::status::footer::Disk {
-    sbxm::status::footer::Disk {
+fn quiet_disk() -> lathe::status::footer::Disk {
+    lathe::status::footer::Disk {
         free_space: |_| Ok(40 * 1024 * 1024 * 1024),
         same_drive: |_, _| true,
         state_dir: Some(std::path::PathBuf::from("/state")),
@@ -660,8 +660,7 @@ fn watch_on_a_terminal_clears_the_screen_once_and_sleeps_between_frames() {
 fn the_cli_prints_no_tasks_with_an_empty_base_dir() {
     let env = TestEnv::new();
 
-    let output = assert_cmd::Command::cargo_bin("sbxm")
-        .unwrap()
+    let output = common::lathe_command()
         .env("SBXM_CONFIG_DIR", env.config_dir())
         .args(["status"])
         .output()
@@ -676,8 +675,7 @@ fn the_cli_lists_a_task_and_exits_promptly_even_with_watch() {
     let env = TestEnv::new();
     save(&env.base_dir(), &working(1));
 
-    let output = assert_cmd::Command::cargo_bin("sbxm")
-        .unwrap()
+    let output = common::lathe_command()
         .env("SBXM_CONFIG_DIR", env.config_dir())
         .args(["status", "--watch"])
         .output()
@@ -690,8 +688,7 @@ fn the_cli_lists_a_task_and_exits_promptly_even_with_watch() {
 
 #[test]
 fn interval_without_watch_is_refused() {
-    let output = assert_cmd::Command::cargo_bin("sbxm")
-        .unwrap()
+    let output = common::lathe_command()
         .args(["status", "--interval", "5"])
         .output()
         .unwrap();
@@ -703,8 +700,7 @@ fn interval_without_watch_is_refused() {
 
 #[test]
 fn interval_below_one_second_is_refused() {
-    let output = assert_cmd::Command::cargo_bin("sbxm")
-        .unwrap()
+    let output = common::lathe_command()
         .args(["status", "--watch", "--interval", "0"])
         .output()
         .unwrap();
@@ -843,8 +839,8 @@ fn on_a_terminal_each_cloud_line_is_cut_to_the_width() {
 /// The footer [`quiet_disk`] gives at `base`.
 fn footer_at(base: &Path) -> String {
     let disk = quiet_disk();
-    sbxm::status::footer::render(
-        &sbxm::status::footer::read(base, &disk),
+    lathe::status::footer::render(
+        &lathe::status::footer::read(base, &disk),
         disk.min_free_disk,
         None,
     )

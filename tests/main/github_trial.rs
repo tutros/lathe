@@ -6,8 +6,8 @@
 use std::sync::Mutex;
 
 use anyhow::{Result, bail};
-use sbxm::github::gh::{GhBackend, GhRunner};
-use sbxm::github::{GitHubBackend, LabelEvent};
+use lathe::github::gh::{GhBackend, GhRunner};
+use lathe::github::{GitHubBackend, LabelEvent};
 
 struct Scripted {
     calls: Mutex<Vec<Vec<String>>>,

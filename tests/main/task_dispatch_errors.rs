@@ -4,12 +4,10 @@
 
 use crate::common;
 
+use common::Env;
+use lathe::task::record::{self, Kind, NewTask, Process};
 use std::fs;
 use std::process::Command as StdCommand;
-
-use assert_cmd::Command;
-use common::Env;
-use sbxm::task::record::{self, Kind, NewTask, Process};
 
 const T0: u64 = 1_790_000_000;
 
@@ -42,8 +40,7 @@ fn a_failing_gates_command_appends_its_header_and_error_to_the_existing_log() {
     let repo_root = env.tmp.path().join("no-config-here");
     fs::create_dir_all(&repo_root).unwrap();
 
-    let output = Command::cargo_bin("sbxm")
-        .unwrap()
+    let output = common::lathe_command()
         .env("SBXM_CONFIG_DIR", env.config_dir())
         .current_dir(&repo_root)
         .args(["task", "gates", "--issue", "41"])
@@ -75,8 +72,7 @@ fn a_second_invocation_that_fails_still_gets_its_own_header() {
     let repo_root = env.tmp.path().join("no-config-here");
     fs::create_dir_all(&repo_root).unwrap();
     let gates = || {
-        Command::cargo_bin("sbxm")
-            .unwrap()
+        common::lathe_command()
             .env("SBXM_CONFIG_DIR", env.config_dir())
             .current_dir(&repo_root)
             .args(["task", "gates", "--issue", "41"])
@@ -115,7 +111,7 @@ fn a_command_whose_current_dir_vanishes_after_start_still_logs_its_error() {
     let repo_root = env.tmp.path().join("vanishing");
     fs::create_dir_all(&repo_root).unwrap();
 
-    let child = StdCommand::new(assert_cmd::cargo::cargo_bin("sbxm"))
+    let child = StdCommand::new(common::lathe_exe())
         .env("SBXM_CONFIG_DIR", env.config_dir())
         .current_dir(&repo_root)
         .args(["task", "gates", "--issue", "42"])
@@ -146,8 +142,7 @@ fn a_task_log_that_cannot_be_constructed_warns_once_on_real_stderr() {
     // own identical load fails the same way, so the ordinary error is unaffected.
     fs::write(env.config_dir().join("config.toml"), "bogus_key = true\n").unwrap();
 
-    let output = Command::cargo_bin("sbxm")
-        .unwrap()
+    let output = common::lathe_command()
         .env("SBXM_CONFIG_DIR", env.config_dir())
         .current_dir(env.tmp.path())
         .args(["task", "gates", "--issue", "41"])
@@ -170,8 +165,7 @@ fn a_cancelled_rm_without_a_terminal_appends_its_header_and_refusal_to_the_exist
     let env = Env::new();
     save_task(&env, 41);
 
-    let output = Command::cargo_bin("sbxm")
-        .unwrap()
+    let output = common::lathe_command()
         .env("SBXM_CONFIG_DIR", env.config_dir())
         .args(["task", "rm", "--issue", "41"])
         .output()
@@ -208,8 +202,7 @@ fn an_unresolvable_spec_path_writes_no_log_for_review_or_finish() {
         )
         .unwrap();
 
-        let output = Command::cargo_bin("sbxm")
-            .unwrap()
+        let output = common::lathe_command()
             .env("SBXM_CONFIG_DIR", env.config_dir())
             .current_dir(&repo_root)
             .args(["task", command, "--spec"])

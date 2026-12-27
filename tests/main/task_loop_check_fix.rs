@@ -15,14 +15,14 @@ use std::time::Duration;
 use anyhow::{Result, anyhow};
 use common::Env as TestEnv;
 use common::task_fixture::{Probe, issue_text, ready_open_issue};
-use sbxm::commands::task_loop::{self, Env, Options, Steps};
-use sbxm::github::fake::{FakeGitHub, GhCall};
-use sbxm::github::{
+use lathe::commands::task_loop::{self, Env, Options, Steps};
+use lathe::github::fake::{FakeGitHub, GhCall};
+use lathe::github::{
     GitHubBackend, Mergeable, PrFile, PrFiles, PrInfo, PrState, RunStatus, WorkflowRun,
 };
-use sbxm::task::loop_pause::{self, Pause};
-use sbxm::task::record::{self, Kind, NewTask, Process, Record, ReviewResult, Stage, Status};
-use sbxm::task::risk::Level;
+use lathe::task::loop_pause::{self, Pause};
+use lathe::task::record::{self, Kind, NewTask, Process, Record, ReviewResult, Stage, Status};
+use lathe::task::risk::Level;
 
 const REPO: &str = "o/r";
 const START: u64 = 1_793_613_600;

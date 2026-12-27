@@ -15,12 +15,12 @@ use anyhow::{Result, anyhow};
 use common::task_fixture::{
     CLAUDE_DONE, Fixture, Play, Probe, backend, fixture, ok, play, worked_task,
 };
-use sbxm::commands::task_loop::{self, Env, Options, Steps};
-use sbxm::github::fake::FakeGitHub;
-use sbxm::github::{Mergeable, PrInfo, PrState};
-use sbxm::task::finish::finish;
-use sbxm::task::queue::{LOOP_HOOK, LOOP_STARTED_HOOK, loop_prs, pr_number};
-use sbxm::task::record::{self, Process, Record, Stage, Status};
+use lathe::commands::task_loop::{self, Env, Options, Steps};
+use lathe::github::fake::FakeGitHub;
+use lathe::github::{Mergeable, PrInfo, PrState};
+use lathe::task::finish::finish;
+use lathe::task::queue::{LOOP_HOOK, LOOP_STARTED_HOOK, loop_prs, pr_number};
+use lathe::task::record::{self, Process, Record, Stage, Status};
 use serde_json::Value;
 
 const REPO: &str = "o/r";

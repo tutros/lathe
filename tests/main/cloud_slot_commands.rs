@@ -15,10 +15,10 @@ use common::cloud_task::{
 use common::task_fixture::{
     CLAUDE_DONE, Fixture, Probe, fixture_with, is_headless, issue_text, ok, open_issue,
 };
+use lathe::github::fake::FakeGitHub;
+use lathe::task::gates::FakeHostRunner;
+use lathe::task::record::{self, ProcessProbe, Stage, Status};
 use sbxm::backend::{ExecOutput, FakeBackend, Location};
-use sbxm::github::fake::FakeGitHub;
-use sbxm::task::gates::FakeHostRunner;
-use sbxm::task::record::{self, ProcessProbe, Stage, Status};
 
 const LOCAL_TOML: &str = "[sandbox]\nprofile = \"default\"\nlocation = \"local\"\n\n[gates]\nsandbox = [\"cargo test\"]\n";
 const CLOUD_TOML: &str = "[sandbox]\nprofile = \"default\"\nlocation = \"cloud\"\n\n[gates]\nsandbox = [\"cargo test\"]\n\n[reviewer]\nharness = \"codex\"\n";
@@ -55,7 +55,7 @@ fn run_cloud(f: &Fixture, spec: PathBuf, disk: sbxm::disk::Guard, backend: &Fake
     let mut opts = run_options(f, spec, Some(Location::Cloud));
     opts.disk = disk;
     let (mut out, mut warn) = (Vec::new(), Vec::new());
-    let result = sbxm::commands::task_run::run_spec(
+    let result = lathe::commands::task_run::run_spec(
         &f.env.config_dir(),
         &opts,
         None,
@@ -202,7 +202,7 @@ fn a_cloud_task_start_with_no_free_cloud_slot_and_no_wait_refuses_creating_nothi
     let f = fixture_with(LOCAL_TOML);
     let (spec, id) = spec(&f);
     let b = cloud_backend(&cloud_fs(&f), &id, &[CLEAN]);
-    let opts = sbxm::commands::task_start::SpecOptions {
+    let opts = lathe::commands::task_start::SpecOptions {
         repo_root: f.env.tmp.path().join("target-repo"),
         spec,
         worker_harness: None,
@@ -220,7 +220,7 @@ fn a_cloud_task_start_with_no_free_cloud_slot_and_no_wait_refuses_creating_nothi
     };
     let (mut out, mut warn) = (Vec::new(), Vec::new());
 
-    let result = sbxm::commands::task_start::run_spec(
+    let result = lathe::commands::task_start::run_spec(
         &f.env.config_dir(),
         &opts,
         &b,
@@ -240,11 +240,11 @@ fn a_cloud_task_start_with_no_free_cloud_slot_and_no_wait_refuses_creating_nothi
 
 fn resume(f: &Fixture, spec: PathBuf, disk: sbxm::disk::Guard, backend: &FakeBackend) -> Ran {
     let (mut out, mut warn) = (Vec::new(), Vec::new());
-    let result = sbxm::commands::task_resume::run(
+    let result = lathe::commands::task_resume::run(
         &f.env.config_dir(),
-        &sbxm::commands::task_resume::Options {
+        &lathe::commands::task_resume::Options {
             repo_root: f.env.tmp.path().join("target-repo"),
-            target: sbxm::commands::task_resume::Target::Spec(spec),
+            target: lathe::commands::task_resume::Target::Spec(spec),
             rounds: None,
             should_fix: false,
             disk,
@@ -351,9 +351,9 @@ fn a_cloud_task_review_with_no_free_cloud_slot_and_no_wait_refuses_creating_noth
     record::write(&meta, &task).unwrap();
     let task_json = std::fs::read(meta.join("task.json")).unwrap();
     let b = cloud_backend(&cloud_fs(&f), &id, &[CLEAN]);
-    let opts = sbxm::commands::task_review::Options {
+    let opts = lathe::commands::task_review::Options {
         repo_root: f.env.tmp.path().join("target-repo"),
-        target: sbxm::commands::task_review::Target::Spec(spec),
+        target: lathe::commands::task_review::Target::Spec(spec),
         repo: Some("o/r".into()),
         base: None,
         clone_source: Some(common::task_fixture::source(&f)),
@@ -370,7 +370,7 @@ fn a_cloud_task_review_with_no_free_cloud_slot_and_no_wait_refuses_creating_noth
     };
     let (mut out, mut warn) = (Vec::new(), Vec::new());
 
-    let result = sbxm::commands::task_review::run(
+    let result = lathe::commands::task_review::run(
         &f.env.config_dir(),
         &opts,
         &b,
@@ -395,7 +395,7 @@ fn started_cloud_issue(f: &Fixture) {
         .with_default_branch("main")
         .with_issue_text(issue_text(41))
         .with_open_issues(vec![open_issue(41, &["should-fix"], "")]);
-    let opts = sbxm::commands::task_start::Options {
+    let opts = lathe::commands::task_start::Options {
         repo_root: f.env.tmp.path().join("target-repo"),
         issues: vec![41],
         workers: None,
@@ -414,7 +414,7 @@ fn started_cloud_issue(f: &Fixture) {
     };
     let backend = cloud_backend_for(&cloud_fs(f), &["issue-41"], &[CLEAN], true);
     let (mut out, mut warn) = (Vec::new(), Vec::new());
-    let result = sbxm::commands::task_start::run_with(
+    let result = lathe::commands::task_start::run_with(
         &f.env.config_dir(),
         &opts,
         None,
@@ -428,12 +428,12 @@ fn started_cloud_issue(f: &Fixture) {
 }
 
 fn gates(f: &Fixture, disk: sbxm::disk::Guard, backend: &FakeBackend) -> anyhow::Result<()> {
-    sbxm::commands::task_gates::run(
+    lathe::commands::task_gates::run(
         &f.env.config_dir(),
-        &sbxm::commands::task_gates::Options {
+        &lathe::commands::task_gates::Options {
             repo_root: f.env.tmp.path().join("target-repo"),
             issue: 41,
-            tiers: sbxm::task::pipeline::Tiers::ALL,
+            tiers: lathe::task::pipeline::Tiers::ALL,
             dry_run: false,
             identity: Some(identity()),
             disk,
@@ -484,9 +484,9 @@ fn a_cloud_fix_with_no_free_cloud_slot_and_no_wait_refuses_creating_nothing() {
     let github = common::fix_task::github_at(&head)
         .with_pr_comments(7, vec![common::fix_task::posted_review(&head)]);
 
-    let result = sbxm::commands::task_fix::run(
+    let result = lathe::commands::task_fix::run(
         &f.env.config_dir(),
-        &sbxm::commands::task_fix::Options {
+        &lathe::commands::task_fix::Options {
             repo_root: f.env.tmp.path().join("target-repo"),
             pr: 7,
             repo: Some("o/r".into()),
@@ -541,7 +541,7 @@ fn a_cloud_spec_run_with_a_bad_time_limit_says_so_before_the_cloud_slot() {
         opts.time_limit = Some("nonsense".into());
         opts.disk = cloud_slot::full(&f.env, no_wait);
 
-        let result = sbxm::commands::task_run::run_spec(
+        let result = lathe::commands::task_run::run_spec(
             &f.env.config_dir(),
             &opts,
             None,
@@ -567,8 +567,8 @@ fn issue_github() -> FakeGitHub {
         .with_open_issues(vec![open_issue(41, &["should-fix"], "")])
 }
 
-fn issue_run_options(f: &Fixture, disk: sbxm::disk::Guard) -> sbxm::commands::task_run::Options {
-    sbxm::commands::task_run::Options {
+fn issue_run_options(f: &Fixture, disk: sbxm::disk::Guard) -> lathe::commands::task_run::Options {
+    lathe::commands::task_run::Options {
         repo_root: f.env.tmp.path().join("target-repo"),
         issue: 41,
         worker_harness: None,
@@ -587,9 +587,9 @@ fn issue_run_options(f: &Fixture, disk: sbxm::disk::Guard) -> sbxm::commands::ta
     }
 }
 
-fn run_issue(f: &Fixture, opts: &sbxm::commands::task_run::Options, backend: &FakeBackend) -> Ran {
+fn run_issue(f: &Fixture, opts: &lathe::commands::task_run::Options, backend: &FakeBackend) -> Ran {
     let (mut out, mut warn) = (Vec::new(), Vec::new());
-    let result = sbxm::commands::task_run::run(
+    let result = lathe::commands::task_run::run(
         &f.env.config_dir(),
         opts,
         None,
@@ -674,7 +674,7 @@ fn a_cloud_issue_run_holds_one_cloud_slot_through_worker_and_review() {
 fn a_cloud_issue_start_with_a_bad_base_says_so_before_the_cloud_slot() {
     let f = fixture_with(LOCAL_TOML);
     let b = cloud_backend_for(&cloud_fs(&f), &["issue-41"], &[CLEAN], true);
-    let opts = sbxm::commands::task_start::Options {
+    let opts = lathe::commands::task_start::Options {
         repo_root: f.env.tmp.path().join("target-repo"),
         issues: vec![41],
         workers: None,
@@ -692,7 +692,7 @@ fn a_cloud_issue_start_with_a_bad_base_says_so_before_the_cloud_slot() {
         location: Some(Location::Cloud),
     };
 
-    let result = sbxm::commands::task_start::run(
+    let result = lathe::commands::task_start::run(
         &f.env.config_dir(),
         &opts,
         &b,
@@ -715,14 +715,14 @@ fn a_cloud_fix_of_a_closed_pr_says_so_before_the_cloud_slot() {
     let github = FakeGitHub::default()
         .with_user("tutros")
         .with_default_branch("main")
-        .with_pr(sbxm::github::PrInfo {
-            state: sbxm::github::PrState::Closed,
+        .with_pr(lathe::github::PrInfo {
+            state: lathe::github::PrState::Closed,
             ..common::fix_task::pr7("0123456789abcdef0123456789abcdef01234567")
         });
 
-    let result = sbxm::commands::task_fix::run(
+    let result = lathe::commands::task_fix::run(
         &f.env.config_dir(),
-        &sbxm::commands::task_fix::Options {
+        &lathe::commands::task_fix::Options {
             repo_root: f.env.tmp.path().join("target-repo"),
             pr: 7,
             repo: Some("o/r".into()),
@@ -755,9 +755,9 @@ fn review_spec(
     disk: sbxm::disk::Guard,
     b: &FakeBackend,
 ) -> Ran {
-    let opts = sbxm::commands::task_review::Options {
+    let opts = lathe::commands::task_review::Options {
         repo_root: f.env.tmp.path().join("target-repo"),
-        target: sbxm::commands::task_review::Target::Spec(spec),
+        target: lathe::commands::task_review::Target::Spec(spec),
         repo: Some("o/r".into()),
         base: None,
         clone_source: Some(common::task_fixture::source(f)),
@@ -773,7 +773,7 @@ fn review_spec(
         identity: Some(identity()),
     };
     let (mut out, mut warn) = (Vec::new(), Vec::new());
-    let result = sbxm::commands::task_review::run(
+    let result = lathe::commands::task_review::run(
         &f.env.config_dir(),
         &opts,
         b,
@@ -807,9 +807,9 @@ fn a_cloud_review_of_a_task_already_ready_says_so_before_the_cloud_slot() {
 fn a_cloud_pr_review_with_a_bad_base_says_so_before_the_cloud_slot() {
     let f = fixture_with(CLOUD_TOML);
     let backend = FakeBackend::with_secrets(&["anthropic", "openai"]);
-    let opts = sbxm::commands::task_review::Options {
+    let opts = lathe::commands::task_review::Options {
         repo_root: f.env.tmp.path().join("target-repo"),
-        target: sbxm::commands::task_review::Target::Pr(7),
+        target: lathe::commands::task_review::Target::Pr(7),
         repo: Some("o/r".into()),
         base: Some("a..b".into()),
         clone_source: Some(common::task_fixture::source(&f)),
@@ -825,7 +825,7 @@ fn a_cloud_pr_review_with_a_bad_base_says_so_before_the_cloud_slot() {
         identity: Some(identity()),
     };
 
-    let result = sbxm::commands::task_review::run(
+    let result = lathe::commands::task_review::run(
         &f.env.config_dir(),
         &opts,
         &backend,
@@ -855,11 +855,11 @@ fn a_push_only_resume_of_a_cloud_fix_takes_no_cloud_slot() {
     let backend = FakeBackend::with_secrets(&["anthropic", "openai"]);
     let (mut out, mut warn) = (Vec::new(), Vec::new());
 
-    let result = sbxm::commands::task_resume::run(
+    let result = lathe::commands::task_resume::run(
         &f.env.config_dir(),
-        &sbxm::commands::task_resume::Options {
+        &lathe::commands::task_resume::Options {
             repo_root: f.env.tmp.path().join("target-repo"),
-            target: sbxm::commands::task_resume::Target::Pr(7),
+            target: lathe::commands::task_resume::Target::Pr(7),
             rounds: None,
             should_fix: false,
             disk: cloud_slot::full(&f.env, true),
@@ -915,9 +915,9 @@ fn fix_without_worker_login(
         FakeBackend::with_secrets(&["openai"]).with_version(common::cloud_task::CLOUD_MIN);
     let github = common::fix_task::github_at(head)
         .with_pr_comments(7, vec![common::fix_task::posted_review(head)]);
-    let result = sbxm::commands::task_fix::run(
+    let result = lathe::commands::task_fix::run(
         &f.env.config_dir(),
-        &sbxm::commands::task_fix::Options {
+        &lathe::commands::task_fix::Options {
             repo_root: f.env.tmp.path().join("target-repo"),
             pr: 7,
             repo: Some("o/r".into()),
@@ -960,7 +960,7 @@ fn a_cloud_spec_start_without_its_worker_s_login_says_so_before_the_cloud_slot()
         let f = fixture_with(LOCAL_TOML);
         let (spec, id) = spec(&f);
         let b = FakeBackend::with_secrets(&["openai"]).with_version(common::cloud_task::CLOUD_MIN);
-        let opts = sbxm::commands::task_start::SpecOptions {
+        let opts = lathe::commands::task_start::SpecOptions {
             repo_root: f.env.tmp.path().join("target-repo"),
             spec,
             worker_harness: None,
@@ -977,7 +977,7 @@ fn a_cloud_spec_start_without_its_worker_s_login_says_so_before_the_cloud_slot()
             location: Some(Location::Cloud),
         };
 
-        let result = sbxm::commands::task_start::run_spec(
+        let result = lathe::commands::task_start::run_spec(
             &f.env.config_dir(),
             &opts,
             &b,
@@ -1025,9 +1025,9 @@ fn a_valid_cloud_fix_holds_one_cloud_slot_through_worker_and_review() {
         .with_pr_comments(7, vec![common::fix_task::posted_review(&head)]);
     let (mut out, mut warn) = (Vec::new(), Vec::new());
 
-    let result = sbxm::commands::task_fix::run(
+    let result = lathe::commands::task_fix::run(
         &f.env.config_dir(),
-        &sbxm::commands::task_fix::Options {
+        &lathe::commands::task_fix::Options {
             repo_root: f.env.tmp.path().join("target-repo"),
             pr: 7,
             repo: Some("o/r".into()),

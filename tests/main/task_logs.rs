@@ -10,8 +10,8 @@ use std::path::Path;
 use std::rc::Rc;
 
 use common::Env;
-use sbxm::commands::task_logs::{self, Options, Target};
-use sbxm::task::record::{self, Kind, NewTask, Process, Record};
+use lathe::commands::task_logs::{self, Options, Target};
+use lathe::task::record::{self, Kind, NewTask, Process, Record};
 
 const T0: u64 = 1_790_000_000;
 
@@ -199,8 +199,7 @@ fn the_cli_command_never_writes_to_the_run_log_it_prints() {
     fs::write(&log, "# header\nline\n").unwrap();
     let before = fs::read(&log).unwrap();
 
-    let output = assert_cmd::Command::cargo_bin("sbxm")
-        .unwrap()
+    let output = common::lathe_command()
         .env("SBXM_CONFIG_DIR", env.config_dir())
         .args(["task", "logs", "--issue", "41"])
         .output()
@@ -220,8 +219,7 @@ fn the_cli_command_never_writes_to_the_run_log_it_prints() {
 fn the_cli_command_refuses_an_unknown_task_and_writes_nothing() {
     let env = Env::new();
 
-    let output = assert_cmd::Command::cargo_bin("sbxm")
-        .unwrap()
+    let output = common::lathe_command()
         .env("SBXM_CONFIG_DIR", env.config_dir())
         .args(["task", "logs", "--issue", "41"])
         .output()
@@ -241,8 +239,7 @@ fn the_cli_command_reports_a_missing_log_as_not_there_yet_and_exits_1() {
     let task = save_task(&env.base_dir(), Kind::Issue, 41);
     let dir = record::task_dir(&env.base_dir(), &task.id);
 
-    let output = assert_cmd::Command::cargo_bin("sbxm")
-        .unwrap()
+    let output = common::lathe_command()
         .env("SBXM_CONFIG_DIR", env.config_dir())
         .args(["task", "logs", "--issue", "41"])
         .output()
@@ -319,8 +316,7 @@ fn the_cli_command_reports_any_other_open_error_with_the_path_and_exits_1() {
     let log = record::task_dir(&env.base_dir(), &task.id).join("run.log");
     fs::create_dir(&log).unwrap();
 
-    let output = assert_cmd::Command::cargo_bin("sbxm")
-        .unwrap()
+    let output = common::lathe_command()
         .env("SBXM_CONFIG_DIR", env.config_dir())
         .args(["task", "logs", "--issue", "41"])
         .output()
@@ -349,7 +345,7 @@ fn logs_are_not_blocked_by_a_held_lock_and_take_none() {
     let task = save_task(&env.base_dir(), Kind::Issue, 41);
     let meta = record::task_dir(&env.base_dir(), &task.id);
     fs::write(meta.join("run.log"), "# header\nline\n").unwrap();
-    let _held = sbxm::task::lock::ProcessLock::acquire(&meta, "task issue-41", &Alive).unwrap();
+    let _held = lathe::task::lock::ProcessLock::acquire(&meta, "task issue-41", &Alive).unwrap();
     let lock = fs::read(meta.join("lock.json")).unwrap();
 
     let (result, out) = run_logs(&env, Target::Issue(41), false, &task_logs::Env::real());

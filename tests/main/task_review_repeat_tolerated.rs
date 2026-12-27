@@ -10,11 +10,11 @@ use std::sync::{Arc, Mutex};
 use common::task_fixture::{
     CLAUDE_DONE, CODEX_DONE, Fixture, Play, fixture_with, ok, play_reviews, play_tasks, worked_task,
 };
+use lathe::task::gates::FakeHostRunner;
+use lathe::task::pipeline::{self, Prepared, ReviewReport, TaskEnv};
+use lathe::task::record::{self, ProcessProbe, ReviewResult, Stage, Status, Stopped};
+use lathe::task::{repo, resume};
 use sbxm::backend::FakeBackend;
-use sbxm::task::gates::FakeHostRunner;
-use sbxm::task::pipeline::{self, Prepared, ReviewReport, TaskEnv};
-use sbxm::task::record::{self, ProcessProbe, ReviewResult, Stage, Status, Stopped};
-use sbxm::task::{repo, resume};
 
 fn config_with_fix_rounds(fix_rounds: u32) -> Fixture {
     fixture_with(&format!(

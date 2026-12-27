@@ -4,8 +4,8 @@
 
 use std::collections::HashMap;
 
-use sbxm::github::{Issue, PrState};
-use sbxm::task::select::{Reason, Selection, select};
+use lathe::github::{Issue, PrState};
+use lathe::task::select::{Reason, Selection, select};
 
 fn issue(number: u32, labels: &[&str], body: &str) -> Issue {
     Issue {

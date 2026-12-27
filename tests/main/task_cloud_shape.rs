@@ -7,8 +7,8 @@
 use crate::common;
 
 use common::task_fixture::fixture_with;
-use sbxm::task::config::TaskConfig;
-use sbxm::task::shape::Shape;
+use lathe::task::config::TaskConfig;
+use lathe::task::shape::Shape;
 
 fn toml_with_shape(shape: &str) -> String {
     format!(
@@ -71,7 +71,7 @@ fn the_key_absent_loads_as_none() {
 /// This repo's own `sbxm-task.toml` sizes its cloud tasks large: sbxm's tests need its memory.
 #[test]
 fn this_repo_s_cloud_tasks_are_large() {
-    let config = TaskConfig::load(std::path::Path::new(env!("CARGO_MANIFEST_DIR"))).unwrap();
+    let config = TaskConfig::load(common::repo_root()).unwrap();
     assert_eq!(config.sandbox.cloud_shape, Some(Shape::Large));
 }
 
@@ -157,7 +157,7 @@ fn unset_local_resources_that_are_no_shape_refuse_a_cloud_task_before_anything()
         "{message}"
     );
     assert!(backend.creates().is_empty(), "{:?}", backend.log());
-    assert!(!sbxm::task::record::task_dir(&f.env.base_dir(), &id).exists());
+    assert!(!lathe::task::record::task_dir(&f.env.base_dir(), &id).exists());
 }
 
 #[test]
@@ -220,11 +220,11 @@ fn a_local_task_keeps_its_local_resources_whatever_the_key_says() {
                 [gates]\nsandbox = [\"cargo test\"]\n";
     let f = fixture_with(toml);
     let backend = common::task_fixture::backend();
-    let github = sbxm::github::fake::FakeGitHub::default();
+    let github = lathe::github::fake::FakeGitHub::default();
     let source = common::task_fixture::source(&f);
     let ctx = common::task_fixture::ctx(&f, &source, &backend, &github);
 
-    sbxm::task::pipeline::prepare(&ctx, &common::task_fixture::issue_text(41)).unwrap();
+    lathe::task::pipeline::prepare(&ctx, &common::task_fixture::issue_text(41)).unwrap();
 
     let create = &backend.creates()[0];
     assert_eq!((create.cpus, create.memory.as_str()), (8, "4g"));
@@ -233,7 +233,7 @@ fn a_local_task_keeps_its_local_resources_whatever_the_key_says() {
 /// The process that ran the task is gone, as it is for every resume.
 struct Gone;
 
-impl sbxm::task::record::ProcessProbe for Gone {
+impl lathe::task::record::ProcessProbe for Gone {
     fn start_time(&self, _pid: u32) -> Option<u64> {
         None
     }
@@ -266,11 +266,11 @@ fn resume_rebuilds_a_cloud_worker_with_the_key_s_shape_and_records_it() {
     let gone = cloud_backend_listing(&root, &id, &[CLEAN], false);
 
     let (mut out, mut warn) = (Vec::new(), Vec::new());
-    let result = sbxm::commands::task_resume::run(
+    let result = lathe::commands::task_resume::run(
         &f.env.config_dir(),
-        &sbxm::commands::task_resume::Options {
+        &lathe::commands::task_resume::Options {
             repo_root: f.env.tmp.path().join("target-repo"),
-            target: sbxm::commands::task_resume::Target::Spec(spec),
+            target: lathe::commands::task_resume::Target::Spec(spec),
             rounds: None,
             should_fix: false,
             disk: Default::default(),
@@ -278,9 +278,9 @@ fn resume_rebuilds_a_cloud_worker_with_the_key_s_shape_and_records_it() {
             forget_ambiguous: false,
         },
         &gone,
-        &sbxm::github::fake::FakeGitHub::default(),
+        &lathe::github::fake::FakeGitHub::default(),
         &Gone,
-        &sbxm::task::gates::FakeHostRunner::default(),
+        &lathe::task::gates::FakeHostRunner::default(),
         &mut out,
         &mut warn,
     );
@@ -327,23 +327,23 @@ fn a_cloud_restart_with_no_shape_is_refused_before_the_old_task_is_discarded() {
             .result
             .is_err()
     );
-    let record = sbxm::task::record::task_dir(&f.env.base_dir(), &id).join("task.json");
+    let record = lathe::task::record::task_dir(&f.env.base_dir(), &id).join("task.json");
     let before = std::fs::read(&record).unwrap();
     set_global_resources(&f, 8, "4g");
     let again = cloud_backend(&root, &id, &[CLEAN]);
 
     let (mut out, mut warn) = (Vec::new(), Vec::new());
-    let result = sbxm::commands::task_run::run_spec(
+    let result = lathe::commands::task_run::run_spec(
         &f.env.config_dir(),
         &common::cloud_task::run_options(&f, spec, Some(Location::Cloud)),
-        Some(&sbxm::commands::task_start::Restart {
+        Some(&lathe::commands::task_start::Restart {
             confirm: &Yes,
             yes: true,
         }),
         &again,
-        &sbxm::github::fake::FakeGitHub::default(),
+        &lathe::github::fake::FakeGitHub::default(),
         &common::task_fixture::Probe,
-        &sbxm::task::gates::FakeHostRunner::default(),
+        &lathe::task::gates::FakeHostRunner::default(),
         &mut out,
         &mut warn,
     );

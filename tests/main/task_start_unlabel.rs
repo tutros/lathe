@@ -11,13 +11,13 @@ use common::task_fixture::{
     CLAUDE_DONE, CODEX_DONE, Fixture, Play, Probe, backend, fixture, fixture_with, issue_text, ok,
     open_issue, play, play_reviews, play_tasks, source,
 };
+use lathe::commands::{task_run, task_start};
+use lathe::github::fake::{FakeGitHub, GhCall};
+use lathe::github::{GitHubBackend, Issue};
+use lathe::task::gates::FakeHostRunner;
+use lathe::task::record;
+use lathe::task::repo::Identity;
 use sbxm::backend::{CreateSpec, ExecOutput, FakeBackend, Location};
-use sbxm::commands::{task_run, task_start};
-use sbxm::github::fake::{FakeGitHub, GhCall};
-use sbxm::github::{GitHubBackend, Issue};
-use sbxm::task::gates::FakeHostRunner;
-use sbxm::task::record;
-use sbxm::task::repo::Identity;
 
 const READY: &str = "ready-for-worker";
 const CLEAN: &str = "Must-fix findings: 0\n\nNothing found.\n";

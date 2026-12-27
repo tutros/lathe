@@ -1,6 +1,6 @@
 //! Issue 612: the loop's children, played in tests. [`InProcess`] runs a child's `task run` or
 //! `task resume` in this process with the test's fakes, on a thread of its own while the caller's
-//! thread polls as the real [`ChildSpawner`](sbxm::commands::task_loop::child::ChildSpawner) does,
+//! thread polls as the real [`ChildSpawner`](lathe::commands::task_loop::child::ChildSpawner) does,
 //! and writes its outcome where the real child would. [`NoChild`] starts nothing.
 #![allow(dead_code)]
 
@@ -9,13 +9,13 @@ use std::path::PathBuf;
 use std::time::Duration;
 
 use anyhow::{Result, bail};
+use lathe::commands::task_loop::child::{self, Child, Exit, Spawner};
+use lathe::commands::{task_resume, task_run};
+use lathe::github::GitHubBackend;
+use lathe::task::gates::HostRunner;
+use lathe::task::outcome;
+use lathe::task::record::ProcessProbe;
 use sbxm::backend::{Location, SandboxBackend};
-use sbxm::commands::task_loop::child::{self, Child, Exit, Spawner};
-use sbxm::commands::{task_resume, task_run};
-use sbxm::github::GitHubBackend;
-use sbxm::task::gates::HostRunner;
-use sbxm::task::outcome;
-use sbxm::task::record::ProcessProbe;
 
 /// Starts nothing: a child that exits 1 at once, writing no outcome.
 #[derive(Default)]

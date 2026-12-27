@@ -10,14 +10,14 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Duration;
 
 use common::{Env, git, task_fixture};
+use lathe::github::fake::FakeGitHub;
+use lathe::github::{PrInfo, PrState};
+use lathe::task::pipeline;
+use lathe::task::record;
+use lathe::task::stale_lock::BRANCH_CHANGED;
 use sbxm::backend::{FakeBackend, NetworkRule, SandboxInfo};
 use sbxm::commands::template_build;
-use sbxm::github::fake::FakeGitHub;
-use sbxm::github::{PrInfo, PrState};
 use sbxm::harness::Harness;
-use sbxm::task::pipeline;
-use sbxm::task::record;
-use sbxm::task::stale_lock::BRANCH_CHANGED;
 use sbxm::template;
 
 const PROFILE: &str = "[network]\n\
@@ -92,7 +92,7 @@ fn build_warm(env: &Env, backend: &FakeBackend, repo: &Path, harness: Harness, n
         },
         backend,
         &record::SystemProbe,
-        &sbxm::task::TemplateTasks,
+        &lathe::task::TemplateTasks,
         &mut out,
         &mut Vec::new(),
     )
@@ -725,7 +725,7 @@ fn resumes_once_main_has_the_same_change(worker_kept: bool) {
             pipeline::Prepared::open_locked(&f.env.base_dir(), "issue-41", &Gone).unwrap();
         let mut env = ctx.env();
         env.probe = &Gone;
-        sbxm::task::resume::resume(&env, &mut prepared, None)
+        lathe::task::resume::resume(&env, &mut prepared, None)
     };
 
     let err = format!("{:#}", resume().map(|_| ()).unwrap_err());

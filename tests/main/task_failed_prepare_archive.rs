@@ -12,13 +12,13 @@ use common::task_fixture::{
     CLAUDE_DONE, Fixture, Play, Probe, backend, ctx, fixture, issue_text, ok, open_issue,
     play_tasks, source,
 };
+use lathe::commands::task_start::{self, Options, Restart};
+use lathe::github::fake::FakeGitHub;
+use lathe::task::pipeline::{self, FailedAfterCreate};
+use lathe::task::record;
+use lathe::task::repo::Identity;
 use sbxm::backend::FakeBackend;
-use sbxm::commands::task_start::{self, Options, Restart};
 use sbxm::confirm::Confirm;
-use sbxm::github::fake::FakeGitHub;
-use sbxm::task::pipeline::{self, FailedAfterCreate};
-use sbxm::task::record;
-use sbxm::task::repo::Identity;
 
 const PULL: [&str; 2] = ["{name}: PREPARE IMAGE", "{name}: CONFIGURE AGENT"];
 

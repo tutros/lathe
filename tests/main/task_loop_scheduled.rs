@@ -13,14 +13,13 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use anyhow::{Result, anyhow};
-use assert_cmd::Command;
 use common::Env as TestEnv;
 use common::task_fixture::{Probe, issue_text, ready_open_issue};
-use sbxm::commands::task_loop::{self, Env, Options, PAUSE_POLL, Steps};
-use sbxm::github::Issue;
-use sbxm::github::fake::FakeGitHub;
-use sbxm::task::jobs;
-use sbxm::task::record::{self, Kind, NewTask, Process, Record, ReviewResult, Stage, Status};
+use lathe::commands::task_loop::{self, Env, Options, PAUSE_POLL, Steps};
+use lathe::github::Issue;
+use lathe::github::fake::FakeGitHub;
+use lathe::task::jobs;
+use lathe::task::record::{self, Kind, NewTask, Process, Record, ReviewResult, Stage, Status};
 
 const REPO: &str = "o/r";
 const READY: &str = "ready-for-worker";
@@ -344,8 +343,7 @@ fn wait_with_a_list_of_issues_is_refused() {
 #[test]
 fn the_cli_refuses_wait_with_issue() {
     let env = TestEnv::new();
-    let output = Command::cargo_bin("sbxm")
-        .unwrap()
+    let output = common::lathe_command()
         .env("SBXM_CONFIG_DIR", env.config_dir())
         .args(["task", "loop", "--wait", "--issue", "5"])
         .output()
@@ -359,7 +357,7 @@ fn the_cli_refuses_wait_with_issue() {
 
 /// Plants the loop lock of the loop of process 77: alive under `Probe`, gone under `GONE`.
 fn plant_loop_lock(base: &Path) {
-    let path = sbxm::task::queue::lock_path(base);
+    let path = lathe::task::queue::lock_path(base);
     fs::create_dir_all(path.parent().unwrap()).unwrap();
     fs::write(&path, serde_json::to_string(&Process::new(77, 0)).unwrap()).unwrap();
 }
@@ -406,7 +404,7 @@ fn stop_with_a_loop_running_writes_the_request_next_to_its_lock() {
     assert!(path.is_file());
     assert_eq!(
         path.parent(),
-        sbxm::task::queue::lock_path(&f.base()).parent()
+        lathe::task::queue::lock_path(&f.base()).parent()
     );
 }
 
@@ -480,8 +478,7 @@ impl record::ProcessProbe for Gone {
 #[test]
 fn the_cli_stop_with_no_loop_running_says_so_and_exits_0() {
     let env = TestEnv::new();
-    let output = Command::cargo_bin("sbxm")
-        .unwrap()
+    let output = common::lathe_command()
         .env("SBXM_CONFIG_DIR", env.config_dir())
         .args(["task", "loop", "--stop"])
         .output()
@@ -495,13 +492,13 @@ fn the_cli_stop_with_no_loop_running_says_so_and_exits_0() {
 // --- Exit codes ---
 
 fn signed_out() -> anyhow::Error {
-    sbxm::task::pipeline::NotSignedIn::new("Not authenticated to Docker")
+    lathe::task::pipeline::NotSignedIn::new("Not authenticated to Docker")
         .then(vec!["sbxm task run --issue 3".to_owned()])
         .into()
 }
 
 fn no_secret() -> anyhow::Error {
-    sbxm::task::pipeline::MissingSecret::new("the cloud has no global 'github' login").into()
+    lathe::task::pipeline::MissingSecret::new("the cloud has no global 'github' login").into()
 }
 
 fn usage_limit() -> anyhow::Error {
@@ -769,7 +766,7 @@ fn a_cut_off_task_the_loop_stops_before_resuming_is_resumed_by_the_next_loop() {
     );
 
     // The first loop stopped cleanly: no lock is left naming the loop that died.
-    assert!(!sbxm::task::queue::lock_path(&f.base()).exists());
+    assert!(!lathe::task::queue::lock_path(&f.base()).exists());
     let second = run_loop(&f, f.opts(), &script, &gh, &GONE, &|_| {}, &|| false);
 
     second.result.unwrap();

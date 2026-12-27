@@ -2,12 +2,13 @@
 //! `interrupted` and which of `result.md`/`review.md` exist; `--json` prints the records.
 //! Issue 576: it writes to no task's `run.log` (`tests/task_status_no_log.rs`).
 
+use crate::common;
 use std::fs;
 use std::path::Path;
 
+use lathe::commands::task_status;
+use lathe::task::record::{self, Kind, NewTask, Process, ProcessProbe, Record, Stage, Status};
 use sbxm::backend::Location;
-use sbxm::commands::task_status;
-use sbxm::task::record::{self, Kind, NewTask, Process, ProcessProbe, Record, Stage, Status};
 
 struct Probe(Option<u64>);
 
@@ -173,7 +174,7 @@ fn the_recorded_risk_level_is_shown() {
         must_fix: 0,
         full: true,
         repeat: false,
-        risk: sbxm::task::risk::Level::High,
+        risk: lathe::task::risk::Level::High,
         risk_reasons: vec!["touches the git trust boundary".to_owned()],
         not_run: None,
     });
@@ -334,8 +335,7 @@ fn filtering_status_by_spec_is_refused_and_says_what_to_do() {
 #[test]
 fn the_cli_refuses_both_selectors_at_once() {
     let config = tempfile::tempdir().unwrap();
-    let output = assert_cmd::Command::cargo_bin("sbxm")
-        .unwrap()
+    let output = common::lathe_command()
         .env("SBXM_CONFIG_DIR", config.path())
         .args(["task", "status", "--issue", "1", "--pr", "2"])
         .output()
@@ -493,7 +493,7 @@ fn status_is_not_blocked_by_a_held_lock_and_takes_none() {
     save(base.path(), &working(41, None));
     let meta = record::task_dir(base.path(), "issue-41");
     let probe = Probe(Some(T0));
-    let _held = sbxm::task::lock::ProcessLock::acquire(&meta, "task issue-41", &probe).unwrap();
+    let _held = lathe::task::lock::ProcessLock::acquire(&meta, "task issue-41", &probe).unwrap();
     let lock = fs::read(meta.join("lock.json")).unwrap();
 
     let (text, ids) = task_status::render(base.path(), None, false, &probe).unwrap();

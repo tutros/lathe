@@ -11,12 +11,12 @@ use common::git;
 use common::task_fixture::{
     CLAUDE_DONE, Fixture, Play, Probe, backend, fixture, ok, play, worked_task,
 };
-use sbxm::github::fake::{FakeGitHub, GhCall};
-use sbxm::github::{ListedPr, PrInfo, PrState};
-use sbxm::task::finish::{Finished, finish};
-use sbxm::task::pipeline::Prepared;
-use sbxm::task::record::{self, Process, Stage, Status};
-use sbxm::task::risk::Level;
+use lathe::github::fake::{FakeGitHub, GhCall};
+use lathe::github::{ListedPr, PrInfo, PrState};
+use lathe::task::finish::{Finished, finish};
+use lathe::task::pipeline::Prepared;
+use lathe::task::record::{self, Process, Stage, Status};
+use lathe::task::risk::Level;
 
 const WORKFLOW: &str = ".github/workflows/ci.yml";
 
@@ -233,7 +233,7 @@ fn a_workflow_change_pushed_by_hand_at_the_reviewed_tip_gets_its_pr_review_and_r
         .filter(|c| matches!(c, GhCall::PrCreate(..)))
         .collect();
     assert_eq!(creates.len(), 1, "{calls:?}");
-    let pr = sbxm::task::finish::pr_number(&done.url).unwrap();
+    let pr = lathe::task::finish::pr_number(&done.url).unwrap();
     assert_review_posted(&github, pr, &commit);
     assert_eq!(done.review_posted.as_deref(), Some(commit.as_str()));
     let record = reread(&f);
@@ -378,7 +378,7 @@ fn a_branch_already_on_origin_at_the_tip_is_adopted_without_a_push() {
         Some(commit.as_str()),
         "{done:?}"
     );
-    let pr = sbxm::task::finish::pr_number(&done.url).unwrap();
+    let pr = lathe::task::finish::pr_number(&done.url).unwrap();
     assert_review_posted(&github, pr, &commit);
     assert_eq!(reread(&f).pr.as_deref(), Some(done.url.as_str()));
 }
@@ -491,15 +491,15 @@ fn after_adoption_the_loop_counts_the_pr_and_rm_merged_removes_the_task() {
     let f = fixture();
     let (mut prepared, commit) = reviewed_with(&f, &["a.txt", WORKFLOW]);
     // The loop marked the task as its own before its finish was refused (`Loop::claim`).
-    prepared.record.hooks = serde_json::json!({ sbxm::task::queue::LOOP_HOOK: true });
+    prepared.record.hooks = serde_json::json!({ lathe::task::queue::LOOP_HOOK: true });
     record::write(&prepared.meta, &prepared.record).unwrap();
     push_by_hand(&prepared, &commit);
     let github = FakeGitHub::default();
 
     let done = run(&f, &github).unwrap();
 
-    let pr = sbxm::task::finish::pr_number(&done.url).unwrap();
-    let counted = sbxm::task::queue::loop_prs(&f.env.base_dir(), "o/r").unwrap();
+    let pr = lathe::task::finish::pr_number(&done.url).unwrap();
+    let counted = lathe::task::queue::loop_prs(&f.env.base_dir(), "o/r").unwrap();
     assert_eq!(
         counted.iter().map(|p| p.number).collect::<Vec<_>>(),
         vec![Some(pr)]
@@ -517,7 +517,7 @@ fn after_adoption_the_loop_counts_the_pr_and_rm_merged_removes_the_task() {
         base_moved: false,
     });
     github.set_merged(pr, &commit);
-    let plan = sbxm::task::merged::plan(&f.env.base_dir(), &github, &Probe).unwrap();
+    let plan = lathe::task::merged::plan(&f.env.base_dir(), &github, &Probe).unwrap();
     assert!(plan.listing().contains("issue-41"), "{}", plan.listing());
 }
 
@@ -525,10 +525,10 @@ fn after_adoption_the_loop_counts_the_pr_and_rm_merged_removes_the_task() {
 
 fn finish_command(f: &Fixture, github: &FakeGitHub) -> String {
     let mut out = Vec::new();
-    sbxm::commands::task_finish::run(
+    lathe::commands::task_finish::run(
         &f.env.config_dir(),
-        &sbxm::commands::task_finish::Options {
-            target: sbxm::commands::task_finish::Target::Issue(41),
+        &lathe::commands::task_finish::Options {
+            target: lathe::commands::task_finish::Target::Issue(41),
             repo_root: f.env.tmp.path().join("target-repo"),
             push_unresolved: false,
         },

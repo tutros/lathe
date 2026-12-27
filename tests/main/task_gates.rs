@@ -4,8 +4,8 @@
 use std::path::Path;
 use std::time::Duration;
 
+use lathe::task::gates::run_sandbox_tier;
 use sbxm::backend::{ExecOutput, FakeBackend};
-use sbxm::task::gates::run_sandbox_tier;
 
 /// What every sandbox gate command starts with: `sbx exec` reads no login profile, so the
 /// toolchains the profile installs under `~/.cargo` are put on the PATH here (slice 13, M-1).

@@ -9,10 +9,10 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use common::Env;
-use sbxm::commands::task_facts::{self, Options};
-use sbxm::run::results::parse_timestamp;
-use sbxm::task::merged;
-use sbxm::task::record::{self, Kind, NewTask, Process, Record};
+use lathe::commands::task_facts::{self, Options};
+use lathe::run::results::parse_timestamp;
+use lathe::task::merged;
+use lathe::task::record::{self, Kind, NewTask, Process, Record};
 use serde_json::Value;
 
 const STARTED: &str = "2026-11-10T08:00:00Z";

@@ -6,10 +6,10 @@ use crate::common;
 use std::path::{Path, PathBuf};
 
 use common::Env;
+use lathe::commands::run;
+use lathe::task::runlog::LineSink;
 use regex::Regex;
 use sbxm::backend::{ExecOutput, FakeBackend};
-use sbxm::commands::run;
-use sbxm::task::runlog::LineSink;
 
 const CLAUDE_PONG: &str = include_str!("../../src/fixtures/claude-stream-json-pong.jsonl");
 const TASK: &str = "[task]\nprompt = \"Reply with exactly: PONG\"\n\n";
@@ -282,7 +282,7 @@ fn an_append_failure_warns_once_naming_the_path() {
     let gone: &Path = &dir.path().join("gone");
     let warnings = Arc::new(Mutex::new(Vec::<String>::new()));
     let seen = Arc::clone(&warnings);
-    let mut log = sbxm::run::log::RunFolderLog::new(
+    let mut log = lathe::run::log::RunFolderLog::new(
         "# header".to_owned(),
         Box::new(|| 0),
         Box::new(move |msg| seen.lock().unwrap().push(msg.to_owned())),
@@ -302,14 +302,14 @@ fn an_append_failure_warns_once_naming_the_path() {
 
 /// A `RunFolderLog` with header `# header`, the clock at 0, and the warnings it gave.
 fn folder_log() -> (
-    sbxm::run::log::RunFolderLog,
+    lathe::run::log::RunFolderLog,
     std::sync::Arc<std::sync::Mutex<Vec<String>>>,
 ) {
     use std::sync::{Arc, Mutex};
 
     let warnings = Arc::new(Mutex::new(Vec::<String>::new()));
     let seen = Arc::clone(&warnings);
-    let log = sbxm::run::log::RunFolderLog::new(
+    let log = lathe::run::log::RunFolderLog::new(
         "# header".to_owned(),
         Box::new(|| 0),
         Box::new(move |msg| seen.lock().unwrap().push(msg.to_owned())),

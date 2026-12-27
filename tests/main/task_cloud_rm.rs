@@ -14,11 +14,11 @@ use common::cloud_task::{
     CLEAN, cloud_backend, reviewer_sandbox, spec, task_record, task_run, worker_sandbox,
 };
 use common::task_fixture::{Fixture, Probe, fixture_with};
+use lathe::commands::task_rm::{Options, Target, run_with_sleep};
+use lathe::github::fake::FakeGitHub;
+use lathe::task::record;
 use sbxm::backend::{FakeBackend, Location};
-use sbxm::commands::task_rm::{Options, Target, run_with_sleep};
 use sbxm::confirm::Confirm;
-use sbxm::github::fake::FakeGitHub;
-use sbxm::task::record;
 
 const LOCAL_TOML: &str = "[sandbox]\nprofile = \"default\"\nlocation = \"local\"\n\n[gates]\nsandbox = [\"cargo test\"]\n";
 
@@ -226,10 +226,10 @@ fn rm_of_a_local_task_under_a_cloud_config_removes_it_here() {
 /// `tests/task_merged_remove.rs`'s `merged_spec_task` merges one; returns the checkout that
 /// `task rm --merged` runs from.
 fn merge_cloud_task(f: &Fixture, spec: &Path, id: &str) -> PathBuf {
-    sbxm::commands::task_finish::run(
+    lathe::commands::task_finish::run(
         &f.env.config_dir(),
-        &sbxm::commands::task_finish::Options {
-            target: sbxm::commands::task_finish::Target::Spec(spec.to_path_buf()),
+        &lathe::commands::task_finish::Options {
+            target: lathe::commands::task_finish::Target::Spec(spec.to_path_buf()),
             repo_root: f.env.tmp.path().join("target-repo"),
             push_unresolved: false,
         },

@@ -6,9 +6,9 @@ use crate::common;
 use std::fs;
 
 use common::task_fixture::open_issue;
-use sbxm::github::fake::{FakeGitHub, GhCall};
-use sbxm::task::loop_log;
-use sbxm::task::queue::{Row, append_row};
+use lathe::github::fake::{FakeGitHub, GhCall};
+use lathe::task::loop_log;
+use lathe::task::queue::{Row, append_row};
 
 const REPO: &str = "o/r";
 

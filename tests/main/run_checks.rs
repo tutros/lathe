@@ -8,10 +8,10 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use common::Env;
+use lathe::commands::{run, run_show};
+use lathe::run::checks::{self, CheckOutcome};
+use lathe::run::config::{Check, RunConfig};
 use sbxm::backend::{ExecOutput, ExecSpec, FakeBackend, Stdin};
-use sbxm::commands::{run, run_show};
-use sbxm::run::checks::{self, CheckOutcome};
-use sbxm::run::config::{Check, RunConfig};
 use serde_json::Value;
 
 const CLAUDE_PONG: &str = include_str!("../../src/fixtures/claude-stream-json-pong.jsonl");

@@ -9,13 +9,13 @@ use std::path::{Path, PathBuf};
 
 use common::Env as TestEnv;
 use common::task_fixture::{issue_text, ready_open_issue};
+use lathe::commands::status::{self, Env, LoopSource};
+use lathe::commands::task_loop::{self, Options};
+use lathe::github::Issue;
+use lathe::github::fake::{FakeGitHub, GhCall};
+use lathe::task::queue::{LockFile, lock_path};
+use lathe::task::record::{Process, ProcessProbe};
 use sbxm::backend::FakeBackend;
-use sbxm::commands::status::{self, Env, LoopSource};
-use sbxm::commands::task_loop::{self, Options};
-use sbxm::github::Issue;
-use sbxm::github::fake::{FakeGitHub, GhCall};
-use sbxm::task::queue::{LockFile, lock_path};
-use sbxm::task::record::{Process, ProcessProbe};
 
 const REPO: &str = "o/r";
 const READY: &str = "ready-for-worker";
@@ -81,7 +81,7 @@ fn env(terminal: bool, width: usize) -> Env {
         monotonic: Box::new(|| std::time::Duration::ZERO),
         slots: None,
         cloud_slots: None,
-        disk: sbxm::status::footer::Disk {
+        disk: lathe::status::footer::Disk {
             free_space: |_| Ok(40 * 1024 * 1024 * 1024),
             same_drive: |_, _| true,
             state_dir: Some(PathBuf::from("/state")),

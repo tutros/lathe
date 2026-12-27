@@ -8,13 +8,13 @@ use common::task_fixture::{
     CLAUDE_DONE, Fixture, Play, Probe, add_pr_head, backend, ctx, fixture, issue_text, ok, play,
     ready_spec_task, source, spec_file,
 };
-use sbxm::commands::task_finish;
-use sbxm::github::fake::FakeGitHub;
-use sbxm::github::{PrInfo, PrState};
-use sbxm::task::finish::finish;
-use sbxm::task::merged::plan;
-use sbxm::task::pipeline;
-use sbxm::task::record::{self, Process, ProcessProbe, Stage, Status};
+use lathe::commands::task_finish;
+use lathe::github::fake::FakeGitHub;
+use lathe::github::{PrInfo, PrState};
+use lathe::task::finish::finish;
+use lathe::task::merged::plan;
+use lathe::task::pipeline;
+use lathe::task::record::{self, Process, ProcessProbe, Stage, Status};
 
 /// A task's `sbxm` process is gone (issue 202 tests): `task rm --merged` can plan a PR-review
 /// task without driving it through a full review round first.
@@ -30,7 +30,7 @@ impl ProcessProbe for Gone {
 const REVIEW: &str = "Reviewer: codex (default)\n\nMust-fix findings: 0\n\nNothing found.\n";
 
 /// Issue 41 worked, its gates and review done by hand: `ready`, with a result and a review.
-fn ready(f: &Fixture) -> sbxm::task::pipeline::Prepared {
+fn ready(f: &Fixture) -> lathe::task::pipeline::Prepared {
     let b = backend()
         .with_exec_output_matching("claude", ok(CLAUDE_DONE))
         .with_exec_hook(play(
@@ -65,7 +65,7 @@ fn finished(f: &Fixture) -> String {
 }
 
 fn pr_number(url: &str) -> u32 {
-    sbxm::task::finish::pr_number(url).unwrap()
+    lathe::task::finish::pr_number(url).unwrap()
 }
 
 fn repo_root(f: &Fixture) -> std::path::PathBuf {

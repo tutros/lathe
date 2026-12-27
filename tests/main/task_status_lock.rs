@@ -5,10 +5,10 @@
 use std::fs;
 use std::path::Path;
 
-use sbxm::commands::task_status;
-use sbxm::status::tasks;
-use sbxm::task::lock;
-use sbxm::task::record::{self, Kind, NewTask, Process, ProcessProbe, Record, Stage};
+use lathe::commands::task_status;
+use lathe::status::tasks;
+use lathe::task::lock;
+use lathe::task::record::{self, Kind, NewTask, Process, ProcessProbe, Record, Stage};
 
 const T0: u64 = 1_790_000_000;
 const DEAD: u32 = 1;

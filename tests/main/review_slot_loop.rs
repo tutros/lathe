@@ -12,12 +12,12 @@ use std::sync::Mutex;
 use anyhow::Result;
 use common::Env as TestEnv;
 use common::task_fixture::{Probe, issue_text, ready_open_issue};
+use lathe::commands::task_loop::child::{Child, Exit, Spawner};
+use lathe::commands::task_loop::{self, StopFlag, TaskSteps};
+use lathe::github::fake::FakeGitHub;
+use lathe::task::gates::FakeHostRunner;
 use sbxm::backend::FakeBackend;
-use sbxm::commands::task_loop::child::{Child, Exit, Spawner};
-use sbxm::commands::task_loop::{self, StopFlag, TaskSteps};
-use sbxm::github::fake::FakeGitHub;
 use sbxm::slot::REVIEW_STOP_FILE_ENV;
-use sbxm::task::gates::FakeHostRunner;
 
 use task_loop::Steps;
 

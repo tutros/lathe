@@ -12,9 +12,9 @@ use std::time::Duration;
 use anyhow::{Result, anyhow, bail};
 use common::Env as TestEnv;
 use common::task_fixture::Probe;
-use sbxm::commands::task_loop::{self, Env, Options, Steps};
-use sbxm::github::gh::{GhBackend, GhRunner};
-use sbxm::github::{GitHubBackend, PrRequest};
+use lathe::commands::task_loop::{self, Env, Options, Steps};
+use lathe::github::gh::{GhBackend, GhRunner};
+use lathe::github::{GitHubBackend, PrRequest};
 
 const REPO: &str = "o/r";
 const TLS: &str = "Post \"https://api.github.com/graphql\": net/http: TLS handshake timeout";

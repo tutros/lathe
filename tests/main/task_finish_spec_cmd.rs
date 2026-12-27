@@ -10,10 +10,10 @@ use std::path::{Path, PathBuf};
 use common::task_fixture::{
     Fixture, Probe, backend, ctx, fixture, ready_spec_task, source, spec_file,
 };
-use sbxm::commands::task_finish::{Options, Target, run};
-use sbxm::github::fake::FakeGitHub;
-use sbxm::task::pipeline;
-use sbxm::task::record::{self, Record, Stage, Status};
+use lathe::commands::task_finish::{Options, Target, run};
+use lathe::github::fake::FakeGitHub;
+use lathe::task::pipeline;
+use lathe::task::record::{self, Record, Stage, Status};
 
 fn repo_root(f: &Fixture) -> PathBuf {
     f.env.tmp.path().join("target-repo")

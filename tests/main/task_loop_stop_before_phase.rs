@@ -16,10 +16,10 @@ use std::time::Duration;
 use anyhow::{Result, anyhow};
 use common::Env as TestEnv;
 use common::task_fixture::{issue_text, ready_open_issue};
-use sbxm::commands::task_loop::{self, Env, Options, Steps};
-use sbxm::github::Issue;
-use sbxm::github::fake::FakeGitHub;
-use sbxm::task::record::{self, Kind, NewTask, Process, ProcessProbe, Record, Stage, Status};
+use lathe::commands::task_loop::{self, Env, Options, Steps};
+use lathe::github::Issue;
+use lathe::github::fake::FakeGitHub;
+use lathe::task::record::{self, Kind, NewTask, Process, ProcessProbe, Record, Stage, Status};
 
 const REPO: &str = "o/r";
 /// 2026-11-02T10:00:00Z.
@@ -288,7 +288,7 @@ fn cut_off(base: &Path, issue: u32) -> PathBuf {
         Status::Running,
         Some(Process::new(DEAD_LOOP, 0)),
     );
-    let lock = sbxm::task::queue::lock_path(base);
+    let lock = lathe::task::queue::lock_path(base);
     fs::create_dir_all(lock.parent().unwrap()).unwrap();
     fs::write(
         &lock,

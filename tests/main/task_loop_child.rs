@@ -15,13 +15,13 @@ use std::time::Duration;
 use anyhow::{Result, anyhow};
 use common::Env as TestEnv;
 use common::task_fixture::{Probe, issue_text, ready_open_issue};
+use lathe::commands::task_loop::child::{Child, ChildSpawner, Exit, Spawner};
+use lathe::commands::task_loop::{self, Env, Options, PhaseEnd, Steps, TaskSteps};
+use lathe::github::fake::FakeGitHub;
+use lathe::task::gates::FakeHostRunner;
+use lathe::task::outcome::{self, Kind, Outcome};
+use lathe::task::record::{self, NewTask, Process, Record, ReviewResult, Stage, Status};
 use sbxm::backend::{FakeBackend, Location};
-use sbxm::commands::task_loop::child::{Child, ChildSpawner, Exit, Spawner};
-use sbxm::commands::task_loop::{self, Env, Options, PhaseEnd, Steps, TaskSteps};
-use sbxm::github::fake::FakeGitHub;
-use sbxm::task::gates::FakeHostRunner;
-use sbxm::task::outcome::{self, Kind, Outcome};
-use sbxm::task::record::{self, NewTask, Process, Record, ReviewResult, Stage, Status};
 
 const REPO: &str = "o/r";
 const ISSUE: u32 = 3;
@@ -732,7 +732,7 @@ fn the_real_binary_as_a_child_writes_its_outcome_and_logs_its_output_only_to_run
     write_record(&f.base(), Stage::Working);
     fs::remove_file(f.repo_root.join("sbxm-task.toml")).unwrap();
     let (gh, backend, host) = (github(), FakeBackend::default(), FakeHostRunner::default());
-    let spawner = ChildSpawner::new(PathBuf::from(env!("CARGO_BIN_EXE_sbxm")));
+    let spawner = ChildSpawner::new(common::lathe_exe());
     let config_dir = f.env.config_dir();
     let steps = real_steps(&f, &config_dir, &gh, &backend, &host, &spawner);
     let (mut out, mut warn) = (Vec::new(), Vec::new());
@@ -764,7 +764,7 @@ fn the_real_binary_as_a_child_writes_its_outcome_and_logs_its_output_only_to_run
 fn the_real_binary_refused_before_any_folder_writes_its_outcome_where_the_loop_said() {
     let f = fixture();
     let (gh, backend, host) = (github(), FakeBackend::default(), FakeHostRunner::default());
-    let spawner = ChildSpawner::new(PathBuf::from(env!("CARGO_BIN_EXE_sbxm")));
+    let spawner = ChildSpawner::new(common::lathe_exe());
     let config_dir = f.env.config_dir();
     let steps = real_steps(&f, &config_dir, &gh, &backend, &host, &spawner);
 

@@ -9,10 +9,10 @@ use std::fs;
 use common::task_fixture::{
     CLAUDE_DONE, Fixture, Play, Probe, backend, fixture, ok, play, worked_task,
 };
+use lathe::commands::task_rm::{Options, Target, run};
+use lathe::task::record::{self, Status};
 use sbxm::backend::FakeBackend;
-use sbxm::commands::task_rm::{Options, Target, run};
 use sbxm::confirm::Confirm;
-use sbxm::task::record::{self, Status};
 
 /// Answers from a script and records the prompts.
 struct FakeConfirm {
@@ -78,7 +78,7 @@ fn rm(
             forget_ambiguous: false,
         },
         backend,
-        &sbxm::github::fake::FakeGitHub::default(),
+        &lathe::github::fake::FakeGitHub::default(),
         &Probe,
         confirm,
         &mut out,
@@ -222,8 +222,8 @@ fn the_run_log_goes_with_the_task() {
 fn rm_is_refused_while_another_live_command_holds_the_task() {
     let f = fixture();
     let backend = worked(&f);
-    let meta = sbxm::task::record::task_dir(&f.env.base_dir(), "issue-41");
-    let _held = sbxm::task::lock::ProcessLock::acquire(&meta, "task issue-41", &Probe).unwrap();
+    let meta = lathe::task::record::task_dir(&f.env.base_dir(), "issue-41");
+    let _held = lathe::task::lock::ProcessLock::acquire(&meta, "task issue-41", &Probe).unwrap();
     let removes = backend.removes().len();
 
     let (result, _) = rm(&f, 41, true, &backend, &FakeConfirm::new(true, true));
@@ -262,7 +262,8 @@ fn refused_through_a_link(
         message.contains("symlink or junction") || message.contains("resolves to"),
         "{message}"
     );
-    let opened = sbxm::task::pipeline::Prepared::open_locked(&f.env.base_dir(), "issue-41", &Probe);
+    let opened =
+        lathe::task::pipeline::Prepared::open_locked(&f.env.base_dir(), "issue-41", &Probe);
     let message = format!("{:#}", opened.unwrap_err());
     assert!(
         message.contains("symlink or junction") || message.contains("resolves to"),

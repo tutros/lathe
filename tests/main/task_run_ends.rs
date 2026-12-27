@@ -12,12 +12,12 @@ use common::task_fixture::{
     CLAUDE_DONE, CODEX_DONE, Fixture, Play, Probe, ctx, fixture_with, ok, play, play_reviews,
     source, worked_task,
 };
+use lathe::commands::{task_finish, task_resume, task_review, task_status};
+use lathe::github::fake::FakeGitHub;
+use lathe::task::gates::FakeHostRunner;
+use lathe::task::pipeline;
+use lathe::task::record::{self, Process, Record, Stage, Status};
 use sbxm::backend::{ExecOutput, FakeBackend};
-use sbxm::commands::{task_finish, task_resume, task_review, task_status};
-use sbxm::github::fake::FakeGitHub;
-use sbxm::task::gates::FakeHostRunner;
-use sbxm::task::pipeline;
-use sbxm::task::record::{self, Process, Record, Stage, Status};
 
 const TOML: &str = "[sandbox]\nprofile = \"default\"\n\n[worker]\nfix_rounds = 1\n\n\
     [gates]\nsandbox = [\"cargo test\"]\n\n[reviewer]\nharness = \"codex\"\n";
@@ -281,7 +281,7 @@ fn a_failed_task_with_no_process_shows_failed_in_both_status_views() {
         "{text}"
     );
 
-    let rows = sbxm::status::tasks::rows(&base, &Probe).unwrap();
+    let rows = lathe::status::tasks::rows(&base, &Probe).unwrap();
     let row = rows.iter().find(|r| r.id == "issue-41").unwrap();
     assert_eq!(row.status, "failed");
 }

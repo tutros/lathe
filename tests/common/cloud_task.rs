@@ -6,8 +6,8 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use super::task_fixture::{CLAUDE_DONE, CODEX_DONE, Fixture, is_headless, ok};
+use lathe::task::record::{self, Record};
 use sbxm::backend::{ExecOutput, FakeBackend, Location, SandboxInfo};
-use sbxm::task::record::{self, Record};
 
 /// The cloud sandbox's home, as `printenv HOME` reports it in the fake.
 pub const HOME: &str = "/home/agent";
@@ -19,8 +19,8 @@ pub const ONE: &str = "Must-fix findings: 1\n\nRisk: low\n\n## Must fix\n\n### M
 /// The cloud minimum (P12), now the one floor (decision 362 (6)).
 pub const CLOUD_MIN: &str = sbxm::backend::SBX_MIN;
 
-pub fn identity() -> sbxm::task::repo::Identity {
-    sbxm::task::repo::Identity {
+pub fn identity() -> lathe::task::repo::Identity {
+    lathe::task::repo::Identity {
         name: "Dev".into(),
         email: "dev@example.com".into(),
     }
@@ -226,8 +226,8 @@ pub fn run_options(
     f: &Fixture,
     spec: PathBuf,
     location: Option<Location>,
-) -> sbxm::commands::task_run::SpecOptions {
-    sbxm::commands::task_run::SpecOptions {
+) -> lathe::commands::task_run::SpecOptions {
+    lathe::commands::task_run::SpecOptions {
         repo_root: f.env.tmp.path().join("target-repo"),
         spec,
         worker_harness: None,
@@ -261,14 +261,14 @@ pub fn task_run(
     backend: &FakeBackend,
 ) -> Ran {
     let (mut out, mut warn) = (Vec::new(), Vec::new());
-    let result = sbxm::commands::task_run::run_spec(
+    let result = lathe::commands::task_run::run_spec(
         &f.env.config_dir(),
         &run_options(f, spec, location),
         None,
         backend,
-        &sbxm::github::fake::FakeGitHub::default(),
+        &lathe::github::fake::FakeGitHub::default(),
         &super::task_fixture::Probe,
-        &sbxm::task::gates::FakeHostRunner::default(),
+        &lathe::task::gates::FakeHostRunner::default(),
         &mut out,
         &mut warn,
     );

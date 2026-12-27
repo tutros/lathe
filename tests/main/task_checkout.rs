@@ -4,14 +4,12 @@
 
 use crate::common;
 
-use std::path::{Path, PathBuf};
-
-use assert_cmd::Command;
 use common::Env;
 use common::task_fixture::{backend, ctx, fixture, issue_text, source};
-use sbxm::github::fake::FakeGitHub;
+use lathe::github::fake::FakeGitHub;
+use lathe::task::record::{self, Kind, NewTask, Process};
 use sbxm::hint::Shell;
-use sbxm::task::record::{self, Kind, NewTask, Process};
+use std::path::{Path, PathBuf};
 
 #[test]
 fn a_prepared_task_records_the_checkout_it_was_started_in() {
@@ -20,7 +18,7 @@ fn a_prepared_task_records_the_checkout_it_was_started_in() {
     let github = FakeGitHub::default();
     let source = source(&f);
     let ctx = ctx(&f, &source, &backend, &github);
-    let prepared = sbxm::task::pipeline::prepare(&ctx, &issue_text(41)).unwrap();
+    let prepared = lathe::task::pipeline::prepare(&ctx, &issue_text(41)).unwrap();
     let checkout = f.env.tmp.path().join("target-repo");
     assert_eq!(
         prepared.record.checkout.as_deref(),
@@ -63,8 +61,7 @@ fn save_task(env: &Env, checkout: Option<&Path>) -> PathBuf {
 fn run_elsewhere(env: &Env, args: &[&str]) -> (PathBuf, String) {
     let here = env.tmp.path().join("elsewhere");
     std::fs::create_dir_all(&here).unwrap();
-    let output = Command::cargo_bin("sbxm")
-        .unwrap()
+    let output = common::lathe_command()
         .current_dir(&here)
         .env("SBXM_CONFIG_DIR", env.config_dir())
         .arg("task")

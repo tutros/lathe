@@ -9,13 +9,13 @@ use common::task_fixture::{
     CLAUDE_DONE, Fixture, Play, Probe, backend, fixture, ok, play, ready_spec_task,
 };
 use common::toml_path;
+use lathe::commands::task_rm::{Options, Target, run};
+use lathe::github::fake::FakeGitHub;
+use lathe::github::{PrInfo, PrState};
+use lathe::task::finish::{finish, pr_number};
+use lathe::task::record::{self, Process, Stage, Status};
 use sbxm::backend::FakeBackend;
-use sbxm::commands::task_rm::{Options, Target, run};
 use sbxm::confirm::Confirm;
-use sbxm::github::fake::FakeGitHub;
-use sbxm::github::{PrInfo, PrState};
-use sbxm::task::finish::{finish, pr_number};
-use sbxm::task::record::{self, Process, Stage, Status};
 
 /// As `review::with_header` saves it: the reviewer's line, a blank line, then the review.
 const REVIEW: &str = "Reviewer: codex (default)\n\nMust-fix findings: 0\n\nNothing found.\n";
@@ -165,7 +165,7 @@ fn yes_removes_the_merged_task_without_asking() {
     result.unwrap();
     assert!(confirm.prompts.borrow().is_empty());
     assert!(!meta(&f).exists(), "{out}");
-    let archive = sbxm::task::merged::archive_dir(&f.env.base_dir(), "issue-41").join("task.json");
+    let archive = lathe::task::merged::archive_dir(&f.env.base_dir(), "issue-41").join("task.json");
     assert!(archive.is_file(), "{out}");
 }
 

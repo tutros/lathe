@@ -8,12 +8,12 @@ use crate::common;
 use std::fs;
 
 use common::task_fixture::{Fixture, Probe, ctx, fixture, issue_text, source};
+use lathe::github::fake::FakeGitHub;
+use lathe::task::pipeline::{self, Prepared, TaskEnv};
+use lathe::task::record::{self, ProcessProbe, Stage, Status};
+use lathe::task::{finish, resume};
 use sbxm::backend::FakeBackend;
 use sbxm::confirm::Confirm;
-use sbxm::github::fake::FakeGitHub;
-use sbxm::task::pipeline::{self, Prepared, TaskEnv};
-use sbxm::task::record::{self, ProcessProbe, Stage, Status};
-use sbxm::task::{finish, resume};
 
 /// The process a record names is gone (the `sbxm` that wrote it was killed): needed to resume a
 /// task left `Working`/`Failed`, since [`Probe`] (used for the set-aside mechanics themselves)
@@ -69,13 +69,13 @@ fn resumable_task(f: &Fixture, backend: &FakeBackend) -> Prepared {
     resumable_task_for(f, backend, 41)
 }
 
-fn host() -> &'static sbxm::task::gates::FakeHostRunner {
+fn host() -> &'static lathe::task::gates::FakeHostRunner {
     Box::leak(Box::default())
 }
 
 fn env<'a>(f: &'a Fixture, backend: &'a FakeBackend) -> TaskEnv<'a> {
     TaskEnv {
-        progress: &sbxm::task::pipeline::quiet,
+        progress: &lathe::task::pipeline::quiet,
         config_dir: Box::leak(Box::new(f.env.config_dir())),
         config: &f.config,
         backend,

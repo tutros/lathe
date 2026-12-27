@@ -14,8 +14,8 @@ use common::cloud_task::{
     worker_sandbox,
 };
 use common::task_fixture::{CLAUDE_DONE, Fixture, fixture_with, is_headless, ok};
+use lathe::task::record::Stage;
 use sbxm::backend::{FakeBackend, Location};
-use sbxm::task::record::Stage;
 
 const LOCAL_TOML: &str = "[sandbox]\nprofile = \"default\"\nlocation = \"local\"\n\n[gates]\nsandbox = [\"cargo test\"]\n";
 
@@ -269,17 +269,17 @@ fn resume_rounds_or_not(
     backend: &FakeBackend,
 ) {
     struct Gone;
-    impl sbxm::task::record::ProcessProbe for Gone {
+    impl lathe::task::record::ProcessProbe for Gone {
         fn start_time(&self, _pid: u32) -> Option<u64> {
             None
         }
     }
     let (mut out, mut warn) = (Vec::new(), Vec::new());
-    let result = sbxm::commands::task_resume::run(
+    let result = lathe::commands::task_resume::run(
         &f.env.config_dir(),
-        &sbxm::commands::task_resume::Options {
+        &lathe::commands::task_resume::Options {
             repo_root: f.env.tmp.path().join("target-repo"),
-            target: sbxm::commands::task_resume::Target::Spec(spec),
+            target: lathe::commands::task_resume::Target::Spec(spec),
             rounds,
             should_fix: false,
             disk: Default::default(),
@@ -287,9 +287,9 @@ fn resume_rounds_or_not(
             forget_ambiguous: false,
         },
         backend,
-        &sbxm::github::fake::FakeGitHub::default(),
+        &lathe::github::fake::FakeGitHub::default(),
         &Gone,
-        &sbxm::task::gates::FakeHostRunner::default(),
+        &lathe::task::gates::FakeHostRunner::default(),
         &mut out,
         &mut warn,
     );
@@ -337,14 +337,14 @@ fn a_worker_sandbox_made_again_by_resume_is_warmed_at_the_base() {
 /// `main` does, and its error written the way `main` ends a failed task command.
 fn task_run_logged(f: &Fixture, spec: std::path::PathBuf, id: &str, backend: &FakeBackend) {
     let err = logged(f, id, |out, warn| {
-        sbxm::commands::task_run::run_spec(
+        lathe::commands::task_run::run_spec(
             &f.env.config_dir(),
             &common::cloud_task::run_options(f, spec, Some(Location::Cloud)),
             None,
             backend,
-            &sbxm::github::fake::FakeGitHub::default(),
+            &lathe::github::fake::FakeGitHub::default(),
             &common::task_fixture::Probe,
-            &sbxm::task::gates::FakeHostRunner::default(),
+            &lathe::task::gates::FakeHostRunner::default(),
             out,
             warn,
         )
@@ -359,7 +359,7 @@ fn logged(
     id: &str,
     command: impl FnOnce(&mut dyn std::io::Write, &mut dyn std::io::Write) -> anyhow::Result<()>,
 ) -> Option<anyhow::Error> {
-    use sbxm::task::runlog::{RunLog, Tee};
+    use lathe::task::runlog::{RunLog, Tee};
     use std::io::Write;
 
     let log = Arc::new(Mutex::new(RunLog::new(
@@ -367,8 +367,8 @@ fn logged(
         "# header".to_owned(),
         vec![id.to_owned()],
         None,
-        Box::new(sbxm::run::results::now),
-        Box::new(sbxm::task::runlog::recorded_stage),
+        Box::new(lathe::run::results::now),
+        Box::new(lathe::task::runlog::recorded_stage),
         Box::new(|_| {}),
     )));
     let mut out = Tee::new(Vec::new(), Arc::clone(&log));
@@ -411,11 +411,11 @@ fn a_first_start_whose_warm_up_fails_keeps_its_log_and_is_resumed_afresh() {
     let task = task_record(&f, &id);
     assert_eq!(
         (task.stage, task.status),
-        (Stage::Prepared, sbxm::task::record::Status::Failed)
+        (Stage::Prepared, lathe::task::record::Status::Failed)
     );
     assert!(task.sandboxes.iter().all(|e| e.removed_at.is_some()));
     let run_log = std::fs::read_to_string(
-        sbxm::task::record::task_dir(&f.env.base_dir(), &id).join("run.log"),
+        lathe::task::record::task_dir(&f.env.base_dir(), &id).join("run.log"),
     )
     .unwrap();
     assert!(
@@ -455,12 +455,12 @@ fn a_failed_step_keeps_its_last_40_lines_whole_however_long() {
     });
     let steps = sbxm::commands::template_build::warm_steps(None);
 
-    let err = sbxm::task::warm_up::run(
+    let err = lathe::task::warm_up::run(
         &backend,
         "sbxm-task-x-claude",
         "/home/agent/work/x",
         &steps,
-        sbxm::task::warm_up::LIMIT,
+        lathe::task::warm_up::LIMIT,
     )
     .unwrap_err();
 
@@ -472,7 +472,7 @@ fn a_failed_step_keeps_its_last_40_lines_whole_however_long() {
         );
     }
     assert!(!message.contains("long line 20 "), "{message}");
-    assert!(sbxm::task::warm_up::failed(&err));
+    assert!(lathe::task::warm_up::failed(&err));
 }
 
 // Review M-2: a `--restart` whose replacement fails its warm-up puts the old task back (decision
@@ -492,7 +492,7 @@ impl sbxm::confirm::Confirm for Yes {
     }
 }
 
-const RESTART: sbxm::commands::task_start::Restart = sbxm::commands::task_start::Restart {
+const RESTART: lathe::commands::task_start::Restart = lathe::commands::task_start::Restart {
     confirm: &Yes,
     yes: true,
 };
@@ -515,10 +515,10 @@ fn fetch_failing(f: &Fixture, id: &str) -> FakeBackend {
 /// is `prepared/failed` with every sandbox removed, as its replacement will be.
 fn marked_failed_task(f: &Fixture, id: &str, start: impl FnOnce(&FakeBackend)) {
     start(&fetch_failing(f, id));
-    let meta = sbxm::task::record::task_dir(&f.env.base_dir(), id);
+    let meta = lathe::task::record::task_dir(&f.env.base_dir(), id);
     assert_eq!(
         task_record(f, id).status,
-        sbxm::task::record::Status::Failed
+        lathe::task::record::Status::Failed
     );
     std::fs::write(meta.join("old-task-marker"), "old\n").unwrap();
 }
@@ -528,12 +528,12 @@ fn marked_failed_task(f: &Fixture, id: &str, start: impl FnOnce(&FakeBackend)) {
 fn assert_old_task_back(f: &Fixture, id: &str, err: Option<anyhow::Error>) {
     let message = format!("{:#}", err.expect("the restart fails"));
     assert!(message.contains("was put back"), "{message}");
-    let meta = sbxm::task::record::task_dir(&f.env.base_dir(), id);
+    let meta = lathe::task::record::task_dir(&f.env.base_dir(), id);
     assert!(
         meta.join("old-task-marker").is_file(),
         "the old task isn't back"
     );
-    assert!(!sbxm::task::finish::has_leftover(&f.env.base_dir(), id));
+    assert!(!lathe::task::finish::has_leftover(&f.env.base_dir(), id));
     let run_log = std::fs::read_to_string(meta.join("run.log")).unwrap();
     assert!(
         run_log.contains("warm-up step 1 of 3 `cargo fetch --locked` failed with exit 101")
@@ -548,16 +548,16 @@ fn a_spec_restart_whose_warm_up_fails_puts_the_old_task_back() {
     f.env.write_profile("default", STRICT_PROFILE);
     cargo_base(&f);
     let (spec, id) = spec(&f);
-    let run = |backend: &FakeBackend, restart: Option<&sbxm::commands::task_start::Restart>| {
+    let run = |backend: &FakeBackend, restart: Option<&lathe::commands::task_start::Restart>| {
         logged(&f, &id, |out, warn| {
-            sbxm::commands::task_run::run_spec(
+            lathe::commands::task_run::run_spec(
                 &f.env.config_dir(),
                 &common::cloud_task::run_options(&f, spec.clone(), Some(Location::Cloud)),
                 restart,
                 backend,
-                &sbxm::github::fake::FakeGitHub::default(),
+                &lathe::github::fake::FakeGitHub::default(),
                 &common::task_fixture::Probe,
-                &sbxm::task::gates::FakeHostRunner::default(),
+                &lathe::task::gates::FakeHostRunner::default(),
                 out,
                 warn,
             )
@@ -580,11 +580,11 @@ fn an_issue_restart_whose_warm_up_fails_puts_the_old_task_back() {
     f.env.write_profile("default", STRICT_PROFILE);
     cargo_base(&f);
     let id = "issue-41";
-    let github = sbxm::github::fake::FakeGitHub::default()
+    let github = lathe::github::fake::FakeGitHub::default()
         .with_default_branch("main")
         .with_issue_text(issue_text(41))
         .with_open_issues(vec![open_issue(41, &["should-fix"], "")]);
-    let options = sbxm::commands::task_start::Options {
+    let options = lathe::commands::task_start::Options {
         repo_root: f.env.tmp.path().join("target-repo"),
         issues: vec![41],
         workers: None,
@@ -601,9 +601,9 @@ fn an_issue_restart_whose_warm_up_fails_puts_the_old_task_back() {
         disk: Default::default(),
         location: Some(Location::Cloud),
     };
-    let start = |backend: &FakeBackend, restart: Option<&sbxm::commands::task_start::Restart>| {
+    let start = |backend: &FakeBackend, restart: Option<&lathe::commands::task_start::Restart>| {
         logged(&f, id, |out, warn| {
-            sbxm::commands::task_start::run_with(
+            lathe::commands::task_start::run_with(
                 &f.env.config_dir(),
                 &options,
                 restart,
@@ -633,16 +633,16 @@ fn a_restart_whose_failed_sandbox_cannot_be_removed_keeps_its_record_and_the_old
     f.env.write_profile("default", STRICT_PROFILE);
     cargo_base(&f);
     let (spec, id) = spec(&f);
-    let run = |backend: &FakeBackend, restart: Option<&sbxm::commands::task_start::Restart>| {
+    let run = |backend: &FakeBackend, restart: Option<&lathe::commands::task_start::Restart>| {
         logged(&f, &id, |out, warn| {
-            sbxm::commands::task_run::run_spec(
+            lathe::commands::task_run::run_spec(
                 &f.env.config_dir(),
                 &common::cloud_task::run_options(&f, spec.clone(), Some(Location::Cloud)),
                 restart,
                 backend,
-                &sbxm::github::fake::FakeGitHub::default(),
+                &lathe::github::fake::FakeGitHub::default(),
                 &common::task_fixture::Probe,
-                &sbxm::task::gates::FakeHostRunner::default(),
+                &lathe::task::gates::FakeHostRunner::default(),
                 out,
                 warn,
             )
@@ -660,8 +660,8 @@ fn a_restart_whose_failed_sandbox_cannot_be_removed_keeps_its_record_and_the_old
 
     let message = format!("{:#}", err.expect("the restart fails"));
     assert!(message.contains("back failed too"), "{message}");
-    assert!(sbxm::task::finish::has_leftover(&f.env.base_dir(), &id));
-    let meta = sbxm::task::record::task_dir(&f.env.base_dir(), &id);
+    assert!(lathe::task::finish::has_leftover(&f.env.base_dir(), &id));
+    let meta = lathe::task::record::task_dir(&f.env.base_dir(), &id);
     assert!(!meta.join("old-task-marker").exists());
     let task = task_record(&f, &id);
     assert!(

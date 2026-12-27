@@ -5,7 +5,7 @@
 
 use std::collections::BTreeMap;
 
-use sbxm::task::findings::{
+use lathe::task::findings::{
     self, Render, Review, acceptance_criteria, filing_order, issue_body, issues_line, link_ids,
     pr_of, update_link_fields, where_links,
 };

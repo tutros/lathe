@@ -13,18 +13,18 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 
 use anyhow::{Result, anyhow};
-use sbxm::backend::Location;
-use sbxm::commands::task_loop::{
+use lathe::commands::task_loop::{
     self, Env, Options, Phase, PhaseEnd, RESUMED_HOOK, Started, Steps,
 };
-use sbxm::github::fake::FakeGitHub;
-use sbxm::github::{PrInfo, PrState};
-use sbxm::status::looping;
-use sbxm::task::outcome::{self, Kind, Outcome};
-use sbxm::task::queue::{self, AdoptedChild, LockFile, lock_path};
-use sbxm::task::record::{
+use lathe::github::fake::FakeGitHub;
+use lathe::github::{PrInfo, PrState};
+use lathe::status::looping;
+use lathe::task::outcome::{self, Kind, Outcome};
+use lathe::task::queue::{self, AdoptedChild, LockFile, lock_path};
+use lathe::task::record::{
     self, NewTask, Process, ProcessProbe, Record, ReviewResult, Stage, Status,
 };
+use sbxm::backend::Location;
 
 use crate::common;
 use crate::common::task_fixture::{issue_text, ready_open_issue};
@@ -1018,7 +1018,7 @@ fn exits_within(child: &mut std::process::Child, limit: Duration) -> bool {
 
 #[test]
 fn the_second_ctrl_c_stop_ends_an_adopted_process() {
-    use sbxm::commands::task_loop::child::{ChildSpawner, Spawner};
+    use lathe::commands::task_loop::child::{ChildSpawner, Spawner};
     let (mut child, process) = long_process();
     let spawner = ChildSpawner::new(PathBuf::from("unused"));
 
@@ -1034,13 +1034,13 @@ fn the_second_ctrl_c_stop_ends_an_adopted_process() {
 
 #[test]
 fn the_second_ctrl_c_stop_never_ends_a_reused_pid() {
-    use sbxm::commands::task_loop::child::{ChildSpawner, Spawner};
+    use lathe::commands::task_loop::child::{ChildSpawner, Spawner};
     let (mut child, process) = long_process();
     let spawner = ChildSpawner::new(PathBuf::from("unused"));
     // The recorded process started 5 s earlier: the pid now names another one.
     let mut recorded = process.clone();
-    recorded.started_at = sbxm::run::results::format_timestamp(
-        sbxm::run::results::parse_timestamp(&process.started_at).unwrap() - 5,
+    recorded.started_at = lathe::run::results::format_timestamp(
+        lathe::run::results::parse_timestamp(&process.started_at).unwrap() - 5,
     );
 
     spawner.adopt(&recorded);
@@ -1317,7 +1317,7 @@ fn a_dead_loops_task_that_ended_ready_at_low_risk_gets_its_pr_armed() {
     let dir = record::task_dir(&f.base(), "issue-3");
     let mut rec = read(&f.base(), 3);
     let review = rec.review.as_mut().unwrap();
-    review.risk = sbxm::task::risk::Level::Low;
+    review.risk = lathe::task::risk::Level::Low;
     review.commit = Some(HEAD.into());
     record::write(&dir, &rec).unwrap();
     let gh = FakeGitHub::default()
@@ -1500,7 +1500,7 @@ fn earlier_log(f: &Fixture, at: u64, issue: u32, outcome: &str) {
         stops: Vec::new(),
         idle_before: None,
     };
-    let log = sbxm::task::loop_log::path(&f.base(), at);
+    let log = lathe::task::loop_log::path(&f.base(), at);
     assert!(queue::append_row(&log, REPO, &row).unwrap());
 }
 
@@ -1559,7 +1559,7 @@ fn an_unreadable_log_is_a_warning_and_the_dead_loops_tasks_are_still_recovered()
     let mut rec = read(&f.base(), 4);
     rec.status = Status::Running;
     record::write(&record::task_dir(&f.base(), "issue-4"), &rec).unwrap();
-    let bad = sbxm::task::loop_log::path(&f.base(), START - 600);
+    let bad = lathe::task::loop_log::path(&f.base(), START - 600);
     fs::create_dir_all(bad.parent().unwrap()).unwrap();
     fs::write(&bad, [0xff, 0xfe, b'|']).unwrap();
     let gh = github(&[]);

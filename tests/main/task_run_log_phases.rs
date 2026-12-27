@@ -15,15 +15,15 @@ use common::task_fixture::{
     CLAUDE_DONE, CODEX_DONE, Fixture, Play, Probe, add_pr_head, fixture_with, is_headless,
     issue_text, ok, open_issue, play, play_reviews, play_tasks, source,
 };
+use lathe::commands::{task_fix, task_log, task_review, task_run};
+use lathe::github::fake::FakeGitHub;
+use lathe::github::{PrComment, PrInfo, PrState};
+use lathe::task::gates::FakeHostRunner;
+use lathe::task::record;
+use lathe::task::repo::Identity;
+use lathe::task::review::pr_comment;
+use lathe::task::runlog::{RunLog, Tee};
 use sbxm::backend::{ExecSpec, FakeBackend};
-use sbxm::commands::{task_fix, task_log, task_review, task_run};
-use sbxm::github::fake::FakeGitHub;
-use sbxm::github::{PrComment, PrInfo, PrState};
-use sbxm::task::gates::FakeHostRunner;
-use sbxm::task::record;
-use sbxm::task::repo::Identity;
-use sbxm::task::review::pr_comment;
-use sbxm::task::runlog::{RunLog, Tee};
 
 const CLEAN: &str = "Must-fix findings: 0\n\nNothing found.\n";
 const ONE: &str = "Must-fix findings: 1\n\n## Must fix\n\n### M-1 - a.txt:1 wrong.\n";

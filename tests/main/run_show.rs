@@ -3,13 +3,11 @@
 
 use crate::common;
 
-use std::path::{Path, PathBuf};
-
-use assert_cmd::Command;
 use common::Env;
+use lathe::commands::{run, run_show};
 use sbxm::backend::{ExecOutput, FakeBackend};
-use sbxm::commands::{run, run_show};
 use serde_json::{Value, json};
+use std::path::{Path, PathBuf};
 
 const ID: &str = "2026-09-30-abc123";
 
@@ -425,8 +423,7 @@ fn a_real_run_can_be_shown_right_after_it_finishes() {
 // ---- the CLI ---------------------------------------------------------------
 
 fn cli(env: &Env, args: &[&str]) -> assert_cmd::assert::Assert {
-    Command::cargo_bin("sbxm")
-        .unwrap()
+    common::lathe_command()
         .env("SBXM_CONFIG_DIR", env.config_dir())
         .args(args)
         .assert()

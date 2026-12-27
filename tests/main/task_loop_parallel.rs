@@ -4,8 +4,8 @@
 
 use std::fs;
 
+use lathe::task::queue::{Row, append_row};
 use sbxm::backend::Location;
-use sbxm::task::queue::{Row, append_row};
 
 // --- the log's Slot column ---
 
@@ -61,11 +61,11 @@ mod status_children {
     use std::fs;
     use std::path::Path;
 
+    use lathe::commands::status::{self, Env, LoopSource};
+    use lathe::github::fake::FakeGitHub;
+    use lathe::task::queue::{LockFile, lock_path};
+    use lathe::task::record::{self, Kind, NewTask, Process, ProcessProbe, Record, Stage, Status};
     use sbxm::backend::{FakeBackend, Location};
-    use sbxm::commands::status::{self, Env, LoopSource};
-    use sbxm::github::fake::FakeGitHub;
-    use sbxm::task::queue::{LockFile, lock_path};
-    use sbxm::task::record::{self, Kind, NewTask, Process, ProcessProbe, Record, Stage, Status};
 
     const T0: u64 = 1_790_000_000;
     const LOOP_START: u64 = T0 - 1_000;
@@ -138,7 +138,7 @@ mod status_children {
             monotonic: Box::new(|| std::time::Duration::ZERO),
             slots: None,
             cloud_slots: None,
-            disk: sbxm::status::footer::Disk {
+            disk: lathe::status::footer::Disk {
                 free_space: |_| Ok(40 * 1024 * 1024 * 1024),
                 same_drive: |_, _| true,
                 state_dir: Some(std::path::PathBuf::from("/state")),
@@ -227,7 +227,7 @@ mod started_child {
     use std::path::PathBuf;
     use std::time::{Duration, Instant};
 
-    use sbxm::commands::task_loop::child::{Child, ChildSpawner, Spawner};
+    use lathe::commands::task_loop::child::{Child, ChildSpawner, Spawner};
 
     fn sh(script: &str, dir: &std::path::Path) -> Child {
         Child {
@@ -298,12 +298,12 @@ pub(crate) mod several {
     use std::time::Duration;
 
     use anyhow::{Result, anyhow};
+    use lathe::commands::task_loop::{self, Env, Options, Phase, PhaseEnd, Started, Steps};
+    use lathe::github::fake::FakeGitHub;
+    use lathe::github::{Mergeable, PrInfo, PrState};
+    use lathe::task::outcome::{Kind, Outcome};
+    use lathe::task::record::{self, NewTask, Process, Record, ReviewResult, Stage, Status};
     use sbxm::backend::Location;
-    use sbxm::commands::task_loop::{self, Env, Options, Phase, PhaseEnd, Started, Steps};
-    use sbxm::github::fake::FakeGitHub;
-    use sbxm::github::{Mergeable, PrInfo, PrState};
-    use sbxm::task::outcome::{Kind, Outcome};
-    use sbxm::task::record::{self, NewTask, Process, Record, ReviewResult, Stage, Status};
 
     use super::common;
     use super::common::task_fixture::{Probe, issue_text, ready_open_issue};
@@ -915,7 +915,7 @@ pub(crate) mod several {
         let f = fixture(Some(1));
         crate::common::cloud_slot::set_placement(&f.env, "local-first");
         let gh = github(&[(1, &[]), (9, &["run-cloud"])]);
-        let queue = sbxm::task::jobs::queue_dir(&f.base());
+        let queue = lathe::task::jobs::queue_dir(&f.base());
         // The job is queued once the child holds the local slot.
         let play = Play::new(&f.base())
             .plays(1, &[(400, Act::Ready)])
@@ -942,7 +942,7 @@ pub(crate) mod several {
         crate::common::cloud_slot::set_placement(&f.env, "local-first");
         loop_pr(&f.base(), 50, 150, Location::Local);
         let gh = github(&[(1, &[])]).with_pr(pr(150)).with_pr(pr(101));
-        let queue = sbxm::task::jobs::queue_dir(&f.base());
+        let queue = lathe::task::jobs::queue_dir(&f.base());
         let play = Play::new(&f.base())
             .plays(1, &[(400, Act::Ready)])
             .on_start(|_| {
@@ -1090,12 +1090,12 @@ pub(crate) mod several {
         use std::path::PathBuf;
 
         use anyhow::Result;
+        use lathe::commands::task_loop::TaskSteps;
+        use lathe::commands::task_loop::child::{Child, Exit, Running, Spawner};
+        use lathe::task::gates::FakeHostRunner;
+        use lathe::task::outcome::{self, Kind, Outcome};
+        use lathe::task::record;
         use sbxm::backend::{FakeBackend, Location};
-        use sbxm::commands::task_loop::TaskSteps;
-        use sbxm::commands::task_loop::child::{Child, Exit, Running, Spawner};
-        use sbxm::task::gates::FakeHostRunner;
-        use sbxm::task::outcome::{self, Kind, Outcome};
-        use sbxm::task::record;
 
         use super::*;
 
@@ -1268,10 +1268,10 @@ mod admission {
     use std::fs;
     use std::path::Path;
 
+    use lathe::commands::task_loop::RESUMED_HOOK;
+    use lathe::github::Mergeable;
+    use lathe::task::record::{self, Kind, NewTask, Process, Record, Stage, Status};
     use sbxm::backend::Location;
-    use sbxm::commands::task_loop::RESUMED_HOOK;
-    use sbxm::github::Mergeable;
-    use sbxm::task::record::{self, Kind, NewTask, Process, Record, Stage, Status};
 
     use super::several::*;
 
@@ -1386,7 +1386,7 @@ mod admission {
     fn a_queued_run_waits_while_a_child_waits_out_a_usage_limit() {
         let f = fixture(Some(2));
         let gh = github(&[(1, &[]), (2, &[]), (9, &["run-cloud"])]);
-        let queue = sbxm::task::jobs::queue_dir(&f.base());
+        let queue = lathe::task::jobs::queue_dir(&f.base());
         let play = Play::new(&f.base())
             .plays(1, &[(1, Act::UsageLimit), (1, Act::Ready)])
             .plays(2, &[(1000, Act::Ready)])
@@ -1459,7 +1459,7 @@ mod admission {
         crate::common::cloud_slot::set_placement(&f.env, "local-first");
         loop_pr(&f.base(), 50, 150, Location::Cloud);
         let gh = github(&[(1, &[])]).with_pr(pr(150)).with_pr(pr(101));
-        let queue = sbxm::task::jobs::queue_dir(&f.base());
+        let queue = lathe::task::jobs::queue_dir(&f.base());
         let play = Play::new(&f.base())
             .plays(1, &[(400, Act::Ready)])
             .on_start(|_| queue_review(&queue));
@@ -1501,7 +1501,7 @@ mod admission {
         rec.stage = Stage::Ready;
         record::write(&record::task_dir(&f.base(), &rec.id), &rec).unwrap();
         let gh = github(&[(1, &[])]).with_pr(pr(150)).with_pr(pr(101));
-        let queue = sbxm::task::jobs::queue_dir(&f.base());
+        let queue = lathe::task::jobs::queue_dir(&f.base());
         let play = Play::new(&f.base())
             .plays(1, &[(400, Act::Ready)])
             .on_start(|_| queue_review(&queue));
@@ -1523,10 +1523,10 @@ mod stop_during_reads {
     use std::fs;
     use std::path::Path;
 
+    use lathe::commands::task_loop::RESUMED_HOOK;
+    use lathe::github::fake::GhCall;
+    use lathe::task::record::{self, Process, Status};
     use sbxm::backend::Location;
-    use sbxm::commands::task_loop::RESUMED_HOOK;
-    use sbxm::github::fake::GhCall;
-    use sbxm::task::record::{self, Process, Status};
 
     use super::several::*;
 
@@ -1588,7 +1588,7 @@ mod stop_during_reads {
     fn a_stop_asked_while_a_queued_runs_slot_is_read_leaves_the_job_queued() {
         let f = fixture(Some(1));
         let gh = github(&[(1, &[]), (9, &["run-cloud"])]);
-        let queue = sbxm::task::jobs::queue_dir(&f.base());
+        let queue = lathe::task::jobs::queue_dir(&f.base());
         // GitHub's open-issue reads made by the time the job was queued: the next is the one that
         // reads the job's labels for its slot, and it asks the stop.
         let queued = Cell::new(None);

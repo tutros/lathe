@@ -7,13 +7,13 @@ use crate::common;
 use std::path::PathBuf;
 
 use common::Env;
+use lathe::commands::{run, run_show};
+use lathe::run::config::RunConfig;
+use lathe::run::id::RunRoots;
+use lathe::run::kits::{self, RunKits};
+use lathe::run::orchestrate;
 use sbxm::backend::{ExecOutput, FakeBackend, SkillsStore};
-use sbxm::commands::{run, run_show};
 use sbxm::harness::Harness;
-use sbxm::run::config::RunConfig;
-use sbxm::run::id::RunRoots;
-use sbxm::run::kits::{self, RunKits};
-use sbxm::run::orchestrate;
 use serde_json::Value;
 
 const CLAUDE_PONG: &str = include_str!("../../src/fixtures/claude-stream-json-pong.jsonl");

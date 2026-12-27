@@ -11,9 +11,9 @@ use common::task_fixture::{
     CLAUDE_DONE, CODEX_DONE, Fixture, Play, fixture_with, is_headless, issue_text, ok, open_issue,
     play_tasks,
 };
+use lathe::github::fake::FakeGitHub;
+use lathe::task::record::{self, Record, SandboxRole};
 use sbxm::backend::{ExecOutput, FakeBackend, Location, SandboxInfo};
-use sbxm::github::fake::FakeGitHub;
-use sbxm::task::record::{self, Record, SandboxRole};
 
 const LOCAL_TOML: &str = "[sandbox]\nprofile = \"default\"\nlocation = \"local\"\n\n[gates]\nsandbox = [\"cargo test\"]\n";
 const CLOUD_TOML: &str = "[sandbox]\nprofile = \"default\"\nlocation = \"cloud\"\n\n[gates]\nsandbox = [\"cargo test\"]\n";
@@ -26,8 +26,8 @@ const CLEAN: &str = "Must-fix findings: 0\n\nRisk: low\n\n## Not run\n\n- none\n
 /// The cloud minimum (P12).
 const CLOUD_MIN: &str = sbxm::backend::SBX_MIN;
 
-fn identity() -> sbxm::task::repo::Identity {
-    sbxm::task::repo::Identity {
+fn identity() -> lathe::task::repo::Identity {
+    lathe::task::repo::Identity {
         name: "Dev".into(),
         email: "dev@example.com".into(),
     }
@@ -199,8 +199,8 @@ fn run_options(
     f: &Fixture,
     issue: u32,
     location: Option<Location>,
-) -> sbxm::commands::task_run::Options {
-    sbxm::commands::task_run::Options {
+) -> lathe::commands::task_run::Options {
+    lathe::commands::task_run::Options {
         repo_root: f.env.tmp.path().join("target-repo"),
         issue,
         worker_harness: None,
@@ -222,19 +222,19 @@ fn run_options(
 /// `task run --issue N` with `location` (`None` leaves it to the config).
 fn task_run(
     f: &Fixture,
-    opts: &sbxm::commands::task_run::Options,
+    opts: &lathe::commands::task_run::Options,
     backend: &FakeBackend,
     github: &FakeGitHub,
 ) -> Ran {
     let (mut out, mut warn) = (Vec::new(), Vec::new());
-    let result = sbxm::commands::task_run::run(
+    let result = lathe::commands::task_run::run(
         &f.env.config_dir(),
         opts,
         None,
         backend,
         github,
         &common::task_fixture::Probe,
-        &sbxm::task::gates::FakeHostRunner::default(),
+        &lathe::task::gates::FakeHostRunner::default(),
         &mut out,
         &mut warn,
     );
@@ -250,8 +250,8 @@ fn start_options(
     issues: Vec<u32>,
     workers: Option<usize>,
     location: Option<Location>,
-) -> sbxm::commands::task_start::Options {
-    sbxm::commands::task_start::Options {
+) -> lathe::commands::task_start::Options {
+    lathe::commands::task_start::Options {
         repo_root: f.env.tmp.path().join("target-repo"),
         issues,
         workers,
@@ -272,12 +272,12 @@ fn start_options(
 
 fn task_start(
     f: &Fixture,
-    opts: &sbxm::commands::task_start::Options,
+    opts: &lathe::commands::task_start::Options,
     backend: &FakeBackend,
     github: &FakeGitHub,
 ) -> Ran {
     let (mut out, mut warn) = (Vec::new(), Vec::new());
-    let result = sbxm::commands::task_start::run_with(
+    let result = lathe::commands::task_start::run_with(
         &f.env.config_dir(),
         opts,
         None,
@@ -294,10 +294,10 @@ fn task_start(
     }
 }
 
-fn review_options(f: &Fixture, issue: u32) -> sbxm::commands::task_review::Options {
-    sbxm::commands::task_review::Options {
+fn review_options(f: &Fixture, issue: u32) -> lathe::commands::task_review::Options {
+    lathe::commands::task_review::Options {
         repo_root: f.env.tmp.path().join("target-repo"),
-        target: sbxm::commands::task_review::Target::Issue(issue),
+        target: lathe::commands::task_review::Target::Issue(issue),
         repo: Some("o/r".into()),
         base: None,
         clone_source: Some(common::task_fixture::source(f)),
@@ -316,13 +316,13 @@ fn review_options(f: &Fixture, issue: u32) -> sbxm::commands::task_review::Optio
 
 fn task_review(f: &Fixture, issue: u32, backend: &FakeBackend, github: &FakeGitHub) -> Ran {
     let (mut out, mut warn) = (Vec::new(), Vec::new());
-    let result = sbxm::commands::task_review::run(
+    let result = lathe::commands::task_review::run(
         &f.env.config_dir(),
         &review_options(f, issue),
         backend,
         github,
         &common::task_fixture::Probe,
-        &sbxm::task::gates::FakeHostRunner::default(),
+        &lathe::task::gates::FakeHostRunner::default(),
         &mut out,
         &mut warn,
     );
@@ -619,7 +619,7 @@ fn a_cloud_issue_start_failing_after_its_create_removes_the_sandbox_and_the_fold
 /// location once and runs both in the cloud to `ready`.
 #[test]
 fn a_cloud_list_of_an_issue_and_a_spec_runs_both_to_ready() {
-    use sbxm::commands::task_run::{ListOptions, Target, run_list};
+    use lathe::commands::task_run::{ListOptions, Target, run_list};
 
     let f = fixture_with(CLOUD_TOML);
     let spec = common::task_fixture::spec_file(&f, "Build a thing.\n");
@@ -651,7 +651,7 @@ fn a_cloud_list_of_an_issue_and_a_spec_runs_both_to_ready() {
         &backend,
         &github(),
         &common::task_fixture::Probe,
-        &sbxm::task::gates::FakeHostRunner::default(),
+        &lathe::task::gates::FakeHostRunner::default(),
         &mut out,
         &mut warn,
     );
@@ -687,7 +687,7 @@ fn an_issue_restart_of_a_cloud_issue_task_removes_its_sandbox_in_the_cloud_first
     let f = fixture_with(LOCAL_TOML);
     let id = "issue-41";
     let worker = worker_sandbox(id);
-    let restart = sbxm::commands::task_start::Restart {
+    let restart = lathe::commands::task_start::Restart {
         confirm: &Yes,
         yes: true,
     };
@@ -721,7 +721,7 @@ fn an_issue_restart_of_a_cloud_issue_task_removes_its_sandbox_in_the_cloud_first
     start(&cloud_backend(&f.env.tmp.path().join("cloud-fs"), &[id]));
     reopen();
     let backend = cloud_backend(&f.env.tmp.path().join("cloud-fs"), &[id]);
-    let started = sbxm::commands::task_start::run_with(
+    let started = lathe::commands::task_start::run_with(
         &f.env.config_dir(),
         &start_options(&f, vec![41], None, Some(Location::Cloud)),
         Some(&restart),
@@ -737,14 +737,14 @@ fn an_issue_restart_of_a_cloud_issue_task_removes_its_sandbox_in_the_cloud_first
 
     reopen();
     let backend = cloud_backend(&f.env.tmp.path().join("cloud-fs"), &[id]);
-    sbxm::commands::task_run::run(
+    lathe::commands::task_run::run(
         &f.env.config_dir(),
         &run_options(&f, 41, Some(Location::Cloud)),
         Some(&restart),
         &backend,
         &gh,
         &common::task_fixture::Probe,
-        &sbxm::task::gates::FakeHostRunner::default(),
+        &lathe::task::gates::FakeHostRunner::default(),
         &mut Vec::new(),
         &mut Vec::new(),
     )
@@ -803,10 +803,10 @@ fn restart_of_a_local_issue_task_into_the_cloud(
 #[test]
 fn a_start_restart_of_a_local_issue_task_into_the_cloud_removes_it_here_first() {
     restart_of_a_local_issue_task_into_the_cloud(&|f, backend, gh| {
-        sbxm::commands::task_start::run_with(
+        lathe::commands::task_start::run_with(
             &f.env.config_dir(),
             &start_options(f, vec![41], None, Some(Location::Cloud)),
-            Some(&sbxm::commands::task_start::Restart {
+            Some(&lathe::commands::task_start::Restart {
                 confirm: &Yes,
                 yes: true,
             }),
@@ -823,17 +823,17 @@ fn a_start_restart_of_a_local_issue_task_into_the_cloud_removes_it_here_first() 
 #[test]
 fn a_run_restart_of_a_local_issue_task_into_the_cloud_removes_it_here_first() {
     restart_of_a_local_issue_task_into_the_cloud(&|f, backend, gh| {
-        sbxm::commands::task_run::run(
+        lathe::commands::task_run::run(
             &f.env.config_dir(),
             &run_options(f, 41, Some(Location::Cloud)),
-            Some(&sbxm::commands::task_start::Restart {
+            Some(&lathe::commands::task_start::Restart {
                 confirm: &Yes,
                 yes: true,
             }),
             backend,
             gh,
             &common::task_fixture::Probe,
-            &sbxm::task::gates::FakeHostRunner::default(),
+            &lathe::task::gates::FakeHostRunner::default(),
             &mut Vec::new(),
             &mut Vec::new(),
         )
@@ -904,8 +904,8 @@ fn a_cloud_run_s_reviewer_time_limit_goes_into_the_worker_and_reviewer_ttls() {
         assert_eq!(
             ttls,
             [
-                Some(sbxm::task::lifetime::worker_ttl(&effective, effective.fix_rounds).unwrap()),
-                Some(sbxm::task::lifetime::reviewer_ttl(&effective).unwrap()),
+                Some(lathe::task::lifetime::worker_ttl(&effective, effective.fix_rounds).unwrap()),
+                Some(lathe::task::lifetime::reviewer_ttl(&effective).unwrap()),
             ],
             "spec: {spec}"
         );
@@ -958,12 +958,12 @@ fn run_with_reviewer_limit(
     let (config_dir, probe, host) = (
         f.env.config_dir(),
         common::task_fixture::Probe,
-        sbxm::task::gates::FakeHostRunner::default(),
+        lathe::task::gates::FakeHostRunner::default(),
     );
     let result = if spec {
-        sbxm::commands::task_run::run_spec(
+        lathe::commands::task_run::run_spec(
             &config_dir,
-            &sbxm::commands::task_run::SpecOptions {
+            &lathe::commands::task_run::SpecOptions {
                 repo_root: f.env.tmp.path().join("target-repo"),
                 spec: spec_file,
                 worker_harness: None,
@@ -991,7 +991,7 @@ fn run_with_reviewer_limit(
     } else {
         let mut opts = run_options(f, 41, None);
         opts.reviewer_time_limit = Some(limit.into());
-        sbxm::commands::task_run::run(
+        lathe::commands::task_run::run(
             &config_dir,
             &opts,
             None,
@@ -1013,19 +1013,19 @@ fn run_with_reviewer_limit(
 /// `task gates --issue 41` (all tiers) through `backend`.
 fn task_gates(f: &Fixture, backend: &FakeBackend) -> Ran {
     let mut out = Vec::new();
-    let result = sbxm::commands::task_gates::run(
+    let result = lathe::commands::task_gates::run(
         &f.env.config_dir(),
-        &sbxm::commands::task_gates::Options {
+        &lathe::commands::task_gates::Options {
             repo_root: f.env.tmp.path().join("target-repo"),
             issue: 41,
-            tiers: sbxm::task::pipeline::Tiers::ALL,
+            tiers: lathe::task::pipeline::Tiers::ALL,
             dry_run: false,
             identity: Some(identity()),
             disk: sbxm::disk::Guard::default(),
         },
         backend,
         &common::task_fixture::Probe,
-        &sbxm::task::gates::FakeHostRunner::default(),
+        &lathe::task::gates::FakeHostRunner::default(),
         &mut out,
     );
     Ran {
@@ -1244,7 +1244,7 @@ fn gates_refuse_a_listed_worker_with_no_open_entry_after_forgetting() {
 /// a PR task.
 #[test]
 fn the_ambiguous_refusal_names_a_recovery_that_fits_each_task_kind() {
-    use sbxm::task::record::Kind;
+    use lathe::task::record::Kind;
     let f = fixture_with(LOCAL_TOML);
     with_ambiguous_worker(&f);
     let base = task_record(&f, "issue-41");
@@ -1263,7 +1263,7 @@ fn the_ambiguous_refusal_names_a_recovery_that_fits_each_task_kind() {
     ] {
         let mut task = base.clone();
         task.kind = kind;
-        let err = sbxm::task::resume::refuse_ambiguous(&task, "be reviewed")
+        let err = lathe::task::resume::refuse_ambiguous(&task, "be reviewed")
             .unwrap_err()
             .to_string();
         assert!(err.contains(want), "{want:?} missing from: {err}");
@@ -1279,7 +1279,7 @@ fn pr_review_check_refuses_a_task_with_an_ambiguous_create() {
     let f = fixture_with(LOCAL_TOML);
     with_ambiguous_worker(&f);
 
-    let err = sbxm::task::pipeline::check_can_review_pr(
+    let err = lathe::task::pipeline::check_can_review_pr(
         &task_record(&f, "issue-41"),
         &common::task_fixture::Probe,
     )
@@ -1327,19 +1327,19 @@ fn gates_dry_run_of_a_cloud_task_names_its_cloud_sandbox_and_recorded_clone() {
     let backend = FakeBackend::default();
     let mut out = Vec::new();
 
-    sbxm::commands::task_gates::run(
+    lathe::commands::task_gates::run(
         &f.env.config_dir(),
-        &sbxm::commands::task_gates::Options {
+        &lathe::commands::task_gates::Options {
             repo_root: f.env.tmp.path().join("target-repo"),
             issue: 41,
-            tiers: sbxm::task::pipeline::Tiers::ALL,
+            tiers: lathe::task::pipeline::Tiers::ALL,
             dry_run: true,
             identity: None,
             disk: sbxm::disk::Guard::default(),
         },
         &backend,
         &common::task_fixture::Probe,
-        &sbxm::task::gates::FakeHostRunner::default(),
+        &lathe::task::gates::FakeHostRunner::default(),
         &mut out,
     )
     .unwrap();

@@ -7,9 +7,9 @@ use std::path::PathBuf;
 
 use common::dir_link;
 use common::task_fixture::{CLAUDE_DONE, Fixture, Play, Probe, backend, fixture, ok, play};
+use lathe::task::finish::{plan_removal, remove};
+use lathe::task::record::{self, ProcessProbe, Status};
 use sbxm::backend::{FakeBackend, SandboxInfo};
-use sbxm::task::finish::{plan_removal, remove};
-use sbxm::task::record::{self, ProcessProbe, Status};
 
 struct Gone;
 
@@ -20,7 +20,7 @@ impl ProcessProbe for Gone {
 }
 
 /// Issue 41 worked, plus the extra folders a review leaves behind.
-fn worked(f: &Fixture) -> (FakeBackend, sbxm::task::pipeline::Prepared) {
+fn worked(f: &Fixture) -> (FakeBackend, lathe::task::pipeline::Prepared) {
     let b = backend().with_exec_output_matching("claude", ok(CLAUDE_DONE));
     let b = b.with_exec_hook(play(
         &f.env.base_dir().join("tasks").join("issue-41"),
