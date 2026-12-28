@@ -170,10 +170,11 @@ fn a_comment_that_quotes_a_header_does_not_displace_the_review_before_it() {
 #[test]
 fn a_review_whose_risk_reason_names_a_path_with_a_line_break_is_found() {
     let [earlier, ..] = posted();
-    for path in [
-        "docs/secret\nnotes.md",
-        "docs/secret\r\nnotes.md",
-        "secret\rnotes",
+    // Each path, and how the posted comment spells it.
+    for (path, escaped) in [
+        ("docs/secret\nnotes.md", "docs/secret\\nnotes.md"),
+        ("docs/secret\r\nnotes.md", "docs/secret\\r\\nnotes.md"),
+        ("secret\rnotes", "secret\\rnotes"),
     ] {
         let (level, reasons) = floor(&[path.to_owned()], &built_in_rules());
         assert_eq!(level, Level::Medium, "{path:?}");
@@ -186,6 +187,9 @@ fn a_review_whose_risk_reason_names_a_path_with_a_line_break_is_found() {
                  **Why it matters:** y\n**Fix:** z\n"
             ),
         );
+        // Split on LF only: `lines()` would drop a raw carriage return at a line's end.
+        let bullet = format!("- `{escaped}` is a file named like a secret (at least medium)");
+        assert!(latest.split('\n').any(|line| line == bullet), "{latest:?}");
         assert!(found(&latest), "{latest:?}");
         let comments = [&earlier, &latest].map(|body| PrComment {
             author: "me".into(),
