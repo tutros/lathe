@@ -13,6 +13,8 @@ use std::sync::Mutex;
 
 use anyhow::{Context, Result, bail};
 
+use crate::posted;
+
 /// One event worth the user's attention.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Notification {
@@ -20,10 +22,20 @@ pub struct Notification {
     pub key: String,
     /// The event and its target: `PR #526 awaits your merge (medium)`.
     pub title: String,
-    /// One line of reason, then the next step sbxm names.
+    /// One line of reason, then the next step lathe names.
     pub body: String,
     /// What a click opens: the PR or issue URL, else the loop's log file as a `file:` URL.
     pub click: String,
+}
+
+impl Notification {
+    /// This notification with every command in its text named `lathe` (issue 4): whoever shows
+    /// one calls this first, since its reason and next step can quote a local hint.
+    pub fn posted(mut self) -> Self {
+        self.title = posted::commands(&self.title);
+        self.body = posted::commands(&self.body);
+        self
+    }
 }
 
 /// Shows a [`Notification`]; `out` takes a line where no toast can be shown.

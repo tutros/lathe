@@ -13,6 +13,7 @@ use anyhow::{Context, Result};
 
 use crate::commands::task_start::check_repo;
 use crate::github::{GitHubBackend, IssueRequest};
+use crate::posted;
 use crate::run::results::format_timestamp;
 use crate::task::queue::REPOSITORY;
 
@@ -22,7 +23,7 @@ pub const LABEL: &str = "loop-log";
 /// The longest comment text posted whole; GitHub refuses a comment over 65,536 characters.
 pub const COMMENT_MAX: usize = 65_000;
 
-const ISSUE_BODY: &str = "Logs of `sbxm task loop` runs, one comment per loop, until the next \
+const ISSUE_BODY: &str = "Logs of `lathe task loop` runs, one comment per loop, until the next \
                           retro reads and closes this issue (issue 463).";
 
 /// `<base>/.sbxm/loop-logs/<date>-<HHMMSS>-loop.md`, named by the loop's start in UTC.
@@ -103,7 +104,8 @@ pub fn post(
     let text = fs::read_to_string(log).with_context(|| format!("cannot read {}", log.display()))?;
     let start = format_timestamp(started_at);
     let heading = format!(
-        "Loop started {start}, stopped: {stop}. Local file: `{}`",
+        "Loop started {start}, stopped: {}. Local file: `{}`",
+        posted::commands(stop),
         log.display()
     );
     post_text(github, repo, &heading, &text, &start)

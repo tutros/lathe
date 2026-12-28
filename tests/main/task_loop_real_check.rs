@@ -703,7 +703,7 @@ fn a_low_risk_pr_held_for_its_real_check_notifies_once_per_head() {
     assert!(
         shown[0]
             .body
-            .contains("next: run it, then `sbxm task real-check --pr 103 --pass \"...\"`"),
+            .contains("next: run it, then `lathe task real-check --pr 103 --pass \"...\"`"),
         "{}",
         shown[0].body
     );

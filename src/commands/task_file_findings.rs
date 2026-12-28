@@ -466,7 +466,7 @@ fn file(
         view.scope = Some(scope);
     }
     let review_ref = match &task_id {
-        Some(id) => format!("sbxm task {id}: review.md"),
+        Some(id) => format!("lathe task {id}: review.md"),
         None => format!("sdlc/reviews/{posted_name}"),
     };
     let mut render = |finding: &Finding, ids: &BTreeMap<String, u32>| -> Result<String> {

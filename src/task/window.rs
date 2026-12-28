@@ -236,7 +236,8 @@ impl Notice<'_> {
                  keep it unarmed, or {GO_LABEL} to arm it now"
             ),
             click: pr.url.to_owned(),
-        };
+        }
+        .posted();
         if let Err(e) = self.notifier.show(&note, out) {
             writeln!(
                 warn,

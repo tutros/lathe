@@ -2831,7 +2831,7 @@ pub fn pr_comment(
     let mut body =
         unresolved.map_or_else(String::new, |text| defang_mentions(&format!("{text}\n")));
     body.push_str(&defang_mentions(&format!(
-        "`sbxm task finish` pushed {} commit(s) to {branch} for issue #{number}:\n\n",
+        "`lathe task finish` pushed {} commit(s) to {branch} for issue #{number}:\n\n",
         commits.len()
     )));
     let (mut cut, mut listed) = (0, 0);
@@ -2859,7 +2859,7 @@ pub fn pr_comment(
     }
     if cut > 0 {
         body.push_str(&format!(
-            "\n(sbxm cut {cut} commit subject(s) at {SUBJECT_CAP} characters.)\n"
+            "\n(lathe cut {cut} commit subject(s) at {SUBJECT_CAP} characters.)\n"
         ));
     }
     body.push_str(&format!("\nFixes #{number}\n"));
@@ -2893,7 +2893,7 @@ fn finish_continued(
     refuse_secret_findings(&open)?;
     let section = (!unresolved.is_empty()).then(|| {
         unresolved_text(
-            "sbxm doesn't make a PR it continues a draft, but this task left:",
+            "lathe doesn't make a PR it continues a draft, but this task left:",
             &unresolved,
             &open,
         )

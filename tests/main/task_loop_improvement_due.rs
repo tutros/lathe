@@ -760,7 +760,7 @@ fn task_loop_improvement_due_the_spec_embeds_the_task_facts_and_loop_log_rows_si
 
     let spec = fs::read_to_string(f.specs().join(spec_name("beta"))).unwrap();
     assert!(
-        spec.contains("`sbxm task facts --since 2026-11-16`"),
+        spec.contains("`lathe task facts --since 2026-11-16`"),
         "{spec}"
     );
     assert!(

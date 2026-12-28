@@ -1,6 +1,6 @@
 # Improvement review: {{slug}} ({{date}})
 
-Queued by `sbxm task loop` (decision 330(2) and (3), issue 715): 20 or more PRs merged since the newest improvement
+Queued by `lathe task loop` (decision 330(2) and (3), issue 715): 20 or more PRs merged since the newest improvement
 review, and `{{slug}}` is the area of `sdlc/reviews/areas.md` whose newest review is oldest.
 
 ## Task
@@ -22,7 +22,7 @@ the findings afterwards, filing each one as an issue or not.
 5. Tests that pin implementation details instead of behavior.
 6. Work done more often than needed (repeated reads, calls or scans), with its cost.
 7. Workflow friction the code could remove: patterns in how the work ran, such as PRs resolved side by side, repeated
-   review rounds, long waits or stops, that a change to sbxm would prevent. A kind 7 finding needs evidence from the run
+   review rounds, long waits or stops, that a change to lathe would prevent. A kind 7 finding needs evidence from the run
    data below (the rows, by task or issue) and from the code that causes it. It isn't limited to the area above: it is
    limited to the run data, and each finding names the code it would change.
 

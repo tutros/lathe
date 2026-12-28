@@ -973,6 +973,7 @@ impl Loop<'_> {
         out: &mut dyn Write,
         warn: &mut dyn Write,
     ) -> Result<()> {
+        let note = note.posted();
         let Some((notifier, shown)) = self.notify.as_mut() else {
             return Ok(());
         };

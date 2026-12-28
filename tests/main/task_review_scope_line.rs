@@ -160,10 +160,10 @@ fn a_review_without_a_scope_line_is_saved_with_sbxms() {
     assert_eq!(scope_lines(&saved), [format!("Scope: `{base}..{tip}`")]);
 }
 
-// The reviewer prompts (issue 565): sbxm writes the Scope line, so no prompt asks for it.
+// The reviewer prompts (issue 565): lathe writes the Scope line, so no prompt asks for it.
 
 #[test]
-fn no_reviewer_prompt_asks_for_a_scope_line_and_each_says_sbxm_writes_it() {
+fn no_reviewer_prompt_asks_for_a_scope_line_and_each_says_lathe_writes_it() {
     for role in [
         Role::Reviewer,
         Role::ReviewerPr,
@@ -176,8 +176,8 @@ fn no_reviewer_prompt_asks_for_a_scope_line_and_each_says_sbxm_writes_it() {
             "{role:?} prompt still asks for the Scope line"
         );
         assert!(
-            text.contains("sbxm writes the review's `Scope:` line itself"),
-            "{role:?} prompt doesn't say sbxm writes the Scope line"
+            text.contains("lathe writes the review's `Scope:` line itself"),
+            "{role:?} prompt doesn't say lathe writes the Scope line"
         );
     }
 }

@@ -52,6 +52,7 @@ mod main_stack;
 mod new_template;
 mod notify;
 mod pester_gate;
+mod posted_text;
 mod project_reserved_prefixes;
 mod renamed_review_header;
 mod renamed_statuses;
