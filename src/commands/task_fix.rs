@@ -217,7 +217,7 @@ fn run_unrecorded(
         )?,
         None => writeln!(
             out,
-            "PR #{number}: fixing {} must-fix finding(s) of the sbxm review of {}",
+            "PR #{number}: fixing {} must-fix finding(s) of the lathe review of {}",
             review.must_fix, review.commit
         )?,
     }

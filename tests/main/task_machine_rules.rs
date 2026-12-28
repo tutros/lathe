@@ -109,7 +109,7 @@ fn resume_of_a_task_whose_recorded_process_is_alive_is_refused_by_the_table() {
     assert_eq!(
         message(check_can_resume(&record, &ALIVE, None)),
         format!(
-            "task issue-7 is still running in sbxm process pid 1234 (started {}); wait for it to \
+            "task issue-7 is still running in lathe process pid 1234 (started {}); wait for it to \
              finish, or stop that process first",
             record.process.as_ref().unwrap().started_at
         )

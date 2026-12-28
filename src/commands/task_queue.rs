@@ -127,7 +127,7 @@ fn check(
             if jobs::opener(&config.base_dir, &repo, *pr).is_none() {
                 bail!(
                     "no task record of {repo} names PR #{pr} as its PR, live or archived, so \
-                     sbxm didn't open it and the loop would refuse the job; not queued"
+                     lathe didn't open it and the loop would refuse the job; not queued"
                 );
             }
             match github.pr(&repo, *pr)?.state {

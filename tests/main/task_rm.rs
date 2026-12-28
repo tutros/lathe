@@ -172,7 +172,7 @@ fn an_unreadable_record_is_still_removable_with_a_note() {
 }
 
 #[test]
-fn a_record_from_a_newer_sbxm_is_not_removed() {
+fn a_record_from_a_newer_lathe_is_not_removed() {
     let f = fixture();
     let (_b, prepared) = worked(&f);
     let path = prepared.meta.join("task.json");
@@ -183,7 +183,7 @@ fn a_record_from_a_newer_sbxm_is_not_removed() {
 
     let err = plan_removal(&f.env.base_dir(), "issue-41", &Probe).unwrap_err();
 
-    assert!(format!("{err:#}").contains("upgrade sbxm"), "{err:#}");
+    assert!(format!("{err:#}").contains("upgrade lathe"), "{err:#}");
 }
 
 #[test]

@@ -85,7 +85,7 @@ fn check_cloud_policy(report: &mut Report, settings: &Settings, backend: &dyn Sa
     match backend.located(Location::Cloud).cloud_policy_mode() {
         Ok(mode) if mode == "deny-all" => report.pass(format!("{WHAT} is deny-all")),
         Ok(mode) => report.fail(format!(
-            "{WHAT} is {mode}, not deny-all, so cloud sandboxes reach hosts sbxm never allowed; \
+            "{WHAT} is {mode}, not deny-all, so cloud sandboxes reach hosts lathe never allowed; \
              set it with `sbx --cloud policy init deny-all` (it applies to every cloud sandbox \
              of the account)"
         )),

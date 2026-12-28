@@ -8,10 +8,10 @@ use crate::task::config::{FILE_NAME, refuse_old_file};
 /// Valid as written for a Rust repo (the gates default applies, the reviewer
 /// differs from the worker). Models are ones verified on real `sbx`; the
 /// profile must exist in your profiles dir (spec §2).
-const STARTER: &str = r##"# How `sbxm task` works on this repo: a worker agent takes a GitHub issue, gates check
+const STARTER: &str = r##"# How `lathe task` works on this repo: a worker agent takes a GitHub issue, gates check
 # its change, an independent reviewer reads it, and a fix round follows for as long as the
 # round budget below allows (a gate failure spends a round too).
-# See what would run with: sbxm task gates --issue N --dry-run
+# See what would run with: lathe task gates --issue N --dry-run
 
 [worker]
 harness = "claude"             # claude | codex | antigravity
@@ -64,7 +64,7 @@ timeout = "20m"                # per command
 # medium = ["migrations/"]
 # high = ["src/auth/"]
 
-# How `sbxm task loop` waits out a harness's usage limit: usage_wait before each resume, and
+# How `lathe task loop` waits out a harness's usage limit: usage_wait before each resume, and
 # the loop stops once the waits in a row reach usage_wait_total.
 # [loop]
 # usage_wait = "30m"

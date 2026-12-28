@@ -1,4 +1,4 @@
-//! The clap types of the factory's commands, `run`, `task` and `status`, which `sbxm` and `lathe`
+//! The clap types of the factory's commands, `run`, `task` and `status`, which `lathe`
 //! both parse (issue 802).
 
 use std::path::PathBuf;
@@ -7,7 +7,7 @@ use clap::Subcommand;
 
 use crate::harness::Harness;
 
-/// The factory's commands. `sbxm` flattens them among its own; `lathe` has no others.
+/// The factory's commands. `lathe` has no others.
 #[derive(Debug, Subcommand)]
 pub enum FactoryCommand {
     /// Run comparisons between coding agents.
@@ -36,14 +36,14 @@ pub enum FactoryCommand {
     },
 }
 
-/// `sbxm run <config>` launches a comparison; `sbxm run init` writes a starter
+/// `lathe run <config>` launches a comparison; `lathe run init` writes a starter
 /// config. (A config file named `init` is written `./init`.)
 #[derive(Debug, clap::Args)]
 #[command(args_conflicts_with_subcommands = true, subcommand_negates_reqs = true)]
 pub struct RunArgs {
     #[command(subcommand)]
     pub command: Option<RunCommand>,
-    /// The run-config file (create one with `sbxm run init`).
+    /// The run-config file (create one with `lathe run init`).
     #[arg(required = true)]
     pub config: Option<PathBuf>,
     /// Run even when the drive of sbx's sandbox state has less than min_free_disk free.
@@ -64,7 +64,7 @@ pub enum RunCommand {
     },
     /// Print a saved run: status, answer and diff summary per contestant.
     Show {
-        /// The run id `sbxm run` printed, e.g. 2026-09-30-a1b2c3.
+        /// The run id `lathe run` printed, e.g. 2026-09-30-a1b2c3.
         run_id: String,
         /// Also print every full patch.
         #[arg(long)]
@@ -73,7 +73,7 @@ pub enum RunCommand {
     /// Score a saved run yourself: lays out each repeat's answers and diffs under blind labels
     /// with a scores.toml to fill in; --submit checks and saves it.
     Review {
-        /// The run id `sbxm run` printed, e.g. 2026-09-30-a1b2c3.
+        /// The run id `lathe run` printed, e.g. 2026-09-30-a1b2c3.
         run_id: String,
         /// Check every scores.toml and save the scores; replaces scores saved earlier.
         #[arg(long, conflicts_with = "restart")]
@@ -232,7 +232,7 @@ pub enum TaskCommand {
         #[arg(long)]
         no_wait: bool,
     },
-    /// Fix the must-fix findings of an open PR's latest sbxm review (by you, covering its head),
+    /// Fix the must-fix findings of an open PR's latest lathe review (by you, covering its head),
     /// or with --check-run a failed run of its head, in a sandbox, then gates and an in-task review; the result is pushed onto the PR's own branch
     /// as a fast-forward (never a force) and the review posted as the new head's.
     Fix {
@@ -268,7 +268,7 @@ pub enum TaskCommand {
     },
     /// Continue a task from its recorded stage, keeping its clone and commits: a failed or
     /// interrupted preparation, worker, review or fix round runs again, and the task goes on to
-    /// ready like `task review` (a `task fix` task on to its push). Refused while the sbxm process
+    /// ready like `task review` (a `task fix` task on to its push). Refused while the lathe process
     /// that recorded it is still running.
     #[command(group(clap::ArgGroup::new("resume_target").required(true).args(["issue", "spec", "pr"])))]
     Resume {
@@ -301,7 +301,7 @@ pub enum TaskCommand {
         /// refuse at once, naming its holder, instead of waiting for one.
         #[arg(long)]
         no_wait: bool,
-        /// Drop a cloud sandbox whose create was started but never heard back from (sbxm can't
+        /// Drop a cloud sandbox whose create was started but never heard back from (lathe can't
         /// tell whether it made it) from the task's record, touching nothing in the cloud, then
         /// resume; remove or keep that sandbox by hand first (decision 268).
         #[arg(long)]
@@ -462,7 +462,7 @@ pub enum TaskCommand {
         /// fix task's commits that were never pushed to its PR's branch.
         #[arg(long, conflicts_with = "merged")]
         force: bool,
-        /// Drop a cloud sandbox whose create was started but never heard back from (sbxm can't
+        /// Drop a cloud sandbox whose create was started but never heard back from (lathe can't
         /// tell whether it made it) from the task's record, touching nothing in the cloud for
         /// it, then remove the task; look at and remove that sandbox by hand (decision 268).
         #[arg(long)]
@@ -519,7 +519,7 @@ pub enum TaskCommand {
     /// Add one job to the loop's queue (<base_dir>/.sbxm/queue/, decision 309) after the checks
     /// the loop makes when it takes it: refused at once with the reason, writing nothing, when the
     /// loop would refuse it or the same job already waits or runs. Prints the file it wrote. To
-    /// list the queue use `sbxm status`; to remove a job delete its file.
+    /// list the queue use `lathe status`; to remove a job delete its file.
     Queue {
         #[command(subcommand)]
         job: QueueCommand,

@@ -43,7 +43,7 @@ fn the_helper_renames_only_lathes_commands() {
     );
     for kept in [
         "`sbxm config profiles-dir`",
-        "sbxm never forces a push",
+        "lathe never forces a push",
         "/opt/sbxm run",
         ".sbxm run",
         "sbxm-task-7-claude",

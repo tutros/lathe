@@ -1228,7 +1228,7 @@ pub fn read(path: &Path) -> Result<Record> {
     let schema = value["schema"].as_u64().unwrap_or(0);
     if schema > u64::from(SCHEMA) {
         bail!(
-            "{} has schema {schema}, newer than this sbxm understands ({SCHEMA}); upgrade sbxm",
+            "{} has schema {schema}, newer than this lathe understands ({SCHEMA}); upgrade lathe",
             path.display()
         );
     }

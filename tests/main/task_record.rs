@@ -571,7 +571,7 @@ fn a_newer_schema_is_refused_with_a_hint_to_upgrade() {
 
     let message = format!("{:#}", record::read(&path).unwrap_err());
 
-    assert!(message.contains("upgrade sbxm"), "{message}");
+    assert!(message.contains("upgrade lathe"), "{message}");
     assert!(message.contains("task.json"), "{message}");
 }
 

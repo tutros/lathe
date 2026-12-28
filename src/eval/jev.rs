@@ -873,7 +873,7 @@ pub fn build_kit(
     let validation = backend.validate_kit(&dir)?;
     if !validation.valid {
         bail!(
-            "the Jev evaluator's generated kit {} is invalid: {}; report this as an sbxm bug",
+            "the Jev evaluator's generated kit {} is invalid: {}; report this as a lathe bug",
             dir.display(),
             validation.error.as_deref().unwrap_or("no details from sbx")
         );

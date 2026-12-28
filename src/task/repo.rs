@@ -479,7 +479,7 @@ pub fn push_new(repo_git: &Path, branch: &str) -> Result<()> {
     refuse_missing_branch(repo_git, branch)?;
     let stderr = String::from_utf8_lossy(&out.stderr);
     if stderr.contains("stale info") {
-        bail!("{branch} appeared on the remote after sbxm checked it; nothing was pushed");
+        bail!("{branch} appeared on the remote after lathe checked it; nothing was pushed");
     }
     bail!(
         "cannot push {branch}; check `gh auth status` and your access to the repo: `git push` failed ({}): {}",
@@ -612,7 +612,7 @@ pub fn push_from(repo_git: &Path, branch: &str, from: &str) -> Result<()> {
     let stderr = String::from_utf8_lossy(&out.stderr);
     if stderr.contains("stale info") {
         bail!(
-            "{branch} moved on the remote after sbxm checked it (it is no longer at {from}); nothing was pushed"
+            "{branch} moved on the remote after lathe checked it (it is no longer at {from}); nothing was pushed"
         );
     }
     bail!(

@@ -166,7 +166,7 @@ pub fn not_removed(name: &str, error: &str) -> String {
 /// path.
 pub fn ambiguous_create(name: &str, then: &str) -> String {
     format!(
-        "cloud sandbox {name}'s create was started but sbxm never heard it return, so it can't \
+        "cloud sandbox {name}'s create was started but lathe never heard it return, so it can't \
          tell whether it made that sandbox or another caller did, and leaves it and every secret \
          scoped to it alone (its TTL deletes it only while it runs: a stopped one never expires \
          and stays until removed, and `sbxm doctor` lists stopped sbxm cloud sandboxes); look \

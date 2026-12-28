@@ -41,7 +41,7 @@ pub fn scores_template(
          # Fill in the values you can; a value left \"\" stays unscored (never counted as 0).\n\
          # Scoring can take several sittings: this file is only read when you run\n",
     );
-    let _ = writeln!(out, "#   sbxm run review {run_id} --submit");
+    let _ = writeln!(out, "#   lathe run review {run_id} --submit");
     for label in labels {
         let _ = writeln!(out, "\n[{label}]");
         for criterion in rubric {

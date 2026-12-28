@@ -96,7 +96,7 @@ pub fn fix_task_for_head(base_dir: &Path, pr: u32, github: &dyn GitHubBackend) -
     }
     bail!(
         "PR #{pr}'s head is now {}, and no fix task was made for it: {list} {} made for an older \
-         head, and sbxm doesn't move a task onto a new head; remove {} with `sbxm task rm --pr \
+         head, and lathe doesn't move a task onto a new head; remove {} with `sbxm task rm --pr \
          {pr}`, then fix the new head with `sbxm task fix --pr {pr}`",
         heads.join(", "),
         if fixes.len() == 1 { "was" } else { "were" },
@@ -154,7 +154,7 @@ pub fn check_can_resume_with(
         && let Some(process) = &task.process
     {
         bail!(
-            "task {id} is still running in sbxm process pid {} (started {}); wait for it to \
+            "task {id} is still running in lathe process pid {} (started {}); wait for it to \
              finish, or stop that process first",
             process.pid,
             process.started_at

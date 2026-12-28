@@ -1129,7 +1129,7 @@ impl Loop<'_> {
             return Err(Ended::new(
                 Outcome::Refused,
                 format!(
-                    "no task record of {} names PR #{pr} as its PR, live or archived, so sbxm \
+                    "no task record of {} names PR #{pr} as its PR, live or archived, so lathe \
                      didn't open it; run `sbxm task {command} --pr {pr}` by hand instead",
                     self.repo
                 ),

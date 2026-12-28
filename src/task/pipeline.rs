@@ -1297,7 +1297,7 @@ pub fn validate_spec_file(source_path: &Path) -> Result<String> {
         .file_type();
     if kind.is_symlink() {
         bail!(
-            "{} is a link; give sbxm the file itself, not a link to it",
+            "{} is a link; give lathe the file itself, not a link to it",
             source_path.display()
         );
     }
@@ -1480,7 +1480,7 @@ fn fix_startable(base_dir: &Path, id: &str, pr: &PrInfo) -> Result<(u32, String)
     }
     if !repo::valid_ref_name(&pr.head_ref) {
         bail!(
-            "PR #{}'s branch {:?} isn't a usable branch name, so sbxm can't push to it",
+            "PR #{}'s branch {:?} isn't a usable branch name, so lathe can't push to it",
             pr.number,
             pr.head_ref
         );
@@ -1702,7 +1702,7 @@ fn prepare_source_with(
             // The agent's `git add -A` must not pick up sbxm's own files.
             let info = workspace.join(".git").join("info");
             fs::create_dir_all(&info)?;
-            fs::write(info.join("exclude"), format!("# sbxm\n{AGENT_DIR}/\n"))?;
+            fs::write(info.join("exclude"), format!("# lathe\n{AGENT_DIR}/\n"))?;
             let mut files = vec![
                 (source_file, text.as_bytes()),
                 ("prompt.md", prompt.as_bytes()),
@@ -2532,7 +2532,7 @@ fn check_config_drift(
         // profile's settings.
         let version = env!("CARGO_PKG_VERSION");
         if record.sbxm_version != version {
-            changes.push(format!("sbxm {} -> {version}", record.sbxm_version));
+            changes.push(format!("lathe {} -> {version}", record.sbxm_version));
         }
         let recorded_harness = record.worker.as_ref().map(|w| w.harness.as_str());
         if let Some(was) = recorded_harness.filter(|was| *was != harness.as_str()) {
@@ -2887,7 +2887,7 @@ const CLONE_SCRIPT: &str = concat!(
     "git -C \"$2\" config user.name \"$4\"; ",
     "git -C \"$2\" config user.email \"$5\"; ",
     "mkdir -p \"$2/.git/info\"; ",
-    "printf '# sbxm\\n.sbxm-task/\\n' >> \"$2/.git/info/exclude\"; ",
+    "printf '# lathe\\n.sbxm-task/\\n' >> \"$2/.git/info/exclude\"; ",
     "if [ -n \"$6\" ]; then git -C \"$2\" checkout --quiet --detach \"$6\"; fi",
 );
 
@@ -2953,7 +2953,7 @@ fn seed_cloud_clone(
     let home = reported.trim_end_matches(['\n', '\r']);
     if !home.starts_with('/') || home.chars().any(|c| c.is_control() || c.is_whitespace()) {
         bail!(
-            "{sandbox} reports HOME as {home:?}, which isn't an absolute path; sbxm can't place \
+            "{sandbox} reports HOME as {home:?}, which isn't an absolute path; lathe can't place \
              the task's clone there"
         );
     }
@@ -3990,7 +3990,7 @@ pub fn check_can_review(task: &Record, probe: &dyn ProcessProbe) -> Result<()> {
             bail!("gates are running for task {id}, or were interrupted; see `{status_hint}`")
         }
         (Stage::Reviewing, _) => bail!(
-            "task {id} is already being reviewed or has been (stage reviewing); if the sbxm \
+            "task {id} is already being reviewed or has been (stage reviewing); if the lathe \
              process that ran it is gone, continue it with `{resume}`, or see `{status_hint}`"
         ),
         (Stage::Held, _) => bail!(
@@ -4590,7 +4590,7 @@ pub fn check_can_review_pr(task: &Record, probe: &dyn ProcessProbe) -> Result<()
     }
     match (task.stage, task.status) {
         (stage @ (Stage::Gating | Stage::Reviewing), Status::Running) => bail!(
-            "task {id} is {} by an sbxm process that is still running; wait for it, or see \
+            "task {id} is {} by a lathe process that is still running; wait for it, or see \
              `sbxm task status --pr {number}`",
             match stage {
                 Stage::Gating => "running its gates",
@@ -6024,7 +6024,7 @@ fn open_review_workspace(
     repo::clean_checkout_existing(&repo_git, &branch, clone)?;
     let info = clone.join(".git").join("info");
     fs::create_dir_all(&info)?;
-    fs::write(info.join("exclude"), format!("# sbxm\n{AGENT_DIR}/\n"))?;
+    fs::write(info.join("exclude"), format!("# lathe\n{AGENT_DIR}/\n"))?;
     let files = review_files(env, prepared, round, earlier)?;
     // The checkout is the worker's committed tree, so `.sbxm-task` may be a link it planted.
     let agent_files: Vec<(&str, &[u8])> = files

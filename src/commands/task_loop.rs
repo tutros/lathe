@@ -406,9 +406,9 @@ impl PhaseEnd {
         };
         match read {
             outcome::Read::Outcome(o) => Self::Outcome(o),
-            outcome::Read::Missing => {
-                Self::Missing(format!("the task's child sbxm {exit} and wrote no outcome"))
-            }
+            outcome::Read::Missing => Self::Missing(format!(
+                "the task's child lathe {exit} and wrote no outcome"
+            )),
             outcome::Read::Unreadable { text, why } => Self::Unreadable { text, why },
         }
         .masked()

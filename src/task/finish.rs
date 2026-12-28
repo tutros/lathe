@@ -66,7 +66,7 @@ impl RemovalPlan {
         lines.extend(self.folders.iter().map(|f| format!("  {}", f.display())));
         if let Some(name) = &self.forget {
             lines.push(format!(
-                "  note: cloud sandbox {name}, whose create sbxm never heard return, is only \
+                "  note: cloud sandbox {name}, whose create lathe never heard return, is only \
                  dropped from task.json, not removed; look with `sbx --cloud ls`"
             ));
         }
@@ -2020,7 +2020,7 @@ fn branch_on_origin(
         }
         Some(head) => bail!(
             "branch {branch} is on origin at {head}, not at task {id}'s tip {tip}; nothing was \
-             pushed or posted, and sbxm never moves a branch it didn't push; make origin's \
+             pushed or posted, and lathe never moves a branch it didn't push; make origin's \
              {branch} the task's tip (or delete it), then run `sbxm task finish {retry}` again"
         ),
     }
@@ -2632,7 +2632,7 @@ pub fn finish_fix(
         Some(head) if head == continued.base => {
             repo::push_from(&repo_git, branch, &continued.base).with_context(|| {
                 format!(
-                    "PR #{pr}'s branch {branch} wasn't updated (sbxm never forces a push; it may \
+                    "PR #{pr}'s branch {branch} wasn't updated (lathe never forces a push; it may \
                      have moved while the task ran); {}; {again}",
                     kept_in(&prepared, branch)
                 )
@@ -2903,7 +2903,7 @@ fn finish_continued(
     let pushed = match repo::remote_branch_head(repo_git, branch)? {
         None => bail!(
             "PR #{pr}'s branch {branch} isn't on the remote any more (deleted, or the PR merged?); \
-             sbxm never forces a push, so check PR #{pr}, then push the task's commits from its \
+             lathe never forces a push, so check PR #{pr}, then push the task's commits from its \
              repo.git yourself or start the task again with `sbxm task start --restart --issue {}`",
             task.number
         ),
@@ -2911,7 +2911,7 @@ fn finish_continued(
         Some(head) if head == continued.base => false,
         Some(head) => bail!(
             "PR #{pr}'s branch {branch} moved on the remote (it is at {head}, the task started at \
-             {}); sbxm never forces a push, so start the task again from the new head with \
+             {}); lathe never forces a push, so start the task again from the new head with \
              `sbxm task start --restart --issue {}`",
             continued.base,
             task.number
@@ -2921,7 +2921,7 @@ fn finish_continued(
     if !pushed {
         repo::push_from(repo_git, branch, &continued.base).with_context(|| {
             format!(
-                "PR #{pr}'s branch {branch} wasn't updated; sbxm never forces a push, so check \
+                "PR #{pr}'s branch {branch} wasn't updated; lathe never forces a push, so check \
                  PR #{pr} and, if someone else pushed, start the task again from the new head \
                  with `sbxm task start --restart --issue {}`",
                 task.number

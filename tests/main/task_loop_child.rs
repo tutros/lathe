@@ -518,7 +518,7 @@ fn a_killed_child_is_counted_as_interrupted_and_resumed_once() {
     assert_eq!(run.children, [RUN, RESUME]);
     assert!(
         run.out.contains(
-            "stopped (the task's child sbxm was killed and wrote no outcome); resuming it once"
+            "stopped (the task's child lathe was killed and wrote no outcome); resuming it once"
         ),
         "{}",
         run.out
@@ -574,7 +574,7 @@ fn a_child_that_writes_no_outcome_before_any_record_is_interrupted_quoting_its_e
     assert_eq!(run.children, [RUN, RUN]);
     assert!(
         run.out.contains(
-            "stopped (the task's child sbxm exited with code 1 and wrote no outcome (it said: no \
+            "stopped (the task's child lathe exited with code 1 and wrote no outcome (it said: no \
              such issue)); resuming it once"
         ),
         "{}",

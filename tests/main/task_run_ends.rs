@@ -259,7 +259,7 @@ fn a_task_another_live_process_works_on_is_refused_and_keeps_its_process() {
 
     let message = format!("{:#}", result.unwrap_err());
     assert!(
-        message.contains("still running in sbxm process pid 1"),
+        message.contains("still running in lathe process pid 1"),
         "{message}"
     );
     assert!(backend.execs().is_empty());
