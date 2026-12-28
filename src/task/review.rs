@@ -138,7 +138,7 @@ pub(crate) fn published_risk(section: &str) -> (String, Option<String>) {
 pub fn pr_comment(number: u32, risk_section: &str, review: &str) -> String {
     let (risk_section, _) = risk::cap_section(&defang_mentions(risk_section.trim_end()));
     titled_comment(
-        &format!("sbxm review of PR #{number}"),
+        &format!("lathe review of PR #{number}"),
         &risk_section,
         review,
     )
@@ -342,8 +342,8 @@ pub fn review_pr_command(
 /// the [`published_risk`] text, byte for byte the one the PR description opens with.
 pub fn in_task_pr_comment(issue: u32, commit: &str, risk_section: &str, review: &str) -> String {
     let title = format!(
-        "sbxm in-task review of issue #{issue}'s task, at commit {commit} (this PR's head when \
-         `sbxm task finish` opened it); it counts as the review of that commit"
+        "lathe in-task review of issue #{issue}'s task, at commit {commit} (this PR's head when \
+         `lathe task finish` opened it); it counts as the review of that commit"
     );
     titled_comment(&title, &published_risk(risk_section).0, review)
 }
@@ -352,7 +352,7 @@ pub fn in_task_pr_comment(issue: u32, commit: &str, risk_section: &str, review: 
 /// the task instead of an issue.
 pub fn in_task_spec_pr_comment(id: &str, commit: &str, risk_section: &str, review: &str) -> String {
     let title = format!(
-        "sbxm in-task review of spec task {id}, at commit {commit} (this PR's head when `sbxm \
+        "lathe in-task review of spec task {id}, at commit {commit} (this PR's head when `lathe \
          task finish` opened it); it counts as the review of that commit"
     );
     titled_comment(&title, &published_risk(risk_section).0, review)
@@ -364,8 +364,8 @@ pub fn in_task_spec_pr_comment(id: &str, commit: &str, risk_section: &str, revie
 /// [`in_task_pr_comment`].
 pub fn in_task_fix_comment(pr: u32, commit: &str, risk_section: &str, review: &str) -> String {
     let title = format!(
-        "sbxm in-task review of PR #{pr}'s fix task, at commit {commit} (this PR's head once \
-         `sbxm task fix` pushed it); it counts as the review of that commit"
+        "lathe in-task review of PR #{pr}'s fix task, at commit {commit} (this PR's head once \
+         `lathe task fix` pushed it); it counts as the review of that commit"
     );
     titled_comment(&title, &published_risk(risk_section).0, review)
 }

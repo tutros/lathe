@@ -53,6 +53,7 @@ mod new_template;
 mod notify;
 mod pester_gate;
 mod project_reserved_prefixes;
+mod renamed_review_header;
 mod renamed_statuses;
 mod review_not_run;
 mod review_out_of_reach;

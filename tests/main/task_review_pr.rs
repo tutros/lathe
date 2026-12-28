@@ -1115,7 +1115,7 @@ fn the_comment_names_the_pr_and_keeps_the_review() {
         "",
         "Reviewer: codex (m)\n\nMust-fix findings: 0\n\nAll good.\n",
     );
-    assert!(text.starts_with("sbxm review of PR #7"), "{text}");
+    assert!(text.starts_with("lathe review of PR #7"), "{text}");
     assert!(text.contains("All good."), "{text}");
 }
 
@@ -1128,7 +1128,7 @@ fn the_risk_section_opens_the_comment() {
         "Reviewer: codex (m)\n\nMust-fix findings: 0\n\nAll good.\n",
     );
     assert!(text.starts_with("## Risk: \u{1f7e1} medium\n"), "{text}");
-    let risk_end = text.find("sbxm review of PR #7").expect(&text);
+    let risk_end = text.find("lathe review of PR #7").expect(&text);
     assert!(
         text[..risk_end].contains("a behavior change in one area"),
         "{text}"
@@ -1278,7 +1278,7 @@ fn the_posted_comment_opens_with_the_risk_section() {
         comment.starts_with("## Risk: \u{1f7e1} medium\n"),
         "{comment}"
     );
-    let risk_end = comment.find("sbxm review of PR #7").expect(&comment);
+    let risk_end = comment.find("lathe review of PR #7").expect(&comment);
     assert!(
         comment[..risk_end].contains("a behavior change in one area"),
         "{comment}"

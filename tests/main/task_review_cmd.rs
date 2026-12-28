@@ -837,7 +837,7 @@ pub(crate) fn pr_github_at(head: &str) -> FakeGitHub {
 fn pr_github_unposted_at(head: &str) -> FakeGitHub {
     let mut pr = pr_info();
     pr.head_oid = head.to_owned();
-    pr.body = format!("sbxm in-task review of issue #4's task, at commit {head}\n");
+    pr.body = format!("lathe in-task review of issue #4's task, at commit {head}\n");
     FakeGitHub::default()
         .with_default_branch("main")
         .with_pr(pr)

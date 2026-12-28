@@ -1283,7 +1283,7 @@ fn the_real_fix_step_runs_task_fix_on_that_pr() {
         .fix_pr(101, &mut Vec::new(), &mut Vec::new())
         .unwrap_err();
 
-    // `task fix --pr 101` refused it: there is no sbxm review on the PR to start from.
+    // `task fix --pr 101` refused it: there is no lathe review on the PR to start from.
     assert!(format!("{e:#}").contains("PR #101"), "{e:#}");
     assert!(gh.calls().contains(&GhCall::Pr(REPO.into(), 101)));
 }

@@ -1,5 +1,5 @@
 //! `sbxm task fix --pr N` (issue 313): which review of a pull request its worker fixes. The
-//! latest comment by the authenticated `gh` user that carries sbxm's review header counts; any
+//! latest comment by the authenticated `gh` user that carries lathe's review header counts; any
 //! other comment is never read into a prompt. Its `Scope:` range must end at the PR's head, and
 //! only its must-fix findings are the worker's input. With `--check-run` (issue 448, decision 300)
 //! a failed run of the PR's head is the work instead, and its trimmed log the worker's input.
@@ -27,10 +27,10 @@ pub struct ReviewToFix {
 /// The first line of a comment `task review --pr` posts, and the start of the one `task finish`
 /// and `task fix` post (see [`super::review::pr_comment`], [`super::review::in_task_pr_comment`]).
 fn has_review_header(body: &str, number: u32) -> bool {
-    let own = format!("sbxm review of PR #{number}");
+    let own = format!("lathe review of PR #{number}");
     findings::lines_of(body)
         .iter()
-        .any(|line| *line == own || line.starts_with("sbxm in-task review of "))
+        .any(|line| *line == own || line.starts_with("lathe in-task review of "))
 }
 
 /// The `Must-fix findings: <n>` count anywhere in the comment (it follows the header there).
@@ -42,7 +42,7 @@ fn stated_must_fix(body: &str) -> Option<u32> {
     })
 }
 
-/// Only an open PR from a branch of this repo has a branch sbxm may push to.
+/// Only an open PR from a branch of this repo has a branch lathe may push to.
 pub fn check_fixable(pr: &PrInfo, repo: &str, base: Option<&str>) -> Result<()> {
     let number = pr.number;
     match pr.state {
@@ -57,7 +57,7 @@ pub fn check_fixable(pr: &PrInfo, repo: &str, base: Option<&str>) -> Result<()> 
             pr.head_repo.as_str()
         };
         bail!(
-            "PR #{number} comes from a fork ({fork}); sbxm can push only to this repo's own \
+            "PR #{number} comes from a fork ({fork}); lathe can push only to this repo's own \
              branches; `{}` still works",
             review_pr_command(number, repo, base, false)
         );
@@ -66,7 +66,7 @@ pub fn check_fixable(pr: &PrInfo, repo: &str, base: Option<&str>) -> Result<()> 
 }
 
 /// The review of `pr` to fix, from its `comments` (oldest first) and the authenticated `user`:
-/// refused, with the reason and the command that helps, for a PR sbxm can't push to, no review by
+/// refused, with the reason and the command that helps, for a PR lathe can't push to, no review by
 /// `user`, a review of an older head, or one with nothing to fix. `base` only goes into the
 /// `task review --pr` command a refusal names.
 pub fn review_to_fix(
@@ -87,19 +87,19 @@ pub fn review_to_fix(
         .rev()
         .find(|c| c.author == user && has_review_header(&c.body, number))
     else {
-        bail!("PR #{number} has no sbxm review by {user}; run `{review_again}` first");
+        bail!("PR #{number} has no lathe review by {user}; run `{review_again}` first");
     };
     let parsed = findings::parse(&latest.body);
     let Some(covered) = parsed.head_sha.as_deref() else {
         bail!(
-            "the latest sbxm review of PR #{number} has no `Scope:` range, so which commit it \
+            "the latest lathe review of PR #{number} has no `Scope:` range, so which commit it \
              covers is unknown; review the head again with `{review_head_again}`"
         );
     };
     let covered = covered.to_ascii_lowercase();
     if !pr.head_oid.to_ascii_lowercase().starts_with(&covered) {
         bail!(
-            "the latest sbxm review covers {covered}, but PR #{number}'s head is now {}; review \
+            "the latest lathe review covers {covered}, but PR #{number}'s head is now {}; review \
              the new head first with `{review_again}`",
             pr.head_oid
         );
@@ -110,7 +110,7 @@ pub fn review_to_fix(
     // GitHub, or one whose stated count isn't what was read, is refused, never used in part.
     if lines.iter().any(|line| line.starts_with(CUT_NOTE_START)) {
         bail!(
-            "the latest sbxm review of PR #{number} (commit {commit}) was cut to fit a GitHub \
+            "the latest lathe review of PR #{number} (commit {commit}) was cut to fit a GitHub \
              comment, so not all of its must-fix findings are on the PR; review the head again \
              with `{review_head_again}`"
         );
@@ -123,14 +123,14 @@ pub fn review_to_fix(
         .collect();
     let Some(stated) = stated_must_fix(&latest.body) else {
         bail!(
-            "the latest sbxm review of PR #{number} (commit {commit}) has no `Must-fix findings: \
+            "the latest lathe review of PR #{number} (commit {commit}) has no `Must-fix findings: \
              <n>` line, so whether all its must-fix findings were read can't be told; review the \
              head again with `{review_head_again}`"
         );
     };
     if stated == 0 && must_fix.is_empty() && !pr.base_moved {
         bail!(
-            "the latest sbxm review of PR #{number} (commit {commit}) has no must-fix findings, \
+            "the latest lathe review of PR #{number} (commit {commit}) has no must-fix findings, \
              so there is nothing to fix; file its other findings with `sbxm task file-findings`"
         );
     }
@@ -140,13 +140,13 @@ pub fn review_to_fix(
             n => n.to_string(),
         };
         bail!(
-            "the latest sbxm review of PR #{number} (commit {commit}) says it has {stated} \
+            "the latest lathe review of PR #{number} (commit {commit}) says it has {stated} \
              must-fix finding(s), but {read} could be read (each needs a `### M-1 - <title>` \
              heading under `## Must fix`); review the head again with `{review_head_again}`"
         );
     }
     let mut text = format!(
-        "# The must-fix findings of the sbxm review of PR #{number}\n\n\
+        "# The must-fix findings of the lathe review of PR #{number}\n\n\
          Pull request #{number}: {}\nBranch: {}\nReviewed commit: {commit}\n",
         pr.title, pr.head_ref
     );

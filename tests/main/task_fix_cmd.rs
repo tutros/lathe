@@ -326,11 +326,11 @@ fn one_must_fix_is_fixed_gated_reviewed_and_pushed_and_the_pr_gets_a_review_of_t
     };
     assert!(
         body.contains(&format!(
-            "sbxm in-task review of PR #7's fix task, at commit {tip}"
+            "lathe in-task review of PR #7's fix task, at commit {tip}"
         )),
         "{body}"
     );
-    // That comment is the user's sbxm review of the new head, so it counts as the PR's review.
+    // That comment is the user's lathe review of the new head, so it counts as the PR's review.
     let review_of_tip = PrComment {
         author: "tutros".into(),
         body: body.replace("aaaaaaa..bbbbbbb", &format!("{}..{tip}", &head[..7])),
@@ -341,7 +341,7 @@ fn one_must_fix_is_fixed_gated_reviewed_and_pushed_and_the_pr_gets_a_review_of_t
     );
     assert!(
         message.contains(&format!(
-            "the latest sbxm review of PR #7 (commit {tip}) has no must-fix findings"
+            "the latest lathe review of PR #7 (commit {tip}) has no must-fix findings"
         )),
         "{message}"
     );
@@ -354,7 +354,7 @@ fn a_review_with_no_must_fix_is_refused_before_any_write() {
     let message = refused(&f, &github(pr7(&head), vec![posted_by("tutros", &head, 0)]));
     assert!(
         message.contains(&format!(
-            "the latest sbxm review of PR #7 (commit {head}) has no must-fix findings, so there \
+            "the latest lathe review of PR #7 (commit {head}) has no must-fix findings, so there \
              is nothing to fix; file its other findings with `sbxm task file-findings`"
         )),
         "{message}"
@@ -372,7 +372,7 @@ fn a_head_that_moved_by_one_commit_after_the_review_is_refused_at_the_start() {
     );
     assert!(
         message.contains(&format!(
-            "the latest sbxm review covers {reviewed}, but PR #7's head is now {head}; review \
+            "the latest lathe review covers {reviewed}, but PR #7's head is now {head}; review \
              the new head first with `sbxm task review --pr 7 --repo o/r`"
         )),
         "{message}"
@@ -444,7 +444,7 @@ fn a_review_with_the_header_posted_by_someone_else_is_ignored() {
     );
     assert!(
         message.contains(
-            "PR #7 has no sbxm review by tutros; run `sbxm task review --pr 7 --repo o/r` first"
+            "PR #7 has no lathe review by tutros; run `sbxm task review --pr 7 --repo o/r` first"
         ),
         "{message}"
     );
@@ -457,7 +457,7 @@ fn a_pr_with_no_sbxm_review_is_refused() {
     let message = refused(&f, &github(pr7(&head), vec![]));
     assert!(
         message.contains(
-            "PR #7 has no sbxm review by tutros; run `sbxm task review --pr 7 --repo o/r` first"
+            "PR #7 has no lathe review by tutros; run `sbxm task review --pr 7 --repo o/r` first"
         ),
         "{message}"
     );
@@ -474,7 +474,7 @@ fn a_fork_pr_is_refused_before_its_comments_are_read() {
     let message = refused(&f, &github);
     assert!(
         message.contains(
-            "PR #7 comes from a fork (someone/r); sbxm can push only to this repo's own \
+            "PR #7 comes from a fork (someone/r); lathe can push only to this repo's own \
              branches; `sbxm task review --pr 7 --repo o/r` still works"
         ),
         "{message}"

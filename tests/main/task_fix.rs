@@ -176,7 +176,7 @@ fn a_ready_fix_task_is_pushed_as_a_fast_forward_and_its_review_posted_as_the_new
     assert_eq!(repo, "o/r");
     assert!(
         body.contains(&format!(
-            "sbxm in-task review of PR #7's fix task, at commit {tip}"
+            "lathe in-task review of PR #7's fix task, at commit {tip}"
         )),
         "{body}"
     );
@@ -265,7 +265,7 @@ fn a_fix_task_for_a_head_that_moved_before_the_fetch_is_refused_and_leaves_nothi
 
     assert!(
         message.contains(&format!(
-            "the latest sbxm review covers {}, but PR #7's head is now {moved}; review the new \
+            "the latest lathe review covers {}, but PR #7's head is now {moved}; review the new \
              head first with `sbxm task review --pr 7 --repo o/r --base main`",
             pr.head_oid
         )),

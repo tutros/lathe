@@ -1024,7 +1024,7 @@ fn a_ready_task_posts_its_in_task_review_on_the_new_pr_naming_the_reviewed_commi
     // issue: both come from task.json, so they always agree).
     assert!(body.starts_with("## Risk: \u{1f534} high\n"), "{body}");
     assert_eq!(
-        risk_part(&body, "sbxm"),
+        risk_part(&body, "lathe"),
         risk_part(&request.body, "Fixes #41")
     );
     assert!(body.contains(&commit), "{body}");
@@ -1057,7 +1057,7 @@ fn a_draft_pr_gets_the_failing_in_task_review_posted_the_same_way() {
     assert!(body.starts_with("## Risk: \u{1f534} high\n"), "{body}");
     // The draft's must-fix reason is in both risk sections alike.
     assert_eq!(
-        risk_part(&body, "sbxm"),
+        risk_part(&body, "lathe"),
         risk_part(&request.body, "Fixes #41")
     );
     assert!(body.contains("2 must-fix finding(s) left"), "{body}");
@@ -1081,7 +1081,7 @@ fn risk_sections_with(reason: &str) -> String {
     run(&f, &github).unwrap();
 
     let (request, _, body) = pr_and_comment(&github);
-    let in_comment = risk_part(&body, "sbxm in-task review");
+    let in_comment = risk_part(&body, "lathe in-task review");
     let in_description = risk_part(&request.body, "Fixes #41");
     assert_eq!(in_comment, in_description);
     in_description.to_owned()

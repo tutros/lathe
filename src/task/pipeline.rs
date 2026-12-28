@@ -1648,7 +1648,7 @@ fn prepare_source_with(
             && start != expected
         {
             bail!(
-                "the latest sbxm review covers {expected}, but PR #{number}'s head is now \
+                "the latest lathe review covers {expected}, but PR #{number}'s head is now \
                  {start}; review the new head first with `{}`",
                 review::review_pr_command(number, ctx.repo, Some(ctx.base_branch), false)
             );
