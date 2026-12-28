@@ -50,8 +50,8 @@ script-test:
 # Everything that must pass before a commit.
 check:
     cargo fmt --all --check
-    cargo clippy --all-targets -- -D warnings
-    cargo test
+    cargo clippy --locked --all-targets -- -D warnings
+    cargo test --locked
     just script-test
 
 # Run the tests against the real sbx (needs `sbx login` and a base dir not on C:).
@@ -61,6 +61,10 @@ real-test base_dir='H:\sbxm-it':
 # Run the tests against the real Docker Cloud Sandboxes. Costs money; needs `sbx` logged in to the cloud (see tests/real_sbx_cloud.rs).
 real-test-cloud base_dir='H:\sbxm-it':
     $env:SBXM_REAL_CLOUD = '1'; $env:SBXM_REAL_BASE_DIR = '{{base_dir}}'; cargo test --no-fail-fast --test real_sbx_cloud -- --ignored
+
+# Copy profiles/* into the profiles_dir sbxm reads (needs `sbxm` on PATH). Adds and overwrites files, removes none.
+deploy-profiles:
+    $ErrorActionPreference = 'Stop'; $dir = sbxm config profiles-dir; if ($LASTEXITCODE -ne 0 -or -not $dir) { throw 'sbxm config profiles-dir failed; nothing was copied' }; New-Item -ItemType Directory -Force $dir | Out-Null; Copy-Item -Path profiles/* -Destination $dir -Recurse -Force; Write-Host "Copied profiles to $dir"
 
 # Install `lathe` on your PATH from this checkout.
 install:

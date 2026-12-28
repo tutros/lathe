@@ -19,7 +19,8 @@ allow = [
   "cdn.powershellgallery.com",    # Install-Module Pester (package download)
   "cdn.pyke.io",                  # ort-sys fetches ONNX Runtime at build time (fastembed; sha256-pinned in the crate)
   # sbxm, a git dependency pinned to a commit (sbxm decision 376). Only this profile allows it, and
-  # lathe gives its sandboxes no GitHub login: an agent here can read all of github.com.
+  # lathe gives its sandboxes no GitHub login: an agent here can read all of github.com,
+  # and a misled one could send data out with a login someone else planted (accepted in the milestone 7 plan).
   "github.com:443",
 ]
 deny = []

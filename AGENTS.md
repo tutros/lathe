@@ -9,7 +9,7 @@ lathe is the software factory split out of `tutros/sbxm` (its milestone 7, sbxm'
 
 ## Workflow
 
-The repo is `tutros/lathe` on GitHub (public, `MIT OR Apache-2.0`, branch `main`). Every change, docs included, goes to a branch and a PR, an independent reviewer runs on it, and the user merges; never push to `main`. Close issues from fix commits with `Fixes #n`.
+The repo is `tutros/lathe` on GitHub (public, `MIT OR Apache-2.0`, branch `main`). Every change, docs included, goes to a branch and a PR, an independent reviewer runs on it, and the user merges; never push to `main`. The exception is auto-merge: GitHub merges a low-risk PR whose latest review covered its head commit with 0 must-fix, armed with `--match-head-commit` and disarmed before any later push (sbxm's decisions 266 and 280); the loop's trial for medium-risk PRs is in `docs/workflow.md`. A commit pushed after a PR's last review gets a narrow re-review or is named in the PR as unreviewed (sbxm's decisions 251 and 289). Close issues from fix commits with `Fixes #n`.
 
 Each SDLC phase has a project skill in `.claude/skills/`: `sdlc-planning`, `sdlc-implementation` (test first, smallest change, commit after every green step), `sdlc-code-review`, `sdlc-issue-flow` and `sdlc-retro`.
 

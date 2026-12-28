@@ -23,8 +23,8 @@ with only warns) and a running Docker Desktop, which builds sbxm's kits on your 
    For interactive Antigravity you can sign in inside the sandbox instead: `antigravity_auth = "login"` in
    `config.toml` (see "Antigravity, interactive" below); `lathe run` and `lathe task` still need `google`, and
    login mode refuses while `google` is stored globally, since `sbx` would inject it into the sandbox anyway.
-6. `just deploy-profiles` copies the repo's `profiles/*` into the folder `sbxm config profiles-dir` reports. It replaces
-   whole profiles, so deploy from an up-to-date `main`: a profile change that is still on an open PR is lost if you
+6. `just deploy-profiles` copies the repo's `profiles/*` into the folder `sbxm config profiles-dir` reports. It
+   overwrites the files there, so deploy from an up-to-date `main`: a profile change that is still on an open PR is lost if you
    deploy from another branch.
 
 ### Kits and the cloud
