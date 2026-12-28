@@ -164,7 +164,7 @@ fn copy_out(
     let id = id.ok_or("the run named no session")?;
     if !is_session_id(id) {
         return Err(format!(
-            "the run's session id {id:?} isn't one sbxm passes on"
+            "the run's session id {id:?} isn't one lathe passes on"
         ));
     }
     let clone = prepared.sandbox_clone().to_string_lossy().into_owned();
@@ -228,7 +228,7 @@ fn put_back(
         .ok_or("no session of the worker was kept")?;
     if !is_session_id(&id) {
         return Err(format!(
-            "the kept session id {id:?} isn't one sbxm passes on"
+            "the kept session id {id:?} isn't one lathe passes on"
         ));
     }
     let kept_at = prepared.meta.join(FILE);

@@ -1,4 +1,4 @@
-//! The `cargo test` gate in this repo's `sbxm-task.toml` (issue 619): it streams a line per test
+//! The `cargo test` gate in this repo's `lathe.toml` (issue 619): it streams a line per test
 //! binary and each failure line while `cargo test` runs, so a timeout keeps them, then prints the
 //! summary and exits with `cargo test`'s own status. Each case runs the gate's own command with
 //! `sh` (`dash` on Debian and Ubuntu, so no bash-only syntax passes) and a fake `cargo` on `PATH`.

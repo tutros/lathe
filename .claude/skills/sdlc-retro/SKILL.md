@@ -27,7 +27,7 @@ decide, one at a time, and an adopted one goes through the normal branch and PR.
 
 Read only; nothing is written in this step. For every task and PR in the window:
 
-Start with `sbxm task facts --since <start> [--until <end>]` (issue 593): one read-only command prints the
+Start with `lathe task facts --since <start> [--until <end>]` (issue 593): one read-only command prints the
 per-task table below from the task records and the archive (issue, size, review rounds, must-fix per round, wall time
 to `ready`, the latest worker and reviewer seconds and cost, outcome, PR; `-` for a fact the records don't hold, and
 `--json` for the same rows as JSON). Fill in the rest from the sources in the table.

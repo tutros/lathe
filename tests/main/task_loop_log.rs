@@ -179,7 +179,7 @@ fn fixture() -> Fixture {
     let repo_root = env.tmp.path().join("repo");
     fs::create_dir_all(&repo_root).unwrap();
     fs::write(
-        repo_root.join("sbxm-task.toml"),
+        repo_root.join("lathe.toml"),
         "[sandbox]\nprofile = \"default\"\n\n[gates]\nsandbox = []\n",
     )
     .unwrap();
@@ -329,7 +329,7 @@ fn with_no_open_loop_log_issue_one_is_created_and_the_log_posted_to_it() {
         creates(&gh),
         [IssueRequest {
             title: "Loop logs since 2026-11-08".into(),
-            body: "Logs of `sbxm task loop` runs, one comment per loop, until the next retro \
+            body: "Logs of `lathe task loop` runs, one comment per loop, until the next retro \
                    reads and closes this issue (issue 463)."
                 .into(),
             labels: vec!["loop-log".into()],

@@ -11,11 +11,11 @@ use crate::common::{self, Env};
 const CLOUD_TMP: &str =
     "[sandbox]\nprofile = \"default\"\nlocation = \"cloud\"\n\n[gates]\nsandbox = [\"cd /tmp\"]\n";
 
-/// A repo folder holding `toml` as its `sbxm-task.toml`.
+/// A repo folder holding `toml` as its `lathe.toml`.
 fn repo(env: &Env, toml: &str) -> PathBuf {
     let repo = env.tmp.path().join("repo");
     std::fs::create_dir_all(&repo).unwrap();
-    std::fs::write(repo.join("sbxm-task.toml"), toml).unwrap();
+    std::fs::write(repo.join("lathe.toml"), toml).unwrap();
     repo
 }
 
@@ -23,7 +23,7 @@ fn warning(repo: &Path) -> String {
     format!(
         "warn gate `cd /tmp` in {} uses /tmp, which is a small tmpfs in a cloud sandbox; build \
          under $HOME instead (e.g. $HOME/target)",
-        repo.join("sbxm-task.toml").display()
+        repo.join("lathe.toml").display()
     )
 }
 
@@ -56,7 +56,7 @@ fn doctor_task_tmp_warning_is_the_last_line_and_doctor_passes() {
 }
 
 #[test]
-fn doctor_task_a_repo_whose_sbxm_task_toml_does_not_load_gets_no_tmp_line() {
+fn doctor_task_a_repo_whose_lathe_toml_does_not_load_gets_no_tmp_line() {
     let env = Env::new();
     let repo = repo(&env, &format!("{CLOUD_TMP}not [ toml"));
 
@@ -119,5 +119,5 @@ fn doctor_task_the_binary_prints_the_tmp_warning_last() {
     // The binary's current folder may be the same one under another name (a resolved link, a
     // short Windows name), so only the text around the path is compared.
     assert!(last.starts_with("warn gate `cd /tmp` in "), "{text}");
-    assert!(last.contains("sbxm-task.toml uses /tmp"), "{text}");
+    assert!(last.contains("lathe.toml uses /tmp"), "{text}");
 }

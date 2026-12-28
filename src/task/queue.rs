@@ -10,6 +10,7 @@ use anyhow::{Context, Result};
 
 use crate::backend::Location;
 use crate::github::{Issue, PrMergeState, PrState};
+use crate::posted;
 use crate::run::results::format_timestamp;
 use crate::task::finish::{check_own_folder, next_fence};
 use crate::task::record::{self, Kind, Record};
@@ -580,7 +581,7 @@ const TITLE: &str = "# Loop log (decision 245(h))\n\n";
 pub const REPOSITORY: &str = "Repository: ";
 
 const HEADER: &str =
-    "Times UTC. Written by `sbxm task loop`, one row per task; `unknown` where not measured.
+    "Times UTC. Written by `lathe task loop`, one row per task; `unknown` where not measured.
 
 | # | Issue | Size | Slot | Started | Ready (time to ready) | Worker / reviewer s | Rounds \
 (must-fix) | Outcome | Stops (cause, duration) | Idle before |
@@ -647,8 +648,8 @@ fn render_as(number: usize, item: &str, row: &Row) -> String {
         row.size.as_deref().unwrap_or("unknown"),
         row.slot.map_or("-", Location::as_str),
         clock(row.started),
-        cell(&row.outcome),
-        cell(&stops),
+        cell(&posted::commands(&row.outcome)),
+        cell(&posted::commands(&stops)),
         row.idle_before.map_or_else(|| "-".to_owned(), span),
     )
 }
@@ -707,7 +708,11 @@ pub fn append_note(path: &Path, repo: &str, note: &str) -> Result<()> {
         Err(e) => return Err(e).with_context(|| format!("cannot read {}", path.display())),
     };
     let mut add = start_of_log(&text, repo);
-    add.push_str(&format!("| - | {} |{}\n", cell(note), " |".repeat(9)));
+    add.push_str(&format!(
+        "| - | {} |{}\n",
+        cell(&posted::commands(note)),
+        " |".repeat(9)
+    ));
     write_log(path, &add)
 }
 

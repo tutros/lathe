@@ -147,7 +147,7 @@ fn should_fix_defaults_to_file_and_reads_fix() {
 fn an_unknown_should_fix_value_is_refused_naming_the_values() {
     let dir = tempfile::tempdir().unwrap();
     fs::write(
-        dir.path().join("sbxm-task.toml"),
+        dir.path().join("lathe.toml"),
         "[sandbox]\nprofile = \"default\"\n[gates]\nsandbox = []\n\n[loop]\nshould_fix = \"later\"\n",
     )
     .unwrap();

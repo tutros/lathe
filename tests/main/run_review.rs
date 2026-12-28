@@ -300,7 +300,7 @@ fn scores_toml_lists_every_criterion_per_label_blank_with_its_allowed_values() {
     assert!(text.contains("\"poor\", \"fair\", \"good\""), "{text}");
     assert!(text.contains("It says PONG."), "{text}");
     assert!(
-        text.contains(&format!("sbxm run review {ID} --submit")),
+        text.contains(&format!("lathe run review {ID} --submit")),
         "{text}"
     );
     assert!(text.contains("repeat 1 of 2"), "{text}");

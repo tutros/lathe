@@ -85,7 +85,7 @@ fn check_cloud_policy(report: &mut Report, settings: &Settings, backend: &dyn Sa
     match backend.located(Location::Cloud).cloud_policy_mode() {
         Ok(mode) if mode == "deny-all" => report.pass(format!("{WHAT} is deny-all")),
         Ok(mode) => report.fail(format!(
-            "{WHAT} is {mode}, not deny-all, so cloud sandboxes reach hosts sbxm never allowed; \
+            "{WHAT} is {mode}, not deny-all, so cloud sandboxes reach hosts lathe never allowed; \
              set it with `sbx --cloud policy init deny-all` (it applies to every cloud sandbox \
              of the account)"
         )),
@@ -96,8 +96,18 @@ fn check_cloud_policy(report: &mut Report, settings: &Settings, backend: &dyn Sa
     }
 }
 
+/// The current directory holds sbxm's old `sbxm-task.toml` and no `lathe.toml`: every `task`
+/// command there refuses (decision 1002), so it is a failure here too.
+pub fn check_repo_file(report: &mut Report, current_dir: Option<&Path>) {
+    if let Some(dir) = current_dir
+        && let Err(err) = config::refuse_old_file(dir)
+    {
+        report.fail(format!("{err:#}"));
+    }
+}
+
 /// A cloud repo's sandbox gates that name `/tmp` (P13 (a) with (i), decision 262): the current
-/// directory's `sbxm-task.toml` says `location = "cloud"`. The file is read only for this: one
+/// directory's `lathe.toml` says `location = "cloud"`. The file is read only for this: one
 /// that doesn't load is left to the `task` commands to report. The cloud's own `sbx` floor went
 /// into the single one (decision 362 (6)). Run after [`crate::commands::doctor::run`], into its
 /// report (issue 800); like the other checks, it needs the config to have loaded.

@@ -21,12 +21,12 @@ fn host(dir: std::path::PathBuf) -> doctor::Host {
     }
 }
 
-/// The doctor's `/tmp` warnings for a repo holding `toml` as its `sbxm-task.toml`, which must
+/// The doctor's `/tmp` warnings for a repo holding `toml` as its `lathe.toml`, which must
 /// run in the cloud, or the warnings it checks are never looked for.
 fn tmp_warnings(env: &Env, toml: &str) -> Vec<String> {
     let repo = env.tmp.path().join("repo");
     std::fs::create_dir_all(&repo).unwrap();
-    std::fs::write(repo.join("sbxm-task.toml"), toml).unwrap();
+    std::fs::write(repo.join("lathe.toml"), toml).unwrap();
     let config = TaskConfig::load(&repo).unwrap();
     assert_eq!(config.sandbox.location, Location::Cloud, "{toml}");
     let backend = FakeBackend::default().with_version(sbxm::backend::SBX_MIN);
@@ -41,10 +41,10 @@ fn tmp_warnings(env: &Env, toml: &str) -> Vec<String> {
         .collect()
 }
 
-/// This repo's own `sbxm-task.toml` as a checkout with `newline` line endings holds it (a
+/// This repo's own `lathe.toml` as a checkout with `newline` line endings holds it (a
 /// Windows checkout can have CRLF).
 fn own_toml(newline: &str) -> String {
-    let own = std::fs::read_to_string(common::repo_root().join("sbxm-task.toml")).unwrap();
+    let own = std::fs::read_to_string(common::repo_root().join("lathe.toml")).unwrap();
     own.replace("\r\n", "\n").replace('\n', newline)
 }
 

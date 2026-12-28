@@ -30,7 +30,7 @@ use crate::task::record::{self, ProcessProbe};
 use crate::task::repo::{self, Identity};
 
 pub struct Options {
-    /// The target repo's root, where `sbxm-task.toml` is.
+    /// The target repo's root, where `lathe.toml` is.
     pub repo_root: PathBuf,
     /// `--issue N...`: start exactly these.
     pub issues: Vec<u32>,
@@ -788,7 +788,7 @@ fn start(
 
 /// `task start --spec <FILE>` (decision 174(d), issue 142): one task, not a selection of issues.
 pub struct SpecOptions {
-    /// The target repo's root, where `sbxm-task.toml` is.
+    /// The target repo's root, where `lathe.toml` is.
     pub repo_root: PathBuf,
     pub spec: PathBuf,
     pub worker_harness: Option<Harness>,

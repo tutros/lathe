@@ -232,7 +232,7 @@ impl Running for Started {
                         let _ = running.kill();
                         let _ = running.wait();
                     }
-                    return Err(e).context("cannot wait for the task's child sbxm");
+                    return Err(e).context("cannot wait for the task's child lathe");
                 }
             }
         };
@@ -329,7 +329,7 @@ fn open_log(child: &Child) -> Result<u64> {
         }
         let mut log = OpenOptions::new().create(true).append(true).open(path)?;
         let header = format!(
-            "# {} sbxm {}",
+            "# {} lathe {}",
             crate::run::results::format_timestamp(crate::run::results::now()),
             child.args.join(" ")
         );

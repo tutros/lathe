@@ -123,7 +123,7 @@ fn a_review_with_no_must_fix_is_refused() {
     let message = refusal(&pr(), &[by("tutros", posted(HEAD, 0))]);
     assert!(
         message.contains(&format!(
-            "the latest sbxm review of PR #7 (commit {HEAD}) has no must-fix findings, so there \
+            "the latest lathe review of PR #7 (commit {HEAD}) has no must-fix findings, so there \
              is nothing to fix; file its other findings with `sbxm task file-findings`"
         )),
         "{message}"
@@ -135,7 +135,7 @@ fn a_head_that_moved_after_the_review_is_refused() {
     let message = refusal(&pr(), &[by("tutros", posted(OLD, 1))]);
     assert!(
         message.contains(&format!(
-            "the latest sbxm review covers {OLD}, but PR #7's head is now {HEAD}; review the new \
+            "the latest lathe review covers {OLD}, but PR #7's head is now {HEAD}; review the new \
              head first with `sbxm task review --pr 7 --repo o/r`"
         )),
         "{message}"
@@ -165,7 +165,7 @@ fn only_someone_elses_review_is_refused_as_no_review() {
     let message = refusal(&pr(), &[by("mallory", posted(HEAD, 1))]);
     assert!(
         message.contains(
-            "PR #7 has no sbxm review by tutros; run `sbxm task review --pr 7 --repo o/r` first"
+            "PR #7 has no lathe review by tutros; run `sbxm task review --pr 7 --repo o/r` first"
         ),
         "{message}"
     );
@@ -175,7 +175,7 @@ fn only_someone_elses_review_is_refused_as_no_review() {
 fn no_review_at_all_is_refused() {
     let message = refusal(&pr(), &[by("tutros", review(HEAD, 1))]);
     assert!(
-        message.contains("PR #7 has no sbxm review by tutros; run"),
+        message.contains("PR #7 has no lathe review by tutros; run"),
         "{message}"
     );
 }
@@ -188,7 +188,7 @@ fn a_fork_pr_is_refused_naming_the_fork() {
     let message = refusal(&fork, &[by("tutros", posted(HEAD, 1))]);
     assert!(
         message.contains(
-            "PR #7 comes from a fork (someone/r); sbxm can push only to this repo's own \
+            "PR #7 comes from a fork (someone/r); lathe can push only to this repo's own \
              branches; `sbxm task review --pr 7 --repo o/r` still works"
         ),
         "{message}"
@@ -219,7 +219,7 @@ fn a_review_without_a_scope_range_is_refused() {
     );
     let message = refusal(&pr(), &[by("tutros", body)]);
     assert!(
-        message.contains("the latest sbxm review of PR #7 has no `Scope:` range"),
+        message.contains("the latest lathe review of PR #7 has no `Scope:` range"),
         "{message}"
     );
     assert!(
@@ -279,7 +279,7 @@ fn a_review_cut_before_a_later_must_fix_finding_is_refused() {
 
     assert!(
         message.contains(&format!(
-            "the latest sbxm review of PR #7 (commit {HEAD}) was cut to fit a GitHub comment, so \
+            "the latest lathe review of PR #7 (commit {HEAD}) was cut to fit a GitHub comment, so \
              not all of its must-fix findings are on the PR; review the head again with \
              `sbxm task review --pr 7 --repo o/r --force`"
         )),
@@ -316,7 +316,7 @@ fn a_must_fix_count_above_the_findings_read_is_refused() {
 
     assert!(
         message.contains(&format!(
-            "the latest sbxm review of PR #7 (commit {HEAD}) says it has 2 must-fix finding(s), \
+            "the latest lathe review of PR #7 (commit {HEAD}) says it has 2 must-fix finding(s), \
              but 1 could be read"
         )),
         "{message}"
@@ -349,7 +349,7 @@ fn a_review_with_no_must_fix_count_is_refused() {
 
     assert!(
         message.contains(&format!(
-            "the latest sbxm review of PR #7 (commit {HEAD}) has no `Must-fix findings: <n>` \
+            "the latest lathe review of PR #7 (commit {HEAD}) has no `Must-fix findings: <n>` \
              line, so whether all its must-fix findings were read can't be told"
         )),
         "{message}"

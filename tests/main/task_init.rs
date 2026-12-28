@@ -1,4 +1,4 @@
-//! M2b slice 1: `sbxm task init [path]` writes a starter `sbxm-task.toml`
+//! M2b slice 1: `sbxm task init [path]` writes a starter `lathe.toml`
 //! that is valid as written for a Rust repo, and refuses to overwrite (spec §4).
 
 use crate::common;
@@ -123,7 +123,7 @@ fn refuses_to_overwrite_and_leaves_the_file_alone() {
 fn the_starter_loads_with_its_loop_section_uncommented() {
     let tmp = tempfile::TempDir::new().unwrap();
     task_init(tmp.path(), &[]).success();
-    let path = tmp.path().join("sbxm-task.toml");
+    let path = tmp.path().join("lathe.toml");
     let text = std::fs::read_to_string(&path).unwrap();
     let text = text
         .replace("# [loop]", "[loop]")

@@ -1,4 +1,4 @@
-You are fixing the must-fix findings of the latest sbxm review of pull request #{{number}} of this repository
+You are fixing the must-fix findings of the latest lathe review of pull request #{{number}} of this repository
 ({{repo}}). You have no GitHub access: the findings are in .sbxm-task/issue.md. You are on branch {{branch}}, the pull
 request's own branch, at the commit the review covered: build on its commits instead of starting over.
 

@@ -24,7 +24,7 @@ pub fn parse(text: &str) -> Result<Vec<u32>> {
         }
         let Some(numbers) = numbers_of(line) else {
             bail!(
-                "the spec's line {at}, `{}`, isn't a Fixes line sbxm can read; write it as `{FORM}` \
+                "the spec's line {at}, `{}`, isn't a Fixes line lathe can read; write it as `{FORM}` \
                  (the line starts with `Fixes:`, then each issue as #<number>, separated by commas)",
                 line.trim()
             );

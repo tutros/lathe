@@ -59,7 +59,7 @@ pub fn worker_ttl_or(
 
 /// The way out of a new task's [`worker_ttl`] refusal: its budget is still the config's.
 pub fn new_task_fix() -> String {
-    "lower those limits or [worker] fix_rounds in sbxm-task.toml".to_owned()
+    "lower those limits or [worker] fix_rounds in lathe.toml".to_owned()
 }
 
 /// A reviewer sandbox lives for one review round (P5 (d)): the reviewer's time limit plus the
@@ -72,7 +72,7 @@ pub fn reviewer_ttl(config: &TaskConfig) -> Result<Duration> {
         .and_then(rounded)
         .with_context(|| {
             "the reviewer sandbox's TTL ([reviewer] time_limit plus 30 minutes) is too large; \
-             lower [reviewer] time_limit in sbxm-task.toml"
+             lower [reviewer] time_limit in lathe.toml"
         })
 }
 
@@ -166,7 +166,7 @@ pub fn not_removed(name: &str, error: &str) -> String {
 /// path.
 pub fn ambiguous_create(name: &str, then: &str) -> String {
     format!(
-        "cloud sandbox {name}'s create was started but sbxm never heard it return, so it can't \
+        "cloud sandbox {name}'s create was started but lathe never heard it return, so it can't \
          tell whether it made that sandbox or another caller did, and leaves it and every secret \
          scoped to it alone (its TTL deletes it only while it runs: a stopped one never expires \
          and stays until removed, and `sbxm doctor` lists stopped sbxm cloud sandboxes); look \

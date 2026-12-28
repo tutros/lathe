@@ -3,7 +3,7 @@
 //! from its recorded stage, keeping its clone and commits, and carries it on to `ready` like `task
 //! review`. `--should-fix` (issue 510, decision 306) gives a clean `ready` task one fix round on
 //! its review's should-fix findings sized S.
-//! The worker is whoever the task recorded; the reviewer and the gates come from `sbxm-task.toml`.
+//! The worker is whoever the task recorded; the reviewer and the gates come from `lathe.toml`.
 //! `--pr N` (issue 485) resumes the `task fix --pr N` task of the PR's current head and, as
 //! `task fix` does, pushes its result onto the PR's branch once its gates pass.
 
@@ -45,7 +45,7 @@ pub enum Target {
 }
 
 pub struct Options {
-    /// The target repo's root, where `sbxm-task.toml` is.
+    /// The target repo's root, where `lathe.toml` is.
     pub repo_root: PathBuf,
     pub target: Target,
     /// `--rounds N`: N more fix rounds for a task that stopped `ready`.

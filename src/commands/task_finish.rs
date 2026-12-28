@@ -23,13 +23,13 @@ use crate::task::record::{self, ProcessProbe};
 pub enum Target {
     Issue(u32),
     /// A spec task's file (decision 174(d), issue 142): finished through the `[finish] sink` in
-    /// `sbxm-task.toml` (decision 174(e), issue 143).
+    /// `lathe.toml` (decision 174(e), issue 143).
     Spec(PathBuf),
 }
 
 pub struct Options {
     pub target: Target,
-    /// The checkout whose `sbxm-task.toml` names a spec task's `[finish] sink`.
+    /// The checkout whose `lathe.toml` names a spec task's `[finish] sink`.
     pub repo_root: PathBuf,
     /// Push a spec task that has `stopped` set or must-fix findings left (issue 144).
     pub push_unresolved: bool,
@@ -276,7 +276,7 @@ fn print_opened(
     } else if let Some(pr) = finish::pr_number(&done.url) {
         writeln!(
             out,
-            "  no review covers PR #{pr}'s head, so it has no sbxm/review status; review it \
+            "  no review covers PR #{pr}'s head, so it has no lathe/review status; review it \
              with: `{}`",
             done.review_again
         )?;
@@ -291,7 +291,7 @@ fn print_opened(
     Ok(())
 }
 
-/// A spec task goes to the `[finish] sink` named in the checkout's `sbxm-task.toml` (decisions
+/// A spec task goes to the `[finish] sink` named in the checkout's `lathe.toml` (decisions
 /// 174(e), 301): `local` keeps the branch in the task's `repo.git` and says how to fetch it;
 /// `push` pushes it to `origin` as a new branch, opening no PR; `pr` pushes it and opens a PR
 /// with the in-task review, as for an issue task.

@@ -31,7 +31,7 @@ use crate::task::record::{self, ProcessProbe};
 use crate::task::repo::{self, Identity};
 
 pub struct Options {
-    /// The target repo's root, where `sbxm-task.toml` is.
+    /// The target repo's root, where `lathe.toml` is.
     pub repo_root: PathBuf,
     pub pr: u32,
     /// `owner/name`; default: the `origin` of the checkout.
@@ -217,7 +217,7 @@ fn run_unrecorded(
         )?,
         None => writeln!(
             out,
-            "PR #{number}: fixing {} must-fix finding(s) of the sbxm review of {}",
+            "PR #{number}: fixing {} must-fix finding(s) of the lathe review of {}",
             review.must_fix, review.commit
         )?,
     }

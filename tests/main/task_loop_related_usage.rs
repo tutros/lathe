@@ -326,7 +326,7 @@ impl Fixture {
 }
 
 /// `sandbox_slots` unset (one local), `cloud_slots` as given, and `roles` at the top of
-/// `sbxm-task.toml`.
+/// `lathe.toml`.
 fn fixture(cloud_slots: Option<u32>, roles: &str) -> Fixture {
     let env = common::Env::new();
     if let Some(n) = cloud_slots {
@@ -335,7 +335,7 @@ fn fixture(cloud_slots: Option<u32>, roles: &str) -> Fixture {
     let repo_root = env.tmp.path().join("repo");
     fs::create_dir_all(&repo_root).unwrap();
     fs::write(
-        repo_root.join("sbxm-task.toml"),
+        repo_root.join("lathe.toml"),
         format!(
             "{roles}[sandbox]\nprofile = \"default\"\n\n[gates]\nsandbox = []\n\n[loop]\n\
              usage_wait = \"10m\"\nusage_wait_total = \"1h\"\n"

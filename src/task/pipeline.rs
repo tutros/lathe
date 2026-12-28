@@ -1297,7 +1297,7 @@ pub fn validate_spec_file(source_path: &Path) -> Result<String> {
         .file_type();
     if kind.is_symlink() {
         bail!(
-            "{} is a link; give sbxm the file itself, not a link to it",
+            "{} is a link; give lathe the file itself, not a link to it",
             source_path.display()
         );
     }
@@ -1480,7 +1480,7 @@ fn fix_startable(base_dir: &Path, id: &str, pr: &PrInfo) -> Result<(u32, String)
     }
     if !repo::valid_ref_name(&pr.head_ref) {
         bail!(
-            "PR #{}'s branch {:?} isn't a usable branch name, so sbxm can't push to it",
+            "PR #{}'s branch {:?} isn't a usable branch name, so lathe can't push to it",
             pr.number,
             pr.head_ref
         );
@@ -1648,7 +1648,7 @@ fn prepare_source_with(
             && start != expected
         {
             bail!(
-                "the latest sbxm review covers {expected}, but PR #{number}'s head is now \
+                "the latest lathe review covers {expected}, but PR #{number}'s head is now \
                  {start}; review the new head first with `{}`",
                 review::review_pr_command(number, ctx.repo, Some(ctx.base_branch), false)
             );
@@ -1702,7 +1702,7 @@ fn prepare_source_with(
             // The agent's `git add -A` must not pick up sbxm's own files.
             let info = workspace.join(".git").join("info");
             fs::create_dir_all(&info)?;
-            fs::write(info.join("exclude"), format!("# sbxm\n{AGENT_DIR}/\n"))?;
+            fs::write(info.join("exclude"), format!("# lathe\n{AGENT_DIR}/\n"))?;
             let mut files = vec![
                 (source_file, text.as_bytes()),
                 ("prompt.md", prompt.as_bytes()),
@@ -2478,7 +2478,7 @@ struct Rebuild {
 }
 
 /// The CPUs and memory a sandbox of `record` made now gets, resolved as `task start` resolves
-/// them ([`shape::overrides`]): locally `sbxm-task.toml`'s overrides, else the global
+/// them ([`shape::overrides`]): locally `lathe.toml`'s overrides, else the global
 /// `[resources]`; in the cloud, its shape.
 fn current_resources(env: &TaskEnv, record: &Record) -> Result<Resources> {
     let global = GlobalConfig::load(env.config_dir)?;
@@ -2532,7 +2532,7 @@ fn check_config_drift(
         // profile's settings.
         let version = env!("CARGO_PKG_VERSION");
         if record.sbxm_version != version {
-            changes.push(format!("sbxm {} -> {version}", record.sbxm_version));
+            changes.push(format!("lathe {} -> {version}", record.sbxm_version));
         }
         let recorded_harness = record.worker.as_ref().map(|w| w.harness.as_str());
         if let Some(was) = recorded_harness.filter(|was| *was != harness.as_str()) {
@@ -2587,7 +2587,7 @@ fn adopt_rebuild(prepared: &mut Prepared, rebuild: Rebuild, plan: &SandboxPlan) 
 
 /// Checks before `task resume` restores the worker's input, rebuilds its sandbox, or runs the
 /// worker or a fix round again (M-3, PR 163 review): the recorded worker's harness and the
-/// profile its sandbox was built with — never the current `sbxm-task.toml`, which `--profile` or
+/// profile its sandbox was built with — never the current `lathe.toml`, which `--profile` or
 /// an edit could have changed since the task started — must have their secrets stored in `sbx`,
 /// the same way `prepare` checks the worker up front. Shares `check_secrets` with `prepare` so the
 /// two can't drift.
@@ -2887,7 +2887,7 @@ const CLONE_SCRIPT: &str = concat!(
     "git -C \"$2\" config user.name \"$4\"; ",
     "git -C \"$2\" config user.email \"$5\"; ",
     "mkdir -p \"$2/.git/info\"; ",
-    "printf '# sbxm\\n.sbxm-task/\\n' >> \"$2/.git/info/exclude\"; ",
+    "printf '# lathe\\n.sbxm-task/\\n' >> \"$2/.git/info/exclude\"; ",
     "if [ -n \"$6\" ]; then git -C \"$2\" checkout --quiet --detach \"$6\"; fi",
 );
 
@@ -2953,7 +2953,7 @@ fn seed_cloud_clone(
     let home = reported.trim_end_matches(['\n', '\r']);
     if !home.starts_with('/') || home.chars().any(|c| c.is_control() || c.is_whitespace()) {
         bail!(
-            "{sandbox} reports HOME as {home:?}, which isn't an absolute path; sbxm can't place \
+            "{sandbox} reports HOME as {home:?}, which isn't an absolute path; lathe can't place \
              the task's clone there"
         );
     }
@@ -3990,7 +3990,7 @@ pub fn check_can_review(task: &Record, probe: &dyn ProcessProbe) -> Result<()> {
             bail!("gates are running for task {id}, or were interrupted; see `{status_hint}`")
         }
         (Stage::Reviewing, _) => bail!(
-            "task {id} is already being reviewed or has been (stage reviewing); if the sbxm \
+            "task {id} is already being reviewed or has been (stage reviewing); if the lathe \
              process that ran it is gone, continue it with `{resume}`, or see `{status_hint}`"
         ),
         (Stage::Held, _) => bail!(
@@ -4590,7 +4590,7 @@ pub fn check_can_review_pr(task: &Record, probe: &dyn ProcessProbe) -> Result<()
     }
     match (task.stage, task.status) {
         (stage @ (Stage::Gating | Stage::Reviewing), Status::Running) => bail!(
-            "task {id} is {} by an sbxm process that is still running; wait for it, or see \
+            "task {id} is {} by a lathe process that is still running; wait for it, or see \
              `sbxm task status --pr {number}`",
             match stage {
                 Stage::Gating => "running its gates",
@@ -4616,7 +4616,7 @@ pub fn check_can_review_pr(task: &Record, probe: &dyn ProcessProbe) -> Result<()
 /// posted; a failed post keeps the saved review and says how to post it by hand.
 ///
 /// A task left `ready` by an earlier round is reviewed again (issue 195, gap G34): refused while
-/// the PR's head is still the commit that round's review covered and that review's `sbxm/review`
+/// the PR's head is still the commit that round's review covered and that review's `lathe/review`
 /// status is on it (or can't be read; issue 586), unless `force`. That refusal,
 /// the reviewer's checks and the fetch of the PR's new head all happen before anything is
 /// written, so a refused attempt or a failed fetch leaves `issue.md`, `review.md` and `task.json`
@@ -4915,7 +4915,7 @@ pub fn review_pr(
     }
 }
 
-/// What a review's `sbxm/review` status is built from (issue 317): the commit the reviewer was
+/// What a review's `lathe/review` status is built from (issue 317): the commit the reviewer was
 /// given, its must-fix count, its text and its risk level.
 pub struct StatusInput<'a> {
     pub commit: Option<&'a str>,
@@ -5497,7 +5497,7 @@ fn check_rebuild_ttl(config: &TaskConfig, record: &Record, rounds: Option<u32>) 
     })?;
     lifetime::worker_ttl_or(config, budget, || {
         format!(
-            "resume task {} with a smaller --rounds, or lower the time limits in sbxm-task.toml",
+            "resume task {} with a smaller --rounds, or lower the time limits in lathe.toml",
             record.id
         )
     })?;
@@ -5510,7 +5510,7 @@ fn rebuild_ttl(config: &TaskConfig, record: &Record) -> Result<Duration> {
     lifetime::worker_ttl_or(config, record.fix_rounds, || {
         format!(
             "task {}'s {} fix rounds were fixed at its start, so lower the time limits in \
-             sbxm-task.toml",
+             lathe.toml",
             record.id, record.fix_rounds
         )
     })
@@ -6024,7 +6024,7 @@ fn open_review_workspace(
     repo::clean_checkout_existing(&repo_git, &branch, clone)?;
     let info = clone.join(".git").join("info");
     fs::create_dir_all(&info)?;
-    fs::write(info.join("exclude"), format!("# sbxm\n{AGENT_DIR}/\n"))?;
+    fs::write(info.join("exclude"), format!("# lathe\n{AGENT_DIR}/\n"))?;
     let files = review_files(env, prepared, round, earlier)?;
     // The checkout is the worker's committed tree, so `.sbxm-task` may be a link it planted.
     let agent_files: Vec<(&str, &[u8])> = files

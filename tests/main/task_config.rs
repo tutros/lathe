@@ -1,4 +1,4 @@
-//! M2b slice 1: `sbxm-task.toml` loading (spec §2, decisions 148, 151, 155, 160).
+//! M2b slice 1: `lathe.toml` loading (spec §2, decisions 148, 151, 155, 160).
 
 use crate::common;
 
@@ -12,7 +12,7 @@ use tempfile::TempDir;
 
 const MINIMAL: &str = "[sandbox]\nprofile = \"sbxm-dev\"\n";
 
-/// A repo root holding `toml` as its `sbxm-task.toml`, and a `Cargo.toml` when `rust`.
+/// A repo root holding `toml` as its `lathe.toml`, and a `Cargo.toml` when `rust`.
 fn repo(toml: &str, rust: bool) -> TempDir {
     let dir = TempDir::new().unwrap();
     fs::write(dir.path().join(FILE_NAME), toml).unwrap();

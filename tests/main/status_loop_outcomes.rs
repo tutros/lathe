@@ -309,7 +309,7 @@ fn run_loop(script: &Script, env: TestEnv, issues: &[u32], cap: Option<u32>) -> 
     let repo_root = env.tmp.path().join("repo");
     fs::create_dir_all(&repo_root).unwrap();
     fs::write(
-        repo_root.join("sbxm-task.toml"),
+        repo_root.join("lathe.toml"),
         "[sandbox]\nprofile = \"default\"\n\n[gates]\nsandbox = []\n",
     )
     .unwrap();

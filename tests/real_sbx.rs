@@ -789,7 +789,7 @@ fn run_kits_validate_against_real_sbx() {
 
 /// A scratch world for `sbxm task` tests against a real `sbx`: a base dir on E:, a config with an
 /// empty profile, a local bare repo standing in for GitHub, a target repo holding
-/// `sbxm-task.toml` (and `files`), and a scripted GitHub with one open issue, #41. Everything is
+/// `lathe.toml` (and `files`), and a scripted GitHub with one open issue, #41. Everything is
 /// removed when the test ends, sandboxes included.
 struct RealTask {
     base_dir: PathBuf,
@@ -877,7 +877,7 @@ fn real_task_world(
     real_git(&seed, &["push", origin.to_str().unwrap(), "main"]);
     let target = tmp.path().join("target");
     std::fs::create_dir_all(&target).unwrap();
-    std::fs::write(target.join("sbxm-task.toml"), task_toml).unwrap();
+    std::fs::write(target.join("lathe.toml"), task_toml).unwrap();
     for (name, text) in files {
         std::fs::write(target.join(name), text).unwrap();
     }

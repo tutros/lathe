@@ -3,7 +3,7 @@
 //! armed once its veto window ends or it is labelled `go`, unless labelled `hold` (which also
 //! disarms one already armed), the loop is paused (on a red `main`, or medium only by
 //! `--pause-medium`), or the `medium-trial` issue holds its 10 merges; a PR of any risk held only
-//! for its real check is armed once `sbxm/real-check` = `success` is on its head (#547 answer 3),
+//! for its real check is armed once `lathe/real-check` = `success` is on its head (#547 answer 3),
 //! under every other rule of [`Loop::arm`]. A medium PR this run armed that merges gets a merge
 //! comment on the trial's issue; a red `main` after one gets a break comment. Each arming is kept
 //! in the PR's task record too, so a loop started later does the same for it (issue 712).

@@ -305,7 +305,7 @@ fn the_worker_s_sandbox_is_kept_when_it_still_exists() {
 }
 
 /// M-2 (PR 163 review): `task start --profile alternate` records the profile that built the
-/// worker's sandbox; `task resume` rebuilds it from that, not from whatever `sbxm-task.toml` says
+/// worker's sandbox; `task resume` rebuilds it from that, not from whatever `lathe.toml` says
 /// now. Its resources are today's (issue 410).
 #[test]
 fn the_worker_s_sandbox_is_remade_from_the_profile_recorded_at_start_not_the_current_file() {
@@ -330,11 +330,11 @@ fn the_worker_s_sandbox_is_remade_from_the_profile_recorded_at_start_not_the_cur
     prepared.record.status = Status::Failed;
     record::write(&prepared.meta, &prepared.record).unwrap();
 
-    // `sbxm-task.toml` was edited after the task started: a different profile, cpus and memory.
+    // `lathe.toml` was edited after the task started: a different profile, cpus and memory.
     let repo_root = f.env.tmp.path().join("target-repo-edited");
     std::fs::create_dir_all(&repo_root).unwrap();
     std::fs::write(
-        repo_root.join("sbxm-task.toml"),
+        repo_root.join("lathe.toml"),
         "[sandbox]\nprofile = \"default\"\ncpus = 99\nmemory = \"99g\"\n\n\
          [gates]\nsandbox = [\"cargo test\"]\n\n[reviewer]\nharness = \"codex\"\n",
     )

@@ -56,7 +56,7 @@ pub struct TaskRow {
 pub struct Parked {
     /// The command to run next, as `task run` names it for a task at `ready`.
     pub next: String,
-    /// The checkout the task was started in, where that command reads its `sbxm-task.toml`;
+    /// The checkout the task was started in, where that command reads its `lathe.toml`;
     /// `None` in an older record.
     pub checkout: Option<String>,
     /// Set when the task's commits change CI files, which `task finish` refuses to push

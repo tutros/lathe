@@ -9,7 +9,7 @@ use super::closes::body_lines;
 pub const LABEL: &str = "**Real check:**";
 
 /// The commit status context `sbxm task real-check` posts and the loop's arming reads.
-pub const CONTEXT: &str = "sbxm/real-check";
+pub const CONTEXT: &str = "lathe/real-check";
 
 /// GitHub's limit on a commit status's description, in characters.
 pub const NOTE_LIMIT: usize = 140;

@@ -1,4 +1,4 @@
-//! The Pester gate in this repo's `sbxm-task.toml` (issue 455): it runs the `scripts/` tests on
+//! The Pester gate in this repo's `lathe.toml` (issue 455): it runs the `scripts/` tests on
 //! every task, whatever the change touches. Each case runs the gate's own command with `sh` in a
 //! scratch clone, with a fake `just` that records the call. Unix only: the gate runs in a Linux
 //! sandbox.

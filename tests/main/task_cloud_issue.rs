@@ -416,7 +416,7 @@ fn a_local_flag_over_a_cloud_config_runs_an_issue_here_to_ready() {
 }
 
 /// Decision 253: `task review --issue N` takes no location flag; a task recorded `cloud` is
-/// reviewed in the cloud though `sbxm-task.toml` says `local`.
+/// reviewed in the cloud though `lathe.toml` says `local`.
 #[test]
 fn an_issue_review_of_a_task_recorded_cloud_runs_in_the_cloud_with_no_flag() {
     let f = fixture_with(LOCAL_TOML);
@@ -453,7 +453,7 @@ fn an_issue_review_of_a_task_recorded_cloud_runs_in_the_cloud_with_no_flag() {
     assert_all_removed(&task, &[SandboxRole::Worker, SandboxRole::Reviewer]);
 }
 
-/// Decision 253, the other way: a task recorded `local` is reviewed here though `sbxm-task.toml`
+/// Decision 253, the other way: a task recorded `local` is reviewed here though `lathe.toml`
 /// now says `cloud`.
 #[test]
 fn an_issue_review_of_a_task_recorded_local_runs_here_with_no_flag() {
@@ -463,7 +463,7 @@ fn an_issue_review_of_a_task_recorded_local_runs_here_with_no_flag() {
     let started = task_start(&f, &start_options(&f, vec![41], None, None), &backend, &gh);
     started.result.expect(&started.out);
     std::fs::write(
-        f.env.tmp.path().join("target-repo").join("sbxm-task.toml"),
+        f.env.tmp.path().join("target-repo").join("lathe.toml"),
         CLOUD_TOML,
     )
     .unwrap();
@@ -1302,7 +1302,7 @@ fn gates_of_a_local_task_under_a_cloud_config_run_here() {
     );
     started.result.expect(&started.out);
     std::fs::write(
-        f.env.tmp.path().join("target-repo").join("sbxm-task.toml"),
+        f.env.tmp.path().join("target-repo").join("lathe.toml"),
         CLOUD_TOML,
     )
     .unwrap();

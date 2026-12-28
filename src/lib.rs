@@ -13,6 +13,7 @@ pub mod eval;
 pub mod factory;
 pub mod github;
 pub mod notify;
+pub mod posted;
 pub mod run;
 pub mod settings;
 pub mod status;

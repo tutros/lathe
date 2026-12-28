@@ -67,7 +67,7 @@ struct Checked {
 /// `update-ref --stdin` transaction [`move_branch`] runs, so it can never point past a rebuild
 /// that didn't actually land: a fetch that advances the agent ref doesn't move it, only a
 /// *successful* [`rebuild`] does. Reading it tells this call apart from a delivered branch moved
-/// by something other than sbxm's own last rebuild, even when a fetch happened in between without
+/// by something other than lathe's own last rebuild, even when a fetch happened in between without
 /// a rebuild ever following it through (a crash, or a failure since fixed).
 fn rebuilt_marker(branch: &str) -> String {
     format!("refs/sbxm/rebuilt/{branch}")
@@ -247,7 +247,7 @@ fn rebuild_from(repo_git: &Path, branch: &str, read: Read) -> Result<(String, Op
         Some(prev) => {
             if !rebuilt.contains_key(prev) && !is_ancestor(repo_git, prev, &agent_tip)? {
                 bail!(
-                    "{prev} (the agent tip of sbxm's last rebuild) isn't an ancestor of {agent}'s \
+                    "{prev} (the agent tip of lathe's last rebuild) isn't an ancestor of {agent}'s \
                      current tip; the task record may be damaged"
                 );
             }
@@ -256,7 +256,7 @@ fn rebuild_from(repo_git: &Path, branch: &str, read: Read) -> Result<(String, Op
     };
     if expected_old_tip != old_tip {
         bail!(
-            "{branch} in the task repo was moved by something other than sbxm's own last rebuild; \
+            "{branch} in the task repo was moved by something other than lathe's own last rebuild; \
              nothing was changed"
         );
     }

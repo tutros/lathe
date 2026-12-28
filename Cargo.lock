@@ -1341,7 +1341,7 @@ dependencies = [
 [[package]]
 name = "sbxm"
 version = "0.1.0"
-source = "git+https://github.com/tutros/sbxm?rev=ced517da2a3c80c885a954af67b9d01c0bc13c55#ced517da2a3c80c885a954af67b9d01c0bc13c55"
+source = "git+https://github.com/tutros/sbxm?rev=5f215b87775e71edd9ed107f8ca23ac34b6c2a09#5f215b87775e71edd9ed107f8ca23ac34b6c2a09"
 dependencies = [
  "anyhow",
  "clap",

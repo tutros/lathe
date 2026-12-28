@@ -83,7 +83,7 @@ pub(super) fn fixture() -> Fixture {
     let repo_root = env.tmp.path().join("repo");
     fs::create_dir_all(&repo_root).unwrap();
     fs::write(
-        repo_root.join("sbxm-task.toml"),
+        repo_root.join("lathe.toml"),
         "[sandbox]\nprofile = \"default\"\n\n[gates]\nsandbox = []\n",
     )
     .unwrap();
@@ -175,10 +175,10 @@ fn trial_issue() -> Issue {
     }
 }
 
-/// A clean `sbxm/review` status posted at `at`.
+/// A clean `lathe/review` status posted at `at`.
 fn reviewed_at(at: u64) -> Vec<PostedStatus> {
     vec![PostedStatus {
-        context: "sbxm/review".into(),
+        context: "lathe/review".into(),
         state: "success".into(),
         at,
     }]
@@ -806,7 +806,7 @@ fn a_red_main_after_a_low_risk_merge_posts_no_break() {
         HEAD,
         &CommitStatus {
             state: StatusState::Success,
-            context: "sbxm/real-check".into(),
+            context: "lathe/real-check".into(),
             description: "ok".into(),
         },
     )
@@ -841,7 +841,7 @@ fn real_check_passed(gh: &FakeGitHub, sha: &str) {
         sha,
         &CommitStatus {
             state: StatusState::Success,
-            context: "sbxm/real-check".into(),
+            context: "lathe/real-check".into(),
             description: "ok".into(),
         },
     )
@@ -951,7 +951,7 @@ fn a_low_pr_whose_real_check_failed_or_has_none_isnt_armed() {
                 HEAD,
                 &CommitStatus {
                     state,
-                    context: "sbxm/real-check".into(),
+                    context: "lathe/real-check".into(),
                     description: "x".into(),
                 },
             )

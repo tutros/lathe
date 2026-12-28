@@ -138,7 +138,7 @@ pub(crate) fn published_risk(section: &str) -> (String, Option<String>) {
 pub fn pr_comment(number: u32, risk_section: &str, review: &str) -> String {
     let (risk_section, _) = risk::cap_section(&defang_mentions(risk_section.trim_end()));
     titled_comment(
-        &format!("sbxm review of PR #{number}"),
+        &format!("lathe review of PR #{number}"),
         &risk_section,
         review,
     )
@@ -146,10 +146,10 @@ pub fn pr_comment(number: u32, risk_section: &str, review: &str) -> String {
 
 /// The context of the commit status a review posts on the commit it covered (issue 317), which a
 /// ruleset can require.
-pub const STATUS_CONTEXT: &str = "sbxm/review";
+pub const STATUS_CONTEXT: &str = "lathe/review";
 
 /// Whether a head a recorded review covered still counts as reviewed (issue 586): only when that
-/// review's `sbxm/review` status is on it. `None` when there is none, so the head is reviewed
+/// review's `lathe/review` status is on it. `None` when there is none, so the head is reviewed
 /// again with no `--force`; else what the refusal adds after "already reviewed at `<head>`",
 /// empty for a posted status and naming the error when it couldn't be read (never a silent
 /// re-review).
@@ -184,7 +184,7 @@ pub fn status(must_fix: u32, review: &str, risk: Level) -> CommitStatus {
         "{must_fix} must-fix, {questions} {noun}, risk {}",
         risk.word()
     );
-    let pointed = format!("{base} -- see the sbxm review comment");
+    let pointed = format!("{base} -- see the lathe review comment");
     let description = if pointed.chars().count() <= STATUS_DESCRIPTION_CAP {
         pointed
     } else {
@@ -342,8 +342,8 @@ pub fn review_pr_command(
 /// the [`published_risk`] text, byte for byte the one the PR description opens with.
 pub fn in_task_pr_comment(issue: u32, commit: &str, risk_section: &str, review: &str) -> String {
     let title = format!(
-        "sbxm in-task review of issue #{issue}'s task, at commit {commit} (this PR's head when \
-         `sbxm task finish` opened it); it counts as the review of that commit"
+        "lathe in-task review of issue #{issue}'s task, at commit {commit} (this PR's head when \
+         `lathe task finish` opened it); it counts as the review of that commit"
     );
     titled_comment(&title, &published_risk(risk_section).0, review)
 }
@@ -352,7 +352,7 @@ pub fn in_task_pr_comment(issue: u32, commit: &str, risk_section: &str, review: 
 /// the task instead of an issue.
 pub fn in_task_spec_pr_comment(id: &str, commit: &str, risk_section: &str, review: &str) -> String {
     let title = format!(
-        "sbxm in-task review of spec task {id}, at commit {commit} (this PR's head when `sbxm \
+        "lathe in-task review of spec task {id}, at commit {commit} (this PR's head when `lathe \
          task finish` opened it); it counts as the review of that commit"
     );
     titled_comment(&title, &published_risk(risk_section).0, review)
@@ -364,8 +364,8 @@ pub fn in_task_spec_pr_comment(id: &str, commit: &str, risk_section: &str, revie
 /// [`in_task_pr_comment`].
 pub fn in_task_fix_comment(pr: u32, commit: &str, risk_section: &str, review: &str) -> String {
     let title = format!(
-        "sbxm in-task review of PR #{pr}'s fix task, at commit {commit} (this PR's head once \
-         `sbxm task fix` pushed it); it counts as the review of that commit"
+        "lathe in-task review of PR #{pr}'s fix task, at commit {commit} (this PR's head once \
+         `lathe task fix` pushed it); it counts as the review of that commit"
     );
     titled_comment(&title, &published_risk(risk_section).0, review)
 }
@@ -391,6 +391,16 @@ fn titled_comment(title: &str, risk_section: &str, review: &str) -> String {
         ));
     }
     text
+}
+
+/// The line of `comment` where [`titled_comment`] writes its title, whatever it holds: the first,
+/// or the one right after the risk section ([`risk::after_section`]). A comment's title is read
+/// only there, so one quoted further down is never taken for it. `None` when the comment ends
+/// before.
+pub(crate) fn title_line(comment: &str) -> Option<&str> {
+    risk::after_section(&findings::lines_of(comment))
+        .first()
+        .copied()
 }
 
 /// The text saved as `review.md`: the reviewer's own words under a line naming who wrote them.
@@ -809,11 +819,11 @@ pub struct Published {
     /// (`task review --pr` keeps the review, `finish` and `fix` fail). No status was tried when
     /// it failed: the review is not on the PR.
     pub comment: Result<()>,
-    /// Why the `sbxm/review` status wasn't posted, if it wasn't (see [`super::pipeline::post_status`]).
+    /// Why the `lathe/review` status wasn't posted, if it wasn't (see [`super::pipeline::post_status`]).
     pub warnings: Vec<String>,
 }
 
-/// Posts a review on PR `number` and then its `sbxm/review` status (issue 469), the only way any
+/// Posts a review on PR `number` and then its `lathe/review` status (issue 469), the only way any
 /// command posts a review: `task review --pr`, `task finish` and `task fix --pr` all end here,
 /// so none can post a review without its status. `body` is the comment the caller built; `again`
 /// is the command a warning names to review the PR again.

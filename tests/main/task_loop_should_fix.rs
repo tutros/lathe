@@ -196,7 +196,7 @@ fn fixture(should_fix: Option<&str>) -> Fixture {
     let table =
         should_fix.map_or_else(String::new, |v| format!("\n[loop]\nshould_fix = \"{v}\"\n"));
     fs::write(
-        repo_root.join("sbxm-task.toml"),
+        repo_root.join("lathe.toml"),
         format!("[sandbox]\nprofile = \"default\"\n\n[gates]\nsandbox = []\n{table}"),
     )
     .unwrap();

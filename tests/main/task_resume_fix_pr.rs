@@ -168,7 +168,7 @@ fn resume_pr_with_only_an_older_heads_fix_task_refuses_and_names_rm_then_fix() {
 }
 
 #[test]
-fn resume_pr_is_refused_while_the_fix_tasks_sbxm_process_still_runs() {
+fn resume_pr_is_refused_while_the_fix_tasks_lathe_process_still_runs() {
     let f = config();
     let head = new_head(&f);
     let backend = FakeBackend::with_secrets(&["anthropic", "openai"]);
@@ -180,7 +180,7 @@ fn resume_pr_is_refused_while_the_fix_tasks_sbxm_process_still_runs() {
 
     let message = format!("{:#}", out.result.unwrap_err());
     assert!(
-        message.contains(&format!("task {id} is still running in sbxm process")),
+        message.contains(&format!("task {id} is still running in lathe process")),
         "{message}"
     );
     assert_eq!(backend.log().len(), before, "{:?}", backend.log());

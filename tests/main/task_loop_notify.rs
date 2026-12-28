@@ -193,7 +193,7 @@ fn fixture() -> Fixture {
     let repo_root = env.tmp.path().join("repo");
     fs::create_dir_all(&repo_root).unwrap();
     fs::write(
-        repo_root.join("sbxm-task.toml"),
+        repo_root.join("lathe.toml"),
         "[sandbox]\nprofile = \"default\"\n\n[gates]\nsandbox = []\n",
     )
     .unwrap();
@@ -390,7 +390,7 @@ fn a_draft_pr_notifies_with_its_must_fix() {
     assert_eq!(titles(&shown), ["PR #103 awaits your merge (draft)"]);
     assert!(shown[0].body.contains("2 must-fix"), "{}", shown[0].body);
     assert!(
-        shown[0].body.contains("sbxm task status --issue 3"),
+        shown[0].body.contains("lathe task status --issue 3"),
         "{}",
         shown[0].body
     );
@@ -565,7 +565,7 @@ fn a_job_ending_done_stays_quiet() {
 }
 
 /// Issue 2: a next step that is a sentence quotes its command itself, so the toast doesn't put
-/// backticks round the whole of it. The toast keeps the bare `sbxm`.
+/// backticks round the whole of it. The toast names `lathe`.
 #[test]
 fn a_job_notification_quotes_only_the_command_of_a_next_step_sentence() {
     let f = fixture();
@@ -586,11 +586,11 @@ fn a_job_notification_quotes_only_the_command_of_a_next_step_sentence() {
     let body = &shown[0].body;
     assert!(
         body.ends_with(
-            "; next: fix them by hand, or file them: `sbxm task file-findings --issue 521`"
+            "; next: fix them by hand, or file them: `lathe task file-findings --issue 521`"
         ),
         "{body}"
     );
-    crate::lathe_hints::assert_named(body);
+    assert!(!body.contains("sbxm"), "{body}");
 }
 
 #[test]

@@ -73,7 +73,7 @@ fn reopen(f: &Fixture, id: &str, name: &str) {
 /// The repo's config says `cloud` from now on.
 fn to_cloud_config(f: &Fixture) {
     std::fs::write(
-        f.env.tmp.path().join("target-repo").join("sbxm-task.toml"),
+        f.env.tmp.path().join("target-repo").join("lathe.toml"),
         "[sandbox]\nprofile = \"default\"\nlocation = \"cloud\"\n\n[gates]\nsandbox = [\"cargo test\"]\n",
     )
     .unwrap();

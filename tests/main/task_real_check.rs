@@ -1,5 +1,5 @@
 //! Issue 547 (#460 guardrail 3): `sbxm task real-check --pr N (--pass | --fail) "<note>"` posts
-//! the commit status `sbxm/real-check` (`success` or `failure`) on the PR's current head commit,
+//! the commit status `lathe/real-check` (`success` or `failure`) on the PR's current head commit,
 //! with the note as its description, after checking the note (not empty, at most GitHub's 140
 //! characters) and that the PR is open. The loop arms only when the head has `success`.
 
@@ -66,15 +66,15 @@ fn pass_posts_success_on_the_prs_head() {
             HEAD.to_owned(),
             CommitStatus {
                 state: StatusState::Success,
-                context: "sbxm/real-check".into(),
+                context: "lathe/real-check".into(),
                 description: "50 Windows runs green".into(),
             }
         )]
     );
-    assert!(out.contains("sbxm/real-check"), "{out}");
+    assert!(out.contains("lathe/real-check"), "{out}");
     assert!(out.contains(HEAD), "{out}");
     assert_eq!(
-        gh.commit_status_state(REPO, HEAD, "sbxm/real-check")
+        gh.commit_status_state(REPO, HEAD, "lathe/real-check")
             .unwrap()
             .as_deref(),
         Some("success")

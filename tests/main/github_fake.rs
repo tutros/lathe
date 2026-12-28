@@ -167,7 +167,7 @@ fn the_fake_answers_a_pr_merge_state_from_its_scripted_prs() {
 fn a_status() -> CommitStatus {
     CommitStatus {
         state: StatusState::Success,
-        context: "sbxm/review".into(),
+        context: "lathe/review".into(),
         description: "0 must-fix".into(),
     }
 }

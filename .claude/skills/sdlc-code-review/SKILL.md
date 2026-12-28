@@ -184,7 +184,7 @@ Every finding becomes a GitHub issue (decision 79), so the work to fix it has a 
 If either fails (e.g. inside a sandbox with no `gh` login, no `github` secret or no `github.com` egress), don't file
 anything and don't try to set up a remote or log in: that's the user's call. Write the findings to the review file,
 mark it `Issues: pending (no GitHub access from <where>)`, tell the user, and file them later from where access
-works. From a host with access, `sbxm task file-findings --file <review>` does the filing from the review file
+works. From a host with access, `lathe task file-findings --file <review>` does the filing from the review file
 (decisions 134 and 165; format below).
 
 **Template.** Every issue has exactly these parts:
@@ -231,7 +231,7 @@ A question gets a size as well: the size of the work its recommended answer lead
 The first size is a guess, and a reviewer's is rougher still, since it sees the diff and not the backlog. It is
 confirmed or changed when the issue's open points are answered, just before work starts (the "No open questions go
 to a worker" rule in `AGENTS.md`): that is the first moment the scope is fixed. Write the confirmed size and what
-changed it into the issue, and correct the label. `sbxm task file-findings` writes a finding's `**Size:**` line into
+changed it into the issue, and correct the label. `lathe task file-findings` writes a finding's `**Size:**` line into
 the issue it files and adds the matching `size:*` label; on an issue that already exists for the finding it adds the
 label only when the issue has no `size:*` label, so a size confirmed by hand stays.
 
@@ -250,7 +250,7 @@ the other) so either one leads to the other.
 - Write bodies to temp files with the file-write tool and pass `--body-file` (Windows paths contain backslashes, which
   the Bash tool mangles). Delete the temp files afterwards.
 
-### Review file format (what `sbxm task file-findings` parses)
+### Review file format (what `lathe task file-findings` parses)
 
 A review file in `sdlc/reviews/` uses this shape, so its findings can be filed without rewriting them. The command also
 accepts the small variations real reviewers produce (see `tests/fixtures/review-findings/review-m2a-codex.md`), but a review
@@ -291,7 +291,7 @@ file as written (the command refuses it, or files it with only the standard crit
 
 ## Independent reviews
 
-For a pull request of this repo, `sbxm task review --pr <n>` runs this whole procedure itself: the gates, a reviewer
+For a pull request of this repo, `lathe task review --pr <n>` runs this whole procedure itself: the gates, a reviewer
 from another harness in its own sandbox, and the review posted as a comment on the PR (see the README). The manual
 route below is for a branch with no PR, or when you want to choose the prompt.
 
@@ -317,5 +317,5 @@ when it needs to build and run the tests. Nothing here needs GitHub access.
    must-fix and should-fix finding. Don't edit code."
 4. Copy the review file out of the clone into the real repo's `sdlc/reviews/`, check its evidence yourself (the main
    session verifies every must-fix claim by reproducing it), then file the issues from the host:
-   `sbxm task file-findings --file sdlc/reviews/<file>` (dry run), then again with `--create`.
+   `lathe task file-findings --file sdlc/reviews/<file>` (dry run), then again with `--create`.
 5. Remove the sandbox and the clone: `sbxm rm <project>-review --harness codex`, then delete the clone folder.

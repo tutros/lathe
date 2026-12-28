@@ -65,7 +65,7 @@ fn a_run_with_no_target_is_refused_by_clap() {
 
 /// Issue 201, decision 193: `--issue` and `--spec` are no longer mutually exclusive, and each is
 /// repeatable, so clap accepts both and `main` runs them as a two-task list, in the order
-/// written. The checkout has no `sbxm-task.toml`, so each task fails there (no backend call), and
+/// written. The checkout has no `lathe.toml`, so each task fails there (no backend call), and
 /// the list goes on to the second instead of stopping after the first (decision 193 point 1).
 #[test]
 fn a_run_with_both_kinds_of_target_runs_them_as_a_list_in_order() {
@@ -79,7 +79,7 @@ fn a_run_with_both_kinds_of_target_runs_them_as_a_list_in_order() {
     let first = stdout.find("task 1 of 2: --issue 1").expect(&stdout);
     let second = stdout.find("task 2 of 2: --spec").expect(&stdout);
     assert!(first < second, "{stdout}");
-    assert!(stdout.contains("sbxm-task.toml"), "{stdout}");
+    assert!(stdout.contains("lathe.toml"), "{stdout}");
     assert!(
         stderr.contains("2 of 2 task(s) did not reach ready"),
         "{stderr}"
@@ -112,7 +112,7 @@ fn the_help_names_the_fix_round_budget() {
 }
 
 /// `--spec` alone satisfies the target group and gets past `main`'s dispatch to the command's own
-/// first check. The checkout has no `sbxm-task.toml`, so the command stops there, before any
+/// first check. The checkout has no `lathe.toml`, so the command stops there, before any
 /// backend call: the test needs no `sbx`.
 #[test]
 fn a_run_with_only_a_spec_gets_past_the_argument_parser() {
@@ -122,6 +122,6 @@ fn a_run_with_only_a_spec_gets_past_the_argument_parser() {
 
     assert!(!ok);
     assert!(stderr.starts_with("Error: "), "{stderr}");
-    assert!(stderr.contains("sbxm-task.toml"), "{stderr}");
+    assert!(stderr.contains("lathe.toml"), "{stderr}");
     assert!(!stderr.contains("Usage:"), "{stderr}");
 }

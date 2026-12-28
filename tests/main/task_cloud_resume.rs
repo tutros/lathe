@@ -235,7 +235,7 @@ fn resume_of_a_local_task_under_a_cloud_config_runs_here() {
     task.status = Status::Completed;
     record::write(&meta, &task).unwrap();
     std::fs::write(
-        f.env.tmp.path().join("target-repo").join("sbxm-task.toml"),
+        f.env.tmp.path().join("target-repo").join("lathe.toml"),
         "[sandbox]\nprofile = \"default\"\nlocation = \"cloud\"\n\n[gates]\nsandbox = [\"cargo test\"]\n",
     )
     .unwrap();
@@ -358,16 +358,16 @@ fn resume_of_a_cloud_task_whose_fix_round_failed_runs_it_again_in_a_remade_sandb
 }
 
 // PR 322 review M-2: a rebuilt worker sandbox's TTL comes from the task's own recorded budget
-// (`fix_rounds` as it started, plus any `--rounds N`), never from what `sbxm-task.toml` says
+// (`fix_rounds` as it started, plus any `--rounds N`), never from what `lathe.toml` says
 // now; an added count whose TTL doesn't add up is refused before any write or changing call.
 
 /// The config with one fix round and one sandbox gate of a minute.
 const ONE_ROUND_TOML: &str = "[sandbox]\nprofile = \"default\"\nlocation = \"local\"\n\n[worker]\nfix_rounds = 1\n\n[gates]\nsandbox = [\"cargo test\"]\ntimeout = \"60s\"\n";
 
-/// The repo's `sbxm-task.toml` is now `toml`.
+/// The repo's `lathe.toml` is now `toml`.
 fn set_config(f: &Fixture, toml: &str) {
     std::fs::write(
-        f.env.tmp.path().join("target-repo").join("sbxm-task.toml"),
+        f.env.tmp.path().join("target-repo").join("lathe.toml"),
         toml,
     )
     .unwrap();
@@ -494,7 +494,7 @@ fn resume_rounds_one_over_the_ttl_limit_is_refused_before_any_change() {
     let err = format!("{:#}", ran.result.unwrap_err());
     assert!(err.contains("smaller --rounds"), "{err}");
     // PR 322 review S-1: `fix_rounds` in the config can't change this task's budget.
-    assert!(!err.contains("fix_rounds in sbxm-task.toml"), "{err}");
+    assert!(!err.contains("fix_rounds in lathe.toml"), "{err}");
     assert!(gone.log().is_empty(), "{:?}", gone.log());
     assert_eq!(std::fs::read(&path).unwrap(), before);
 }
@@ -516,12 +516,9 @@ fn a_rebuild_whose_ttl_no_longer_adds_up_names_the_time_limits_not_fix_rounds() 
     let ran = resume(&f, spec, &gone);
 
     let err = format!("{:#}", ran.result.unwrap_err());
-    assert!(
-        err.contains("lower the time limits in sbxm-task.toml"),
-        "{err}"
-    );
+    assert!(err.contains("lower the time limits in lathe.toml"), "{err}");
     assert!(err.contains(&id), "{err}");
-    assert!(!err.contains("fix_rounds in sbxm-task.toml"), "{err}");
+    assert!(!err.contains("fix_rounds in lathe.toml"), "{err}");
     assert!(gone.log().is_empty(), "{:?}", gone.log());
     assert_eq!(std::fs::read(&path).unwrap(), before);
 }

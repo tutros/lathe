@@ -104,7 +104,7 @@ fn an_issue_task_is_filed_in_its_own_repo_with_a_marker_that_names_the_task() {
     assert!(
         all[0]
             .body
-            .contains("**Review:** `sbxm task issue-12: review.md`, finding S-2")
+            .contains("**Review:** `lathe task issue-12: review.md`, finding S-2")
     );
     assert!(out.contains("created"));
     let written = fs::read_to_string(dir.join("review.md")).unwrap();

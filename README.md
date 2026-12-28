@@ -26,6 +26,11 @@ reference for every command, and sbxm's issues hold the backlog.
 
 `lathe <command> --help` lists the flags. How the commands fit together: [`docs/workflow.md`](docs/workflow.md).
 
+`lathe task` reads `lathe.toml` at the target repo's root (`lathe task init` writes one). A repo coming from
+`sbxm task` renames its `sbxm-task.toml`: lathe never reads the old file, and refuses a repo that holds only it
+(decision 1002). The commit statuses are `lathe/review` and `lathe/real-check`, so change the branch rules that require
+`sbxm/review` or `sbxm/real-check`; a review posted under the old header or status does not count.
+
 ## Trust boundary
 
 The sandbox has no GitHub login, and the host never runs git inside an agent's folder. `lathe` collects a worker's

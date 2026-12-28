@@ -49,7 +49,7 @@ fn fixture() -> Fixture {
     let repo_root = env.tmp.path().join("repo");
     fs::create_dir_all(&repo_root).unwrap();
     fs::write(
-        repo_root.join("sbxm-task.toml"),
+        repo_root.join("lathe.toml"),
         "[sandbox]\nprofile = \"default\"\n\n[gates]\nsandbox = []\n",
     )
     .unwrap();
@@ -125,8 +125,8 @@ fn task_loop_child_output_goes_to_a_log_of_the_tasks_own_under_the_loop_logs() {
 fn task_loop_child_output_of_the_real_binary_reaches_its_log_and_its_error_is_still_quoted() {
     let f = fixture();
     working(&f.env.base_dir());
-    // Resumed from a checkout without `sbxm-task.toml`: the child fails, saying why.
-    fs::remove_file(f.repo_root.join("sbxm-task.toml")).unwrap();
+    // Resumed from a checkout without `lathe.toml`: the child fails, saying why.
+    fs::remove_file(f.repo_root.join("lathe.toml")).unwrap();
     let spawner = ChildSpawner::new(common::lathe_exe());
 
     let (ended, out) = resume_with(&f, &spawner);
@@ -137,7 +137,7 @@ fn task_loop_child_output_of_the_real_binary_reaches_its_log_and_its_error_is_st
     assert_eq!(o.end, Kind::Failed, "{o:?}");
     let log = fs::read_to_string(child_log(&f.env.base_dir(), "issue-3")).unwrap();
     assert!(log.contains("task resume --issue 3"), "a header: {log}");
-    assert!(log.contains("there is no sbxm-task.toml"), "{log}");
+    assert!(log.contains("there is no lathe.toml"), "{log}");
     // The window still shows one line per event of the child.
     assert_eq!(
         out.lines().collect::<Vec<_>>(),

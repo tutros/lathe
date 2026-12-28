@@ -1,6 +1,6 @@
 //! Issue 565: sbxm writes a review's `Scope:` line itself, from the base and head commits it
 //! gave the reviewer, replacing any the reviewer wrote, so a typo in commits sbxm already knows
-//! can't keep the `sbxm/review` status from being posted.
+//! can't keep the `lathe/review` status from being posted.
 
 use lathe::github::StatusState;
 use lathe::github::fake::{FakeGitHub, GhCall};

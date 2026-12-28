@@ -39,7 +39,7 @@ pub enum Target {
 }
 
 pub struct Options {
-    /// The target repo's root, where `sbxm-task.toml` is.
+    /// The target repo's root, where `lathe.toml` is.
     pub repo_root: PathBuf,
     pub target: Target,
     /// `owner/name`; default: the `origin` of the checkout (pull requests only).
@@ -643,7 +643,7 @@ fn run_pr(
     }
     // Issue 198: a head the local issue task's in-task review covered has its review already.
     // Only the task folders on this machine decide which commit that is; on GitHub only the head
-    // and its `sbxm/review` status are read (issue 586: a review with no status counts as none).
+    // and its `lathe/review` status are read (issue 586: a review with no status counts as none).
     let mut pr_info = None;
     if !opts.force
         && let Some((task, commit)) = finish::reviewed_pr_task(&base_dir, &repo_name, number)

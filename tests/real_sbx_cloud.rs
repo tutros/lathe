@@ -690,7 +690,7 @@ fn cloud_walk_against_real_sbx() {
     let target = tmp.path().join("target");
     std::fs::create_dir_all(&target).unwrap();
     std::fs::write(
-        target.join("sbxm-task.toml"),
+        target.join("lathe.toml"),
         "[sandbox]\nprofile = \"default\"\ncpus = 2\nmemory = \"4g\"\n\n[gates]\nsandbox = []\n\n\
          [prompts]\nworker = \"worker.md\"\nreviewer = \"reviewer.md\"\n",
     )

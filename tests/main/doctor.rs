@@ -32,11 +32,11 @@ fn report_with(env: &Env, host: &doctor::Host) -> doctor::Report {
 
 // P13 (a) with (i), decision 262: a cloud repo's gates naming `/tmp`.
 
-/// A repo folder holding `toml` as its `sbxm-task.toml`, and a host whose current directory it is.
+/// A repo folder holding `toml` as its `lathe.toml`, and a host whose current directory it is.
 fn repo_with(env: &Env, toml: &str) -> (std::path::PathBuf, doctor::Host) {
     let repo = env.tmp.path().join("repo");
     std::fs::create_dir_all(&repo).unwrap();
-    std::fs::write(repo.join("sbxm-task.toml"), toml).unwrap();
+    std::fs::write(repo.join("lathe.toml"), toml).unwrap();
     let host = doctor::Host {
         current_dir: Some(repo.clone()),
         ..host()
@@ -81,7 +81,7 @@ fn a_cloud_repos_gates_naming_tmp_warn_each_and_doctor_still_passes() {
 
     assert!(!report.failed(), "{}", report.render());
     let text = report.render();
-    let file = repo.join("sbxm-task.toml").display().to_string();
+    let file = repo.join("lathe.toml").display().to_string();
     let warn = |gate: &str| {
         format!(
             "warn gate `{gate}` in {file} uses /tmp, which is a small tmpfs in a cloud sandbox; \
@@ -100,7 +100,7 @@ fn a_cloud_repos_gates_naming_tmp_warn_each_and_doctor_still_passes() {
 }
 
 #[test]
-fn a_local_repo_or_no_sbxm_task_toml_gets_no_tmp_warning() {
+fn a_local_repo_or_no_lathe_toml_gets_no_tmp_warning() {
     let env = Env::new();
     let (_repo, local) = repo_with(&env, &gates_toml("local", &BOUNDARY_GATES));
     let no_location = doctor::Host {
@@ -119,11 +119,7 @@ fn a_local_repo_or_no_sbxm_task_toml_gets_no_tmp_warning() {
         assert!(tmp_lines(&text).is_empty(), "{text}");
     }
     std::fs::write(
-        no_location
-            .current_dir
-            .as_ref()
-            .unwrap()
-            .join("sbxm-task.toml"),
+        no_location.current_dir.as_ref().unwrap().join("lathe.toml"),
         "[sandbox]\nprofile = \"default\"\n\n[gates]\nsandbox = [\"cd /tmp\"]\n",
     )
     .unwrap();

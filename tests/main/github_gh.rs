@@ -394,7 +394,7 @@ fn a_commit_status_is_posted_through_the_statuses_api() {
         SHA,
         &CommitStatus {
             state: StatusState::Failure,
-            context: "sbxm/review".into(),
+            context: "lathe/review".into(),
             description: "1 must-fix, 0 questions, risk low".into(),
         },
     )
@@ -411,7 +411,7 @@ fn a_commit_status_is_posted_through_the_statuses_api() {
             "-f",
             "state=failure",
             "-f",
-            "context=sbxm/review",
+            "context=lathe/review",
             "-f",
             "description=1 must-fix, 0 questions, risk low",
         ]
@@ -423,7 +423,7 @@ fn a_status_on_anything_but_a_full_commit_id_is_refused_without_calling_gh() {
     let (gh, script) = backend(Scripted::answering(""));
     let status = CommitStatus {
         state: StatusState::Success,
-        context: "sbxm/review".into(),
+        context: "lathe/review".into(),
         description: String::new(),
     };
 

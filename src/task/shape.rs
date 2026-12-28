@@ -1,7 +1,7 @@
 //! The billable shapes of a cloud sandbox (issue 559). `--cpus` and `--memory` pick the shape and
 //! only these five are accepted (M4 spike P2, `sdlc/spikes/m4-p2-capture.md` item 5; the refusal
 //! is `src/backend/fixtures/sbx-cloud-create-shape-refused.txt`). A cloud task's sandboxes take
-//! `[sandbox] cloud_shape` from `sbxm-task.toml`, else the local cpus/memory when they are exactly
+//! `[sandbox] cloud_shape` from `lathe.toml`, else the local cpus/memory when they are exactly
 //! one of the five; never a hidden default. If Docker changes the list, `sbx` still refuses at
 //! create time with its own message.
 
@@ -107,7 +107,7 @@ pub fn overrides(sandbox: &Sandbox, global: &Resources, location: Location) -> R
             n => format!("{n} CPUs"),
         };
         bail!(
-            "{cpus} / {memory} isn't a cloud shape; set [sandbox] cloud_shape in sbxm-task.toml \
+            "{cpus} / {memory} isn't a cloud shape; set [sandbox] cloud_shape in lathe.toml \
              to {NAMES}"
         );
     };

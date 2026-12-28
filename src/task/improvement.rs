@@ -402,7 +402,7 @@ pub fn run_data(facts: &str, logs: &[LoopLog], anchors: &[Anchor], since: Option
         }
     }
     let facts_title = format!(
-        "### Tasks (`sbxm task facts --since {}`)\n\n",
+        "### Tasks (`lathe task facts --since {}`)\n\n",
         since.unwrap_or("1970-01-01")
     );
     let logs_title = format!("\n### Loop-log rows ({window}, each with its loop's start)\n\n");

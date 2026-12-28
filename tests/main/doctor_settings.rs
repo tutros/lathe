@@ -94,7 +94,7 @@ fn another_mode_fails_naming_the_command() {
         lines(&report.render(), "network policy"),
         [
             "FAIL cloud account network policy is allow-all, not deny-all, so cloud sandboxes \
-             reach hosts sbxm never allowed; set it with `sbx --cloud policy init deny-all` \
+             reach hosts lathe never allowed; set it with `sbx --cloud policy init deny-all` \
              (it applies to every cloud sandbox of the account)"
         ]
     );

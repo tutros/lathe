@@ -1,4 +1,4 @@
-//! Issue 317: the `sbxm/review` commit status a review posts on the commit it covered. `success`
+//! Issue 317: the `lathe/review` commit status a review posts on the commit it covered. `success`
 //! means a review covered that exact commit and found 0 must-fix, at any risk level and with or
 //! without open questions; `failure` means it found must-fix findings. The description counts
 //! both and names the risk, within GitHub's 140 characters.
@@ -27,15 +27,15 @@ const ONE_MUST_FIX: &str = "Must-fix findings: 1\n\n\
     **Why it matters:** decision 1\n\
     **Fix:** return the right one\n";
 
-const SEE: &str = " -- see the sbxm review comment";
+const SEE: &str = " -- see the lathe review comment";
 
 #[test]
 fn no_must_fix_and_no_question_is_success() {
     let posted = status(0, CLEAN, Level::Low);
 
     assert_eq!(posted.state, StatusState::Success);
-    assert_eq!(posted.context, "sbxm/review");
-    assert_eq!(STATUS_CONTEXT, "sbxm/review");
+    assert_eq!(posted.context, "lathe/review");
+    assert_eq!(STATUS_CONTEXT, "lathe/review");
     assert_eq!(
         posted.description,
         format!("0 must-fix, 0 questions, risk low{SEE}")

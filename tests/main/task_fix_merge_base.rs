@@ -47,7 +47,7 @@ fn pr7(head: &str) -> PrInfo {
     }
 }
 
-/// The user's sbxm review of `head` with one must-fix finding.
+/// The user's lathe review of `head` with one must-fix finding.
 fn review_of(head: &str) -> PrComment {
     PrComment {
         author: "tutros".into(),

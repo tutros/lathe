@@ -1,6 +1,6 @@
 //! Issue 438 (decision 301): `[finish] sink = "pr"` for a spec task. `task finish --spec` pushes
 //! the branch, opens a PR with the risk and one `Fixes #n` line per number of the spec's
-//! `Fixes:` line, and posts the in-task review as the PR's review with the `sbxm/review` status;
+//! `Fixes:` line, and posts the in-task review as the PR's review with the `lathe/review` status;
 //! a draft when something is unresolved. `task start --spec` and `task run --spec` refuse a bad
 //! `Fixes:` line, a number that isn't an open issue, and a GitHub repo `gh` can't reach, before
 //! any sandbox.
@@ -389,7 +389,7 @@ fn repo_root(f: &Fixture) -> PathBuf {
 }
 
 fn use_pr_sink(f: &Fixture) {
-    let toml = repo_root(f).join("sbxm-task.toml");
+    let toml = repo_root(f).join("lathe.toml");
     let text = fs::read_to_string(&toml).unwrap();
     fs::write(&toml, format!("{text}\n[finish]\nsink = \"pr\"\n")).unwrap();
 }
@@ -448,7 +448,7 @@ fn task_tip(f: &Fixture, id: &str) -> String {
 }
 
 /// Gives review.md the `Scope:` line the reviewer writes, from the base to the task's tip, so its
-/// `sbxm/review` status is posted (issue 317, review M-1).
+/// `lathe/review` status is posted (issue 317, review M-1).
 fn scope_review(f: &Fixture, id: &str) {
     let repo_git = meta(f, id).join("repo.git");
     let base = common::git(&repo_git, &["rev-parse", "main"]);
@@ -521,7 +521,7 @@ fn finish_pushes_opens_a_pr_fixing_every_number_and_posts_the_review() {
         })
         .unwrap_or_else(|| panic!("{calls:?}"));
     assert_eq!(status.0, tip);
-    assert_eq!(status.1.context, "sbxm/review");
+    assert_eq!(status.1.context, "lathe/review");
     let record = reread(&f, &id);
     assert_eq!((record.stage, record.status), (Stage::Finished, Status::Ok));
     let url = record.pr.clone().unwrap();
@@ -670,7 +670,7 @@ fn a_failed_pr_create_names_the_spec_retry() {
 // --- This repo's own setting --------------------------------------------------------------------
 
 #[test]
-fn this_repos_sbxm_task_toml_sets_the_pr_sink() {
+fn this_repos_lathe_toml_sets_the_pr_sink() {
     let config = lathe::task::config::TaskConfig::load(common::repo_root()).unwrap();
     assert_eq!(config.sink, lathe::task::config::Sink::Pr);
 }

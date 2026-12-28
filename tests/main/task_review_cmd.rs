@@ -461,7 +461,7 @@ fn a_missing_config_file_says_how_to_make_one() {
         go(&f, &opts, &backend(&f, &[CLEAN])).result.unwrap_err()
     );
     assert!(
-        message.contains("sbxm-task.toml") && message.contains("sbxm task init"),
+        message.contains("lathe.toml") && message.contains("sbxm task init"),
         "{message}"
     );
 }
@@ -743,7 +743,7 @@ fn the_recorded_worker_decides_the_fix_adapter_and_the_default_reviewer() {
     );
     // ... and the file read at review time says nothing about it (so claude is its worker).
     std::fs::write(
-        f.env.tmp.path().join("target-repo").join("sbxm-task.toml"),
+        f.env.tmp.path().join("target-repo").join("lathe.toml"),
         "[sandbox]\nprofile = \"default\"\n\n[gates]\nsandbox = [\"cargo test\"]\n",
     )
     .unwrap();
@@ -821,23 +821,23 @@ pub(crate) fn finished_issue_task(f: &Fixture, pr: &str, commit: &str, continues
 }
 
 /// [`pr_github`] with PR 7's head at `head`, a body that looks like a posted review, and the
-/// review's `sbxm/review` status on the head.
+/// review's `lathe/review` status on the head.
 pub(crate) fn pr_github_at(head: &str) -> FakeGitHub {
     pr_github_unposted_at(head).with_commit_status(
         head,
         CommitStatus {
             state: StatusState::Success,
-            context: "sbxm/review".into(),
+            context: "lathe/review".into(),
             description: "0 must-fix".into(),
         },
     )
 }
 
-/// [`pr_github_at`] with no `sbxm/review` status on the head (issue 586).
+/// [`pr_github_at`] with no `lathe/review` status on the head (issue 586).
 fn pr_github_unposted_at(head: &str) -> FakeGitHub {
     let mut pr = pr_info();
     pr.head_oid = head.to_owned();
-    pr.body = format!("sbxm in-task review of issue #4's task, at commit {head}\n");
+    pr.body = format!("lathe in-task review of issue #4's task, at commit {head}\n");
     FakeGitHub::default()
         .with_default_branch("main")
         .with_pr(pr)
@@ -925,9 +925,9 @@ fn a_new_commit_on_the_pr_is_reviewed_without_force() {
     assert!(posted(&github));
 }
 
-// ---- Issue 586: the in-task review counts only with its `sbxm/review` status on the head ----
+// ---- Issue 586: the in-task review counts only with its `lathe/review` status on the head ----
 
-/// The #564 case: the in-task review covered the head but posted no `sbxm/review` status, so
+/// The #564 case: the in-task review covered the head but posted no `lathe/review` status, so
 /// the head is reviewed again with no `--force`, as a `task review --pr N` run by hand is.
 #[test]
 fn a_pr_head_the_in_task_review_covered_without_its_status_is_reviewed_without_force() {
@@ -943,7 +943,7 @@ fn a_pr_head_the_in_task_review_covered_without_its_status_is_reviewed_without_f
     assert!(github.calls().contains(&GhCall::CommitStatusState(
         "o/r".into(),
         REVIEWED.into(),
-        "sbxm/review".into()
+        "lathe/review".into()
     )));
 }
 
@@ -1312,7 +1312,7 @@ fn a_supported_reviewer_override_still_reaches_the_slot_check() {
     let f = config("codex");
     worked_task(&f, &backend(&f, &[CLEAN]));
     std::fs::write(
-        f.env.tmp.path().join("target-repo").join("sbxm-task.toml"),
+        f.env.tmp.path().join("target-repo").join("lathe.toml"),
         "[sandbox]\nprofile = \"default\"\n\n[gates]\nsandbox = [\"cargo test\"]\n\n\
          [reviewer]\nharness = \"antigravity\"\n",
     )

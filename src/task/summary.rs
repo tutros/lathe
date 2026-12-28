@@ -117,7 +117,7 @@ pub fn issue_comment(task: &Record, meta: &Path, pr_url: &str) -> Result<String,
 
 fn render(task: &Record, rounds: &[Round], pr_url: &str) -> String {
     let mut head = format!(
-        "**sbxm task finish**: the in-task review and fix rounds of task `{}`.\n\n",
+        "**lathe task finish**: the in-task review and fix rounds of task `{}`.\n\n",
         task.id
     );
     if rounds.is_empty() {

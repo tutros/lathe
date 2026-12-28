@@ -100,7 +100,7 @@ fn fixture() -> Fixture {
     let repo_root = env.tmp.path().join("repo");
     fs::create_dir_all(&repo_root).unwrap();
     fs::write(
-        repo_root.join("sbxm-task.toml"),
+        repo_root.join("lathe.toml"),
         "[sandbox]\nprofile = \"default\"\n\n[gates]\nsandbox = []\n",
     )
     .unwrap();
@@ -760,7 +760,7 @@ fn task_loop_improvement_due_the_spec_embeds_the_task_facts_and_loop_log_rows_si
 
     let spec = fs::read_to_string(f.specs().join(spec_name("beta"))).unwrap();
     assert!(
-        spec.contains("`sbxm task facts --since 2026-11-16`"),
+        spec.contains("`lathe task facts --since 2026-11-16`"),
         "{spec}"
     );
     assert!(
