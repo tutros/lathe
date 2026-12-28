@@ -713,7 +713,7 @@ fn an_unchanged_pr_head_is_refused_unless_forced() {
     );
 }
 
-// ---- Issue 586: a head counts as reviewed only with its `sbxm/review` status on it ----
+// ---- Issue 586: a head counts as reviewed only with its `lathe/review` status on it ----
 
 /// The first round posted its review but not its status (as after PR #564): the head is reviewed
 /// again with no `--force`.
@@ -1457,7 +1457,7 @@ fn a_pr_task_whose_gates_or_review_are_still_running_is_refused() {
     }
 }
 
-// ---- Issue 317: the `sbxm/review` status on the reviewed commit ----
+// ---- Issue 317: the `lathe/review` status on the reviewed commit ----
 
 /// `review` with a `Scope:` line from `main` to `end` after its must-fix line, as the reviewer
 /// writes it (review M-1).
@@ -1509,7 +1509,7 @@ fn a_clean_review_posts_success_on_the_reviewed_commit_after_its_comment() {
     // The PR's head as GitHub reports it now is another commit: it gets no status.
     assert_ne!(sha, pr().head_oid);
     assert_eq!(status.state, lathe::github::StatusState::Success);
-    assert_eq!(status.context, "sbxm/review");
+    assert_eq!(status.context, "lathe/review");
     assert!(
         status
             .description
@@ -1586,7 +1586,7 @@ fn a_failed_status_is_a_warning_naming_the_commit_and_the_command_and_the_review
     let reviewed = saved(&f).review.unwrap().commit.unwrap();
     assert!(out.contains("the review was posted on PR #7"), "{out}");
     assert!(
-        warn.contains(&format!("sbxm/review status on commit {reviewed}")),
+        warn.contains(&format!("lathe/review status on commit {reviewed}")),
         "{warn}"
     );
     assert!(warn.contains("HTTP 403"), "{warn}");

@@ -1,5 +1,5 @@
 //! Issue 548 (decision 316(3), #460 guardrail 5): the veto window before a medium-risk PR is
-//! armed. Two hours from the head's latest `sbxm/review` success; a `hold` label stops arming, a
+//! armed. Two hours from the head's latest `lathe/review` success; a `hold` label stops arming, a
 //! `go` label arms at once, neither arms when the window ends. Nothing calls it before #550.
 
 use lathe::github::PostedStatus;
@@ -21,7 +21,7 @@ fn status(context: &str, state: &str, at: u64) -> PostedStatus {
 }
 
 fn review(state: &str, at: u64) -> PostedStatus {
-    status("sbxm/review", state, at)
+    status("lathe/review", state, at)
 }
 
 fn labels(names: &[&str]) -> Vec<String> {
@@ -63,7 +63,7 @@ fn a_head_without_a_review_status_is_not_eligible() {
     let decided = window::decide(&[], start, &[], false, REVIEWED + 3 * HOUR);
 
     assert!(
-        matches!(&decided, Window::NotEligible(why) if why.contains("sbxm/review")),
+        matches!(&decided, Window::NotEligible(why) if why.contains("lathe/review")),
         "{decided:?}"
     );
     assert!(!decided.arm_now());

@@ -119,7 +119,7 @@ fn a_removal_that_fails_is_an_error() {
 #[test]
 fn a_commits_statuses_are_read_with_their_times_from_every_page() {
     let (gh, script) = backend(
-        r#"[{"state": "failure", "context": "sbxm/review", "created_at": "2026-11-10T19:40:00Z", "description": "x"}]
+        r#"[{"state": "failure", "context": "lathe/review", "created_at": "2026-11-10T19:40:00Z", "description": "x"}]
 [{"state": "success", "context": "ci", "created_at": "2026-11-10T17:00:05Z"}]"#,
         None,
     );
@@ -130,7 +130,7 @@ fn a_commits_statuses_are_read_with_their_times_from_every_page() {
         statuses,
         [
             PostedStatus {
-                context: "sbxm/review".into(),
+                context: "lathe/review".into(),
                 state: "failure".into(),
                 at: 1_794_339_600,
             },
@@ -154,7 +154,7 @@ fn a_commits_statuses_are_read_with_their_times_from_every_page() {
 #[test]
 fn a_status_whose_time_cant_be_read_is_an_error() {
     let (gh, _) = backend(
-        r#"[{"state": "success", "context": "sbxm/review", "created_at": "yesterday"}]"#,
+        r#"[{"state": "success", "context": "lathe/review", "created_at": "yesterday"}]"#,
         None,
     );
 

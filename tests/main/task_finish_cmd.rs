@@ -139,7 +139,7 @@ fn a_posted_in_task_review_is_reported_with_its_commit() {
     crate::lathe_hints::assert_named(&out);
 }
 
-/// Issue 317: a PR whose head no review covered gets no `sbxm/review` status, and the command
+/// Issue 317: a PR whose head no review covered gets no `lathe/review` status, and the command
 /// says how to review it.
 #[test]
 fn a_pr_whose_head_is_not_the_reviewed_commit_gets_no_status_and_the_review_command() {
@@ -167,7 +167,7 @@ fn a_pr_whose_head_is_not_the_reviewed_commit_gets_no_status_and_the_review_comm
     );
     assert!(
         out.contains(
-            "no review covers PR #9's head, so it has no sbxm/review status; review it with: \
+            "no review covers PR #9's head, so it has no lathe/review status; review it with: \
              `sbxm task review --pr 9 --repo o/r --base main`"
         ),
         "{out}"
@@ -201,7 +201,7 @@ fn a_failed_status_is_printed_as_a_warning() {
     result.unwrap();
     assert!(
         out.contains(&format!(
-            "warning: the sbxm/review status on commit {tip} couldn't be posted"
+            "warning: the lathe/review status on commit {tip} couldn't be posted"
         )),
         "{out}"
     );
@@ -241,7 +241,7 @@ fn a_review_scoped_to_another_commit_posts_no_status_and_says_why() {
     );
     assert!(
         out.contains(&format!(
-            "warning: the sbxm/review status wasn't posted: the review's Scope ends at {base}, \
+            "warning: the lathe/review status wasn't posted: the review's Scope ends at {base}, \
              not at the reviewed commit {tip}"
         )),
         "{out}"

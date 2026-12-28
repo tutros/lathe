@@ -46,12 +46,12 @@ fn the_latest_status_of_the_context_is_read() {
     let page = format!(
         "[{}, {}, {}]",
         status("success", "ci"),
-        status("success", "sbxm/real-check"),
-        status("failure", "sbxm/real-check"),
+        status("success", "lathe/real-check"),
+        status("failure", "lathe/real-check"),
     );
     let (gh, script) = backend(&page);
     assert_eq!(
-        gh.commit_status_state("o/r", SHA, "sbxm/real-check")
+        gh.commit_status_state("o/r", SHA, "lathe/real-check")
             .unwrap()
             .as_deref(),
         Some("success")
@@ -65,11 +65,11 @@ fn a_later_page_is_read_too() {
     let text = format!(
         "[{}][{}]",
         status("success", "ci"),
-        status("failure", "sbxm/real-check")
+        status("failure", "lathe/real-check")
     );
     let (gh, _) = backend(&text);
     assert_eq!(
-        gh.commit_status_state("o/r", SHA, "sbxm/real-check")
+        gh.commit_status_state("o/r", SHA, "lathe/real-check")
             .unwrap()
             .as_deref(),
         Some("failure")
@@ -78,15 +78,15 @@ fn a_later_page_is_read_too() {
 
 #[test]
 fn no_status_of_the_context_is_none() {
-    let (gh, _) = backend(&format!("[{}]", status("success", "sbxm/review")));
+    let (gh, _) = backend(&format!("[{}]", status("success", "lathe/review")));
     assert_eq!(
-        gh.commit_status_state("o/r", SHA, "sbxm/real-check")
+        gh.commit_status_state("o/r", SHA, "lathe/real-check")
             .unwrap(),
         None
     );
     let (gh, _) = backend("[]");
     assert_eq!(
-        gh.commit_status_state("o/r", SHA, "sbxm/real-check")
+        gh.commit_status_state("o/r", SHA, "lathe/real-check")
             .unwrap(),
         None
     );

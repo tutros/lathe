@@ -1,5 +1,5 @@
 //! Issue 547 (#460 guardrail 3): an issue whose body names a real check (`**Real check:** ...`)
-//! keeps its PR unarmed, at any risk, until the PR's head has the commit status `sbxm/real-check`
+//! keeps its PR unarmed, at any risk, until the PR's head has the commit status `lathe/real-check`
 //! = `success` (the latest of that context). Both arm paths of `task loop` (a new PR, and arming
 //! again after a resolve) refuse with `real check not recorded` or `real check failed`, in the
 //! "awaits you" line and the log row, and a low-risk PR held this way gets a toast once per head.
@@ -304,14 +304,14 @@ fn github(issues: &[u32], prs: &[u32]) -> FakeGitHub {
     gh.with_open_issues(open)
 }
 
-/// Posts `state` for `sbxm/real-check` on `sha`, as `sbxm task real-check` does.
+/// Posts `state` for `lathe/real-check` on `sha`, as `sbxm task real-check` does.
 fn post(gh: &FakeGitHub, sha: &str, state: StatusState) {
     gh.commit_status(
         REPO,
         sha,
         &CommitStatus {
             state,
-            context: "sbxm/real-check".into(),
+            context: "lathe/real-check".into(),
             description: "by hand".into(),
         },
     )
@@ -421,6 +421,33 @@ fn failure_on_the_head_is_not_armed_and_says_failed() {
         ran.out
     );
     assert!(log.contains("not armed: real check failed"), "{log}");
+}
+
+/// Issue 4: the old context is not the real check any more (decision 1002), so only the
+/// `lathe/real-check` success of the same pair arms.
+#[test]
+fn only_the_lathe_context_records_the_real_check() {
+    for (context, armed) in [("sbxm/real-check", false), ("lathe/real-check", true)] {
+        let f = fixture();
+        let gh = github(&[3], &[]);
+        let status = CommitStatus {
+            state: StatusState::Success,
+            context: context.into(),
+            description: "by hand".into(),
+        };
+        gh.commit_status(REPO, HEAD, &status).unwrap();
+        let script = Script::new(&f.base(), &gh, Some(needs_check()));
+
+        let ran = run_loop(&f, &script, &gh, &FakeNotifier::default());
+
+        ran.result.unwrap();
+        assert_eq!(
+            arms(&gh).len(),
+            usize::from(armed),
+            "{context}: {}",
+            ran.out
+        );
+    }
 }
 
 #[test]

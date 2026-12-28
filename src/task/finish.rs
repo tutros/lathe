@@ -1790,7 +1790,7 @@ pub struct Finished {
     /// The commit whose in-task review was posted on the new PR as its review (issue 198);
     /// `None` when no recorded review covered the PR's head.
     pub review_posted: Option<String>,
-    /// What went wrong after the PR was opened without failing the finish: the `sbxm/review`
+    /// What went wrong after the PR was opened without failing the finish: the `lathe/review`
     /// status that couldn't be posted (issue 317).
     pub warnings: Vec<String>,
     /// The `sbxm task review --pr` command for the PR's next commit
@@ -2543,7 +2543,7 @@ pub struct FixPushed {
     pub review_posted: bool,
     /// The `sbxm task review --pr` command for the PR's head.
     pub review_again: String,
-    /// Why the `sbxm/review` status wasn't posted on the new head, when it wasn't (issue 469).
+    /// Why the `lathe/review` status wasn't posted on the new head, when it wasn't (issue 469).
     pub warnings: Vec<String>,
 }
 

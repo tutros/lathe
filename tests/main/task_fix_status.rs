@@ -1,4 +1,4 @@
-//! Issue 469: `task fix --pr` posts the `sbxm/review` status on the new head right after the
+//! Issue 469: `task fix --pr` posts the `lathe/review` status on the new head right after the
 //! in-task review comment, through the same function the other two review posts use.
 
 use crate::common;
@@ -154,7 +154,7 @@ fn a_clean_fix_review_is_followed_by_a_success_status_on_the_new_head() {
     };
     assert_eq!((repo.as_str(), sha.as_str()), ("o/r", tip.as_str()));
     assert_eq!(status.state, StatusState::Success);
-    assert_eq!(status.context, "sbxm/review");
+    assert_eq!(status.context, "lathe/review");
 }
 
 #[test]

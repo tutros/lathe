@@ -214,7 +214,7 @@ fn real_check_passed(gh: &FakeGitHub, sha: &str) {
         sha,
         &CommitStatus {
             state: StatusState::Success,
-            context: "sbxm/real-check".into(),
+            context: "lathe/real-check".into(),
             description: "ok".into(),
         },
     )

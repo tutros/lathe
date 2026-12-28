@@ -219,7 +219,7 @@ pub enum TaskCommand {
         local: bool,
         /// Review the pull request even though its head is already reviewed: the commit a local
         /// issue task's in-task review covered (posted by `task finish` as the PR's review), or
-        /// the commit the PR task's own last review covered, with that review's sbxm/review
+        /// the commit the PR task's own last review covered, with that review's lathe/review
         /// status on it (a head without one is reviewed again with no --force).
         #[arg(long, conflicts_with_all = ["issue", "spec"])]
         force: bool,
@@ -525,7 +525,7 @@ pub enum TaskCommand {
         job: QueueCommand,
     },
     /// Record the result of an issue's real check (its `**Real check:**` line) on its PR: posts
-    /// the commit status sbxm/real-check on the PR's head, which `task loop` reads before it arms
+    /// the commit status lathe/real-check on the PR's head, which `task loop` reads before it arms
     /// the PR. A later push moves the head: run the check and post it again.
     #[command(group(clap::ArgGroup::new("real_check_result").required(true).args(["pass", "fail"])))]
     RealCheck {

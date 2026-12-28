@@ -175,7 +175,7 @@ fn listed(number: u32) -> ListedPr {
     }
 }
 
-/// The review comment and the `sbxm/review` status were posted on PR `pr` for `commit`.
+/// The review comment and the `lathe/review` status were posted on PR `pr` for `commit`.
 fn assert_review_posted(github: &FakeGitHub, pr: u32, commit: &str) {
     let calls = writes(github);
     assert!(

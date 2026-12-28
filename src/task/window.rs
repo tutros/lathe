@@ -1,5 +1,5 @@
 //! The veto window before `task loop` arms auto-merge on a medium-risk PR (issue 548, decision
-//! 316(3), #460 guardrail 5): two hours from the PR head's latest `sbxm/review` status, when that
+//! 316(3), #460 guardrail 5): two hours from the PR head's latest `lathe/review` status, when that
 //! status is a success. A `hold` label keeps the PR unarmed, a `go` label arms it at once, neither
 //! arms it when the window ends; labels match case-insensitively, as GitHub's do. `go` only skips
 //! the wait: the other arming rules ([`crate::task::medium`], the not-run list...) come first.
@@ -58,7 +58,7 @@ impl Window {
     }
 }
 
-/// When the window starts: the time of the latest `sbxm/review` status of `statuses` (the PR
+/// When the window starts: the time of the latest `lathe/review` status of `statuses` (the PR
 /// head's), if that one is a success; the reason it doesn't start otherwise. Of two at the same
 /// time, the one listed first (GitHub lists the newest first).
 pub fn start(statuses: &[PostedStatus]) -> Result<u64, String> {

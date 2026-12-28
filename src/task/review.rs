@@ -146,10 +146,10 @@ pub fn pr_comment(number: u32, risk_section: &str, review: &str) -> String {
 
 /// The context of the commit status a review posts on the commit it covered (issue 317), which a
 /// ruleset can require.
-pub const STATUS_CONTEXT: &str = "sbxm/review";
+pub const STATUS_CONTEXT: &str = "lathe/review";
 
 /// Whether a head a recorded review covered still counts as reviewed (issue 586): only when that
-/// review's `sbxm/review` status is on it. `None` when there is none, so the head is reviewed
+/// review's `lathe/review` status is on it. `None` when there is none, so the head is reviewed
 /// again with no `--force`; else what the refusal adds after "already reviewed at `<head>`",
 /// empty for a posted status and naming the error when it couldn't be read (never a silent
 /// re-review).
@@ -184,7 +184,7 @@ pub fn status(must_fix: u32, review: &str, risk: Level) -> CommitStatus {
         "{must_fix} must-fix, {questions} {noun}, risk {}",
         risk.word()
     );
-    let pointed = format!("{base} -- see the sbxm review comment");
+    let pointed = format!("{base} -- see the lathe review comment");
     let description = if pointed.chars().count() <= STATUS_DESCRIPTION_CAP {
         pointed
     } else {
@@ -809,11 +809,11 @@ pub struct Published {
     /// (`task review --pr` keeps the review, `finish` and `fix` fail). No status was tried when
     /// it failed: the review is not on the PR.
     pub comment: Result<()>,
-    /// Why the `sbxm/review` status wasn't posted, if it wasn't (see [`super::pipeline::post_status`]).
+    /// Why the `lathe/review` status wasn't posted, if it wasn't (see [`super::pipeline::post_status`]).
     pub warnings: Vec<String>,
 }
 
-/// Posts a review on PR `number` and then its `sbxm/review` status (issue 469), the only way any
+/// Posts a review on PR `number` and then its `lathe/review` status (issue 469), the only way any
 /// command posts a review: `task review --pr`, `task finish` and `task fix --pr` all end here,
 /// so none can post a review without its status. `body` is the comment the caller built; `again`
 /// is the command a warning names to review the PR again.

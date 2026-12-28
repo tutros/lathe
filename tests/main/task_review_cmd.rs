@@ -821,19 +821,19 @@ pub(crate) fn finished_issue_task(f: &Fixture, pr: &str, commit: &str, continues
 }
 
 /// [`pr_github`] with PR 7's head at `head`, a body that looks like a posted review, and the
-/// review's `sbxm/review` status on the head.
+/// review's `lathe/review` status on the head.
 pub(crate) fn pr_github_at(head: &str) -> FakeGitHub {
     pr_github_unposted_at(head).with_commit_status(
         head,
         CommitStatus {
             state: StatusState::Success,
-            context: "sbxm/review".into(),
+            context: "lathe/review".into(),
             description: "0 must-fix".into(),
         },
     )
 }
 
-/// [`pr_github_at`] with no `sbxm/review` status on the head (issue 586).
+/// [`pr_github_at`] with no `lathe/review` status on the head (issue 586).
 fn pr_github_unposted_at(head: &str) -> FakeGitHub {
     let mut pr = pr_info();
     pr.head_oid = head.to_owned();
@@ -925,9 +925,9 @@ fn a_new_commit_on_the_pr_is_reviewed_without_force() {
     assert!(posted(&github));
 }
 
-// ---- Issue 586: the in-task review counts only with its `sbxm/review` status on the head ----
+// ---- Issue 586: the in-task review counts only with its `lathe/review` status on the head ----
 
-/// The #564 case: the in-task review covered the head but posted no `sbxm/review` status, so
+/// The #564 case: the in-task review covered the head but posted no `lathe/review` status, so
 /// the head is reviewed again with no `--force`, as a `task review --pr N` run by hand is.
 #[test]
 fn a_pr_head_the_in_task_review_covered_without_its_status_is_reviewed_without_force() {
@@ -943,7 +943,7 @@ fn a_pr_head_the_in_task_review_covered_without_its_status_is_reviewed_without_f
     assert!(github.calls().contains(&GhCall::CommitStatusState(
         "o/r".into(),
         REVIEWED.into(),
-        "sbxm/review".into()
+        "lathe/review".into()
     )));
 }
 

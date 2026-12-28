@@ -160,7 +160,7 @@ pub struct CommitStatus {
 
 /// A status posted on a commit, with when it was posted (`gh api
 /// repos/<repo>/commits/<sha>/statuses`): the veto window of a medium-risk PR starts at its
-/// head's latest `sbxm/review` status (issue 548).
+/// head's latest `lathe/review` status (issue 548).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PostedStatus {
     pub context: String,

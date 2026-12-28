@@ -276,7 +276,7 @@ fn print_opened(
     } else if let Some(pr) = finish::pr_number(&done.url) {
         writeln!(
             out,
-            "  no review covers PR #{pr}'s head, so it has no sbxm/review status; review it \
+            "  no review covers PR #{pr}'s head, so it has no lathe/review status; review it \
              with: `{}`",
             done.review_again
         )?;

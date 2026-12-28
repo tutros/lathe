@@ -972,7 +972,7 @@ fn reviewed_at(prepared: &mut Prepared, commit: &str, must_fix: u32, review: &st
 }
 
 /// The one PR `finish` opened and the one comment it posted, after checking it made exactly
-/// those calls, in that order, with the `sbxm/review` status last (issue 317).
+/// those calls, in that order, with the `lathe/review` status last (issue 317).
 fn pr_and_comment(github: &FakeGitHub) -> (lathe::github::PrRequest, u32, String) {
     let calls = writes(github);
     let [
@@ -1204,7 +1204,7 @@ fn a_review_that_cannot_be_posted_leaves_the_pr_recorded_and_says_how_to_go_on()
     );
 }
 
-// ---- Issue 317: the `sbxm/review` status on the reviewed commit ----
+// ---- Issue 317: the `lathe/review` status on the reviewed commit ----
 
 #[test]
 fn a_clean_in_task_review_posts_success_on_the_reviewed_commit() {
@@ -1221,7 +1221,7 @@ fn a_clean_in_task_review_posts_success_on_the_reviewed_commit() {
     let (repo, sha, status) = the_status(&github);
     assert_eq!((repo.as_str(), sha.as_str()), ("o/r", commit.as_str()));
     assert_eq!(status.state, lathe::github::StatusState::Success);
-    assert_eq!(status.context, "sbxm/review");
+    assert_eq!(status.context, "lathe/review");
     // The risk level is the recorded one, and doesn't change the state.
     assert!(
         status
@@ -1266,7 +1266,7 @@ fn a_failed_status_is_a_warning_and_the_finish_and_its_comment_stand() {
         panic!("{:?}", done.warnings)
     };
     assert!(
-        warning.contains(&format!("sbxm/review status on commit {commit}")),
+        warning.contains(&format!("lathe/review status on commit {commit}")),
         "{warning}"
     );
     assert!(warning.contains("HTTP 403"), "{warning}");

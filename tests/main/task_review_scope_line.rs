@@ -1,6 +1,6 @@
 //! Issue 565: the review sbxm saves and posts carries sbxm's own `Scope:` line, from the base and
 //! head commits it gave the reviewer, so a reviewer's typo in that line no longer keeps the
-//! `sbxm/review` status from being posted.
+//! `lathe/review` status from being posted.
 
 use crate::common;
 

@@ -627,7 +627,7 @@ fn a_medium_pr_of_size_l_changing_cargo_lock_awaits_you_with_both_reasons() {
     );
 }
 
-/// Issue 550: it waits for its veto window, which needs a clean `sbxm/review` status on its head.
+/// Issue 550: it waits for its veto window, which needs a clean `lathe/review` status on its head.
 #[test]
 fn a_medium_pr_that_passes_both_checks_waits_for_its_window() {
     let f = fixture();
@@ -640,7 +640,7 @@ fn a_medium_pr_that_passes_both_checks_waits_for_its_window() {
     assert!(arms(&gh).is_empty());
     assert!(
         run.out.contains(
-            "awaits you: risk medium; no veto window: its head has no `sbxm/review` status\n"
+            "awaits you: risk medium; no veto window: its head has no `lathe/review` status\n"
         ),
         "{}",
         run.out
