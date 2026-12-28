@@ -393,6 +393,27 @@ fn titled_comment(title: &str, risk_section: &str, review: &str) -> String {
     text
 }
 
+/// The line of `comment` where [`titled_comment`] writes its title, whatever it holds: the first,
+/// or the one right after the risk section ([`super::risk::render_section`], as
+/// [`super::risk::cap_section`] cuts it). A comment's title is read only there, so one quoted
+/// further down is never taken for it. `None` when the comment ends before.
+pub(crate) fn title_line(comment: &str) -> Option<&str> {
+    let mut lines = findings::lines_of(comment).into_iter();
+    let first = lines.next()?;
+    if !first.starts_with("## Risk: ") {
+        return Some(first);
+    }
+    lines.find(|line| {
+        // `-` is a bullet the cap cut right after its dash.
+        let of_the_section = line.is_empty()
+            || *line == "-"
+            || line.starts_with("- ")
+            || *line == "(no reasons given)"
+            || line.starts_with("(cut: the risk section has ");
+        !of_the_section
+    })
+}
+
 /// The text saved as `review.md`: the reviewer's own words under a line naming who wrote them.
 pub fn with_header(harness: &str, model: Option<&str>, review: &str) -> String {
     format!("Reviewer: {}\n\n{review}", agent_label(harness, model))

@@ -7,7 +7,7 @@
 use anyhow::{Result, bail};
 
 use super::findings;
-use super::review::{CUT_NOTE_START, review_pr_command};
+use super::review::{CUT_NOTE_START, review_pr_command, title_line};
 use crate::github::{JobLog, PrComment, PrInfo, PrState, RunStatus, WorkflowRun};
 
 /// The review a fix task works from.
@@ -24,13 +24,12 @@ pub struct ReviewToFix {
     pub check_log: Option<String>,
 }
 
-/// The first line of a comment `task review --pr` posts, and the start of the one `task finish`
-/// and `task fix` post (see [`super::review::pr_comment`], [`super::review::in_task_pr_comment`]).
+/// Whether the title of `body`, where [`title_line`] finds it, is the one `task review --pr`
+/// posts, or the start of the one `task finish` and `task fix` post (see
+/// [`super::review::pr_comment`], [`super::review::in_task_pr_comment`]).
 fn has_review_header(body: &str, number: u32) -> bool {
     let own = format!("lathe review of PR #{number}");
-    findings::lines_of(body)
-        .iter()
-        .any(|line| *line == own || line.starts_with("lathe in-task review of "))
+    title_line(body).is_some_and(|line| line == own || line.starts_with("lathe in-task review of "))
 }
 
 /// The `Must-fix findings: <n>` count anywhere in the comment (it follows the header there).
