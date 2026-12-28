@@ -2,8 +2,10 @@
 //!
 //! Local hints are written with a bare `sbxm`, which `sbxm::hint` turns into the running
 //! executable as they are printed. The same hints and errors are quoted into toasts and into the
-//! loop's log, which is posted; [`commands`] names the command there. Only lathe's own text goes
-//! through it, never an agent's, an issue's or a commit's.
+//! loop's log, which is posted; [`commands`] names the command there. A comment or a PR body that
+//! carries an agent's, an issue's or a commit's text never goes through it whole, so that text is
+//! posted as written. A toast and the loop log's outcome, stop and note cells do, along with
+//! whatever they quote.
 
 use crate::factory::COMMANDS;
 

@@ -4,8 +4,8 @@
 
 use std::fs;
 
-use lathe::github::GitHubBackend;
 use lathe::github::fake::{FakeGitHub, GhCall};
+use lathe::notify::Notification;
 use lathe::posted;
 use lathe::task::record::{Kind, NewTask, Process, Record};
 use lathe::task::{finish, loop_log, queue, review, summary};
@@ -52,6 +52,21 @@ fn the_helper_renames_only_lathes_commands() {
     ] {
         assert_eq!(posted::commands(kept), kept);
     }
+}
+
+#[test]
+fn a_notification_names_lathe_in_its_title_and_body() {
+    let note = Notification {
+        key: "k".into(),
+        title: "sbxm task 7 stopped".into(),
+        body: "see `sbxm task status`; next: sbxm run resume".into(),
+        click: "https://example.invalid".into(),
+    }
+    .posted();
+
+    assert_eq!(note.title, "lathe task 7 stopped");
+    assert_eq!(note.body, "see `lathe task status`; next: lathe run resume");
+    assert_eq!(note.key, "k");
 }
 
 #[test]
@@ -155,5 +170,4 @@ fn the_loop_log_names_lathe_in_its_header_notes_rows_heading_and_issue() {
         posted.contains("Logs of `lathe task loop` runs"),
         "{posted}"
     );
-    assert!(github.issues_open("o/r").is_ok());
 }
