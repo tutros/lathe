@@ -32,7 +32,7 @@ impl template::Tasks for TemplateTasks {
     }
 
     /// Also refuses a repo with neither a `[warm]` table nor a `Cargo.toml`, which sbxm's side
-    /// would refuse next, naming its own `sbxm-task.toml` (issue 4). The side asks only for a
+    /// would refuse next, naming the file lathe no longer reads (issue 4). The side asks only for a
     /// repo it is about to warm a template with, so nothing else is refused by this.
     fn warm(&self, repo: &Path) -> Result<Option<Warm>> {
         let warm = config::load_warm(repo)?;
