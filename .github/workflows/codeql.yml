@@ -1,4 +1,4 @@
-# Replaces GitHub's CodeQL default setup (issue 336), which can't exclude paths.
+# Replaces GitHub's CodeQL default setup (sbxm's issue 336), which can't exclude paths.
 # Same languages, build mode, categories and triggers as default setup; default setup must
 # be switched off in the repository settings, or GitHub refuses this workflow's upload.
 name: CodeQL

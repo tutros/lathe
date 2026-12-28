@@ -8,4 +8,4 @@ first, in the order below. Change the list with a docs PR.
 | task-loop | `src/task/`, `src/commands/task_loop.rs`, `src/commands/task_loop/` |
 | run-eval | `src/run/`, `src/eval/` |
 | github-status | `src/github/`, `src/status/` |
-| commands | `src/commands/` except `task_loop*`, `src/factory/`, `src/settings.rs` |
+| commands | `src/commands/` except `task_loop*`, `src/factory/`, `src/settings.rs`, and the other files directly in `src/` |

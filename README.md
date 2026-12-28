@@ -26,6 +26,14 @@ reference for every command, and sbxm's issues hold the backlog.
 
 `lathe <command> --help` lists the flags. How the commands fit together: [`docs/workflow.md`](docs/workflow.md).
 
+## Trust boundary
+
+The sandbox has no GitHub login, and the host never runs git inside an agent's folder. `lathe` collects a worker's
+commits through a verified `git bundle` into its own repo, onto a separate ref; before gates, review or finish see
+them, `lathe` rewrites every one of those commits onto the delivered branch with any closing reference or mention
+neutralised, rebuilding them unsigned; a commit over 1 MiB (header plus message) is refused instead. Only `lathe`
+pushes.
+
 ## Requirements
 
 - What sbxm needs: Docker Desktop, `sbx` 0.55.2 or newer logged in, and the agents' secrets stored in `sbx`.
@@ -38,7 +46,8 @@ reference for every command, and sbxm's issues hold the backlog.
 cargo install --path . --locked
 ```
 
-Then write both configs (`sbxm config init`, `lathe config init`) and run `lathe doctor`.
+Then write both configs (`sbxm config init`, `lathe config init`), copy this repo's profiles into the folder sbxm
+reads with `just deploy-profiles` (needs `sbxm` on your PATH), and run `lathe doctor`.
 
 ## Numbers in the code
 
