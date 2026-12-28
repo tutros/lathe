@@ -450,15 +450,22 @@ fn a_warm_repo_without_cargo_toml_is_refused_naming_warm() {
 
     let message = refused(&env, &warm(&repo), &sbx_min());
 
-    // sbxm's own text, which still names its file: only a change in sbxm can rename it (issue 4).
     assert!(
         message.contains(&format!(
-            "repo {} has neither a Cargo.toml nor a [warm] table in its sbxm-task.toml; add \
+            "repo {} has neither a Cargo.toml nor a [warm] table in its lathe.toml; add \
              [warm] with the commands that fill its caches",
             repo.display()
         )),
         "{message}"
     );
+
+    // The advice is one lathe can follow: with the table there, it builds.
+    std::fs::write(
+        repo.join("lathe.toml"),
+        "[warm]\ncommands = [\"true\"]\nlock_files = []\n",
+    )
+    .unwrap();
+    build(&env, &warm(&repo), &sbx_min()).unwrap();
 }
 
 #[test]

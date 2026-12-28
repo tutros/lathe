@@ -4,7 +4,7 @@
 
 use std::path::Path;
 
-use anyhow::Result;
+use anyhow::{Result, bail};
 
 use super::{config, record};
 use crate::template::{self, User, Warm};
@@ -31,7 +31,19 @@ impl template::Tasks for TemplateTasks {
         Ok(users)
     }
 
+    /// Also refuses a repo with neither a `[warm]` table nor a `Cargo.toml`, which sbxm's side
+    /// would refuse next, naming its own `sbxm-task.toml` (issue 4). The side asks only for a
+    /// repo it is about to warm a template with, so nothing else is refused by this.
     fn warm(&self, repo: &Path) -> Result<Option<Warm>> {
-        config::load_warm(repo)
+        let warm = config::load_warm(repo)?;
+        if warm.is_none() && !repo.join("Cargo.toml").is_file() {
+            bail!(
+                "repo {} has neither a Cargo.toml nor a [warm] table in its {}; add [warm] with \
+                 the commands that fill its caches",
+                repo.display(),
+                config::FILE_NAME
+            );
+        }
+        Ok(warm)
     }
 }
