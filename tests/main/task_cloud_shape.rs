@@ -1,5 +1,5 @@
 //! Issue 559: a cloud task's sandboxes get a billable shape. `[sandbox] cloud_shape` in
-//! `sbxm-task.toml` names one of five (a fixed table, matched case-insensitively, refused at load
+//! `lathe.toml` names one of five (a fixed table, matched case-insensitively, refused at load
 //! otherwise); unset, the local cpus/memory are used when they are exactly a shape, and a cloud
 //! task is refused before anything is created when they aren't. Local sandboxes keep
 //! `[resources]` and `[sandbox] cpus / memory`. Through `FakeBackend`.
@@ -19,7 +19,7 @@ fn toml_with_shape(shape: &str) -> String {
 fn load(toml: &str) -> anyhow::Result<TaskConfig> {
     let f = fixture_with("[sandbox]\nprofile = \"default\"\n\n[gates]\nsandbox = []\n");
     let repo = f.env.tmp.path().join("target-repo");
-    std::fs::write(repo.join("sbxm-task.toml"), toml).unwrap();
+    std::fs::write(repo.join("lathe.toml"), toml).unwrap();
     TaskConfig::load(&repo)
 }
 
@@ -68,7 +68,7 @@ fn the_key_absent_loads_as_none() {
     assert_eq!(config.sandbox.cloud_shape, None);
 }
 
-/// This repo's own `sbxm-task.toml` sizes its cloud tasks large: sbxm's tests need its memory.
+/// This repo's own `lathe.toml` sizes its cloud tasks large: sbxm's tests need its memory.
 #[test]
 fn this_repo_s_cloud_tasks_are_large() {
     let config = TaskConfig::load(common::repo_root()).unwrap();
@@ -151,7 +151,7 @@ fn unset_local_resources_that_are_no_shape_refuse_a_cloud_task_before_anything()
     let message = format!("{:#}", ran.result.unwrap_err());
     assert!(
         message.contains(
-            "8 CPUs / 4g isn't a cloud shape; set [sandbox] cloud_shape in sbxm-task.toml to \
+            "8 CPUs / 4g isn't a cloud shape; set [sandbox] cloud_shape in lathe.toml to \
              micro, small, medium, large or xl"
         ),
         "{message}"
@@ -259,7 +259,7 @@ fn resume_rebuilds_a_cloud_worker_with_the_key_s_shape_and_records_it() {
     let worker = task_record(&f, &id).worker.unwrap();
     assert_eq!((worker.cpus, worker.memory), (Some(8), Some("16g".into())));
     std::fs::write(
-        f.env.tmp.path().join("target-repo").join("sbxm-task.toml"),
+        f.env.tmp.path().join("target-repo").join("lathe.toml"),
         toml_with_shape("small"),
     )
     .unwrap();

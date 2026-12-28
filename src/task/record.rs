@@ -17,7 +17,7 @@ pub use crate::shared::process::{Process, ProcessProbe, SystemProbe};
 
 pub const SCHEMA: u32 = 1;
 
-/// `[worker] fix_rounds` in `sbxm-task.toml` when the key is absent, and what an older record
+/// `[worker] fix_rounds` in `lathe.toml` when the key is absent, and what an older record
 /// (written before this field existed) reads as (issue 117, decision 173(a)).
 pub const DEFAULT_FIX_ROUNDS: u32 = 3;
 
@@ -249,7 +249,7 @@ pub struct Agent {
     pub sandbox: String,
     pub workspace: String,
     /// The profile this sandbox was built with (issue 118, PR 163 review M-2): `task resume`
-    /// rebuilds the worker's sandbox from this, never from `sbxm-task.toml` as it reads now, so a
+    /// rebuilds the worker's sandbox from this, never from `lathe.toml` as it reads now, so a
     /// `--profile` flag at `task start` or a later edit of the file never silently changes what
     /// gets recreated. Always `None` on the reviewer's `Agent`, whose sandbox is rebuilt from the
     /// current config every round and is never resumed; `None` on the worker's `Agent` only in a
@@ -257,7 +257,7 @@ pub struct Agent {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub profile: Option<String>,
     /// The resolved CPU and memory the first `CreateSpec` actually used (M-2, PR 163 review round
-    /// 2), not the optional overrides `sbxm-task.toml` may have left unset. Together with the
+    /// 2), not the optional overrides `lathe.toml` may have left unset. Together with the
     /// profile above, `task resume` hashes these again before rebuilding the sandbox and refuses
     /// if the result no longer matches `config_hash`; the rebuilt sandbox gets today's values,
     /// which then replace these (issue 410). `None` on the
@@ -451,7 +451,7 @@ pub struct Record {
     pub title: String,
     pub base: String,
     pub branch: String,
-    /// The checkout the task was started in, whose `sbxm-task.toml` its commands read (issue
+    /// The checkout the task was started in, whose `lathe.toml` its commands read (issue
     /// 574): named when one of them is run where there is none. Absent in older records.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub checkout: Option<String>,

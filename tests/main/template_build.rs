@@ -450,6 +450,7 @@ fn a_warm_repo_without_cargo_toml_is_refused_naming_warm() {
 
     let message = refused(&env, &warm(&repo), &sbx_min());
 
+    // sbxm's own text, which still names its file: only a change in sbxm can rename it (issue 4).
     assert!(
         message.contains(&format!(
             "repo {} has neither a Cargo.toml nor a [warm] table in its sbxm-task.toml; add \
@@ -524,13 +525,13 @@ fn links_inside_git_or_target_are_neither_copied_nor_refused() {
     build(&env, &warm(&repo), &backend).unwrap();
 }
 
-// Slice 5b: `[warm]` in the repo's `sbxm-task.toml` (decision 207).
+// Slice 5b: `[warm]` in the repo's `lathe.toml` (decision 207).
 
-/// A repo with no Cargo.toml whose `sbxm-task.toml` holds `toml`, and a `package-lock.json`.
+/// A repo with no Cargo.toml whose `lathe.toml` holds `toml`, and a `package-lock.json`.
 fn warm_repo(env: &Env, toml: &str) -> std::path::PathBuf {
     let repo = env.tmp.path().join("repo");
     std::fs::create_dir_all(repo.join(".git")).unwrap();
-    std::fs::write(repo.join("sbxm-task.toml"), toml).unwrap();
+    std::fs::write(repo.join("lathe.toml"), toml).unwrap();
     std::fs::write(repo.join("package-lock.json"), "{}").unwrap();
     std::fs::write(repo.join("package.json"), "{}").unwrap();
     repo
@@ -568,7 +569,7 @@ fn warm_replaces_the_cargo_steps_in_a_rust_repo() {
     env.write_profile("default", BUILD_PROFILE);
     let repo = cargo_repo(&env);
     std::fs::write(
-        repo.join("sbxm-task.toml"),
+        repo.join("lathe.toml"),
         "[warm]\ncommands = [\"cargo fetch\"]\nlock_files = [\"Cargo.lock\"]\n",
     )
     .unwrap();
@@ -626,7 +627,7 @@ fn a_failing_warm_command_saves_nothing() {
     assert_nothing_left(&env, &backend);
 }
 
-/// The refusal for a repo whose `sbxm-task.toml` is `toml`.
+/// The refusal for a repo whose `lathe.toml` is `toml`.
 fn warm_refused(toml: &str) -> (String, std::path::PathBuf) {
     let env = Env::new();
     env.write_profile("default", BUILD_PROFILE);
@@ -640,7 +641,7 @@ fn an_unknown_key_in_warm_is_refused() {
     let (message, repo) =
         warm_refused("[warm]\ncommands = [\"npm ci\"]\nlock_files = []\nlockfiles = []\n");
 
-    let path = repo.join("sbxm-task.toml");
+    let path = repo.join("lathe.toml");
     assert!(
         message.contains(&format!("task config {}", path.display())),
         "{message}"
@@ -730,7 +731,7 @@ fn task_commands_accept_a_warm_table() {
     let env = Env::new();
     let repo = cargo_repo(&env);
     std::fs::write(
-        repo.join("sbxm-task.toml"),
+        repo.join("lathe.toml"),
         "[sandbox]\nprofile = \"default\"\n\n[warm]\ncommands = [\"cargo fetch\"]\nlock_files = [\"Cargo.lock\"]\n",
     )
     .unwrap();

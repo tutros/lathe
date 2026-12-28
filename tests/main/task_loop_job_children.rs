@@ -831,7 +831,7 @@ mod play {
         fixture_with(cloud_slots, "")
     }
 
-    /// [`fixture`] with `extra` at the end of `sbxm-task.toml`.
+    /// [`fixture`] with `extra` at the end of `lathe.toml`.
     pub fn fixture_with(cloud_slots: Option<u32>, extra: &str) -> Fixture {
         let env = common::Env::new();
         if let Some(n) = cloud_slots {
@@ -840,7 +840,7 @@ mod play {
         let repo_root = env.tmp.path().join("repo");
         fs::create_dir_all(&repo_root).unwrap();
         fs::write(
-            repo_root.join("sbxm-task.toml"),
+            repo_root.join("lathe.toml"),
             format!("[sandbox]\nprofile = \"default\"\n\n[gates]\nsandbox = []\n{extra}"),
         )
         .unwrap();

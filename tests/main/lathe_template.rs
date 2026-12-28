@@ -142,7 +142,7 @@ fn build_hands_on_the_repo_to_warm_from() {
     let repo = env.tmp.path().join("repo");
     std::fs::create_dir_all(repo.join(".git")).unwrap();
     std::fs::write(
-        repo.join("sbxm-task.toml"),
+        repo.join("lathe.toml"),
         "[warm]\ncommands = [\"npm ci\"]\nlock_files = [\"package-lock.json\"]\n",
     )
     .unwrap();

@@ -95,7 +95,7 @@ pub enum GateTier {
 
 #[derive(Debug, Subcommand)]
 pub enum TaskCommand {
-    /// Write a starter sbxm-task.toml (default: in the working directory); refuses to overwrite.
+    /// Write a starter lathe.toml (default: in the working directory); refuses to overwrite.
     Init {
         /// The repo's root folder.
         path: Option<PathBuf>,
@@ -123,7 +123,7 @@ pub enum TaskCommand {
         /// Start a task from this file instead of a GitHub issue (decision 174(d), issue 142):
         /// the file is copied into the task as source.md, and the worker is told to follow it.
         /// The task id is derived from the file (`spec-<name>-<hash>`); `task finish --spec`
-        /// delivers it through `[finish] sink` in sbxm-task.toml (issue 143).
+        /// delivers it through `[finish] sink` in lathe.toml (issue 143).
         #[arg(
             long,
             value_name = "FILE",
@@ -132,7 +132,7 @@ pub enum TaskCommand {
             conflicts_with = "restart"
         )]
         spec: Option<PathBuf>,
-        /// The worker's harness (default: sbxm-task.toml, else claude).
+        /// The worker's harness (default: lathe.toml, else claude).
         #[arg(long, value_enum)]
         worker_harness: Option<Harness>,
         /// The worker's model (default: the harness's own; gemini-3.8-flash-medium for antigravity).
@@ -141,7 +141,7 @@ pub enum TaskCommand {
         /// The worker's time limit, e.g. 90s, 45m, 2h.
         #[arg(long)]
         time_limit: Option<String>,
-        /// The sandbox profile (default: sbxm-task.toml).
+        /// The sandbox profile (default: lathe.toml).
         #[arg(long)]
         profile: Option<String>,
         /// The branch to start from (default: the repo's default branch).
@@ -166,7 +166,7 @@ pub enum TaskCommand {
         #[arg(long)]
         no_wait: bool,
         /// Run the task's sandboxes in Docker Cloud Sandboxes (default: [sandbox] location in
-        /// sbxm-task.toml, else here). The task remembers where it runs.
+        /// lathe.toml, else here). The task remembers where it runs.
         #[arg(long, conflicts_with = "local")]
         cloud: bool,
         /// Run the task's sandboxes on this machine, whatever [sandbox] location says.
@@ -194,7 +194,7 @@ pub enum TaskCommand {
         /// The branch a pull request is diffed against (default: the repo's default branch).
         #[arg(long)]
         base: Option<String>,
-        /// The reviewer's harness (default: sbxm-task.toml, else one different from the worker's).
+        /// The reviewer's harness (default: lathe.toml, else one different from the worker's).
         #[arg(long, value_enum)]
         reviewer_harness: Option<Harness>,
         /// The reviewer's model (default: the harness's own; gemini-3.8-flash-medium for antigravity).
@@ -206,11 +206,11 @@ pub enum TaskCommand {
         /// The worker's time limit for the fix round, e.g. 2h.
         #[arg(long)]
         time_limit: Option<String>,
-        /// The sandbox profile (default: sbxm-task.toml).
+        /// The sandbox profile (default: lathe.toml).
         #[arg(long)]
         profile: Option<String>,
         /// Review the pull request's sandboxes in Docker Cloud Sandboxes (default: [sandbox]
-        /// location in sbxm-task.toml, else here). A task under review already runs where its
+        /// location in lathe.toml, else here). A task under review already runs where its
         /// task.json says.
         #[arg(long, conflicts_with_all = ["local", "issue", "spec"])]
         cloud: bool,
@@ -259,7 +259,7 @@ pub enum TaskCommand {
         check_run: Option<u64>,
         /// Run the fix's sandboxes in Docker Cloud Sandboxes (default: where the PR's task ran,
         /// else as its issue's run-cloud or run-local label says, else [sandbox] location in
-        /// sbxm-task.toml).
+        /// lathe.toml).
         #[arg(long, conflicts_with = "local")]
         cloud: bool,
         /// Run the fix's sandboxes on this machine, wherever the PR's task ran.
@@ -360,13 +360,13 @@ pub enum TaskCommand {
         /// anywhere; `task finish --spec` publishes it.
         #[arg(long = "spec", value_name = "FILE")]
         specs: Vec<PathBuf>,
-        /// The worker's harness (default: sbxm-task.toml, else claude).
+        /// The worker's harness (default: lathe.toml, else claude).
         #[arg(long, value_enum)]
         worker_harness: Option<Harness>,
         /// The worker's model (default: the harness's own; gemini-3.8-flash-medium for antigravity).
         #[arg(long)]
         worker_model: Option<String>,
-        /// The reviewer's harness (default: sbxm-task.toml, else one different from the worker's).
+        /// The reviewer's harness (default: lathe.toml, else one different from the worker's).
         #[arg(long, value_enum)]
         reviewer_harness: Option<Harness>,
         /// The reviewer's model (default: the harness's own; gemini-3.8-flash-medium for antigravity).
@@ -378,7 +378,7 @@ pub enum TaskCommand {
         /// The reviewer's time limit, e.g. 45m.
         #[arg(long)]
         reviewer_time_limit: Option<String>,
-        /// The sandbox profile (default: sbxm-task.toml).
+        /// The sandbox profile (default: lathe.toml).
         #[arg(long)]
         profile: Option<String>,
         /// The branch to start from (default: the repo's default branch; a spec task reads the
@@ -404,7 +404,7 @@ pub enum TaskCommand {
         #[arg(long)]
         no_wait: bool,
         /// Run the tasks' sandboxes in Docker Cloud Sandboxes (default: [sandbox] location in
-        /// sbxm-task.toml, else here). Each task remembers where it runs.
+        /// lathe.toml, else here). Each task remembers where it runs.
         #[arg(long, conflicts_with = "local")]
         cloud: bool,
         /// Run the tasks' sandboxes on this machine, whatever [sandbox] location says.
@@ -421,7 +421,7 @@ pub enum TaskCommand {
         #[arg(long, value_name = "N")]
         issue: Option<u32>,
         /// The spec task's file (decision 174(d)): finished through `[finish] sink` in
-        /// sbxm-task.toml; `local` (the default) keeps the branch in the task's repo.git and
+        /// lathe.toml; `local` (the default) keeps the branch in the task's repo.git and
         /// prints how to fetch it (issue 143); `push` pushes it to origin, opening no PR (issue
         /// 144).
         #[arg(long, value_name = "FILE")]
@@ -476,7 +476,7 @@ pub enum TaskCommand {
     /// draft PR for a work stop) and, for a clean task, `task file-findings --create`. Removes the
     /// label when a task starts. Pauses while 5 of the tasks' PRs await you (auto-merge armed
     /// doesn't count) or the disk is low; resumes a task once after an environment stop and parks
-    /// it after a second; waits out a usage limit ([loop] in sbxm-task.toml). Stops on an empty
+    /// it after a second; waits out a usage limit ([loop] in lathe.toml). Stops on an empty
     /// queue (with a report of the almost-ready issues), two parked tasks in a row, or --cap. One
     /// log row per task goes to <base_dir>/.sbxm/loop-logs/<date>-<HHMMSS>-loop.md, posted at the
     /// stop to the open issue labeled loop-log. Re-runs a failed workflow run of its

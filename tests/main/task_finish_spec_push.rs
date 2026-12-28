@@ -18,7 +18,7 @@ fn repo_root(f: &Fixture) -> PathBuf {
 }
 
 fn use_push_sink(f: &Fixture) {
-    let toml = repo_root(f).join("sbxm-task.toml");
+    let toml = repo_root(f).join("lathe.toml");
     let text = fs::read_to_string(&toml).unwrap();
     fs::write(&toml, format!("{text}\n[finish]\nsink = \"push\"\n")).unwrap();
 }

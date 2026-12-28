@@ -11,7 +11,7 @@ use sbxm::backend::ttl_arg;
 fn config(toml: &str) -> TaskConfig {
     let dir = tempfile::TempDir::new().unwrap();
     let toml = format!("[sandbox]\nprofile = \"default\"\n{toml}");
-    std::fs::write(dir.path().join("sbxm-task.toml"), toml).unwrap();
+    std::fs::write(dir.path().join("lathe.toml"), toml).unwrap();
     TaskConfig::load(dir.path()).unwrap()
 }
 

@@ -89,7 +89,7 @@ pub fn fixture_with(task_toml: &str) -> Fixture {
     let origin = git_origin(env.tmp.path());
     let repo_root = env.tmp.path().join("target-repo");
     fs::create_dir_all(&repo_root).unwrap();
-    fs::write(repo_root.join("sbxm-task.toml"), task_toml).unwrap();
+    fs::write(repo_root.join("lathe.toml"), task_toml).unwrap();
     let config = TaskConfig::load(&repo_root).unwrap();
     Fixture {
         env,

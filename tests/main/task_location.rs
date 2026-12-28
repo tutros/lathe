@@ -256,7 +256,7 @@ impl Steps for Script {
     }
 }
 
-/// A test config with `cloud_slots` as given, and a checkout with `sbxm-task.toml`.
+/// A test config with `cloud_slots` as given, and a checkout with `lathe.toml`.
 fn loop_fixture(cloud_slots: Option<u32>) -> (common::Env, PathBuf) {
     let env = common::Env::new();
     if let Some(n) = cloud_slots {
@@ -265,7 +265,7 @@ fn loop_fixture(cloud_slots: Option<u32>) -> (common::Env, PathBuf) {
     let repo_root = env.tmp.path().join("repo");
     fs::create_dir_all(&repo_root).unwrap();
     fs::write(
-        repo_root.join("sbxm-task.toml"),
+        repo_root.join("lathe.toml"),
         "[sandbox]\nprofile = \"default\"\n\n[gates]\nsandbox = []\n",
     )
     .unwrap();

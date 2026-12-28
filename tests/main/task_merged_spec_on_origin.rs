@@ -28,7 +28,7 @@ impl Confirm for Yes {
     }
 }
 
-/// The `sbxm-task.toml` checkout: it never fetches a task's branch, so no ref there points at a
+/// The `lathe.toml` checkout: it never fetches a task's branch, so no ref there points at a
 /// spec task's tip.
 fn repo_root(f: &Fixture) -> PathBuf {
     f.env.tmp.path().join("target-repo")

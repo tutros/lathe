@@ -1265,7 +1265,7 @@ impl Loop<'_> {
     }
 
     /// The providers a new task uses, and a fix, `run` or `spec` job (317(10)): its worker's and
-    /// its reviewer's, as `sbxm-task.toml` names them.
+    /// its reviewer's, as `lathe.toml` names them.
     pub(super) fn task_providers(&self) -> [&'static str; 2] {
         [
             self.roles.worker.harness.provider_secret(),

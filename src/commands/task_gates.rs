@@ -22,7 +22,7 @@ use crate::task::record::{self, ProcessProbe};
 use crate::task::repo::Identity;
 
 pub struct Options {
-    /// The target repo's root, where `sbxm-task.toml` is.
+    /// The target repo's root, where `lathe.toml` is.
     pub repo_root: PathBuf,
     pub issue: u32,
     pub tiers: Tiers,

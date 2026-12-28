@@ -1,6 +1,6 @@
 //! `lathe`, the software factory's binary (milestone 7): `task`, `run` and `status` (issue 802),
 //! `template`, which checks the tasks too (issue 805), and `doctor`, which checks the repo's
-//! `sbxm-task.toml` too (issue 808).
+//! `lathe.toml` too (issue 808).
 
 use clap::{CommandFactory, FromArgMatches};
 use lathe::cli::{Cli, Command, ConfigCommand};
@@ -34,6 +34,7 @@ fn run() -> anyhow::Result<()> {
             let host = doctor::Host::real();
             let mut report = doctor::run(&config::config_dir()?, &SbxBackend::LOCAL, &host);
             task::doctor::check_settings(&mut report, settings::config_dir(), &SbxBackend::LOCAL);
+            task::doctor::check_repo_file(&mut report, host.current_dir.as_deref());
             task::doctor::check_cloud_use(&mut report, host.current_dir.as_deref());
             entry::say(&report.render());
             if report.failed() {

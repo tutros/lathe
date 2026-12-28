@@ -132,7 +132,7 @@ fn task_gates_dry_run_leaves_the_run_log_unchanged() {
     let dir = working(&env.base_dir(), 1);
     fs::write(dir.join("run.log"), PHASE_LOG).unwrap();
     fs::write(
-        env.tmp.path().join("sbxm-task.toml"),
+        env.tmp.path().join("lathe.toml"),
         "[sandbox]\nprofile = \"default\"\n\n[gates]\nsandbox = [\"cargo test\"]\n",
     )
     .unwrap();
@@ -152,7 +152,7 @@ fn task_gates_dry_run_of_a_task_with_no_log_makes_none() {
     let env = Env::new();
     let dir = working(&env.base_dir(), 1);
     fs::write(
-        env.tmp.path().join("sbxm-task.toml"),
+        env.tmp.path().join("lathe.toml"),
         "[sandbox]\nprofile = \"default\"\n\n[gates]\nsandbox = [\"cargo test\"]\n",
     )
     .unwrap();

@@ -141,7 +141,7 @@ fn the_loops_conflict_resolve_takes_the_pr_of_a_task_it_started_and_a_hand_finis
     let repo_root = f.env.tmp.path().join("repo");
     fs::create_dir_all(&repo_root).unwrap();
     fs::write(
-        repo_root.join("sbxm-task.toml"),
+        repo_root.join("lathe.toml"),
         "[sandbox]\nprofile = \"default\"\n\n[gates]\nsandbox = []\n",
     )
     .unwrap();

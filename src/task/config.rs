@@ -1,4 +1,4 @@
-//! `sbxm-task.toml` at the target repo's root (spec §2, decisions 148, 151,
+//! `lathe.toml` at the target repo's root (spec §2, decisions 148, 151,
 //! 155, 160): parsed and checked without touching `sbx`, `gh` or the profiles.
 //! Every struct denies unknown keys, as in the run-config.
 
@@ -18,7 +18,9 @@ use crate::task::risk::{self, Level, PathRule};
 use crate::task::shape::{self, Shape};
 pub use crate::template::Warm;
 
-pub const FILE_NAME: &str = "sbxm-task.toml";
+pub const FILE_NAME: &str = "lathe.toml";
+/// What the file was called in sbxm. It is never read (decision 1002).
+const OLD_FILE_NAME: &str = "sbxm-task.toml";
 
 const DEFAULT_WORKER_LIMIT: Duration = Duration::from_secs(2 * 3600);
 const DEFAULT_REVIEWER_LIMIT: Duration = Duration::from_secs(45 * 60);
@@ -271,6 +273,19 @@ struct RawRisk {
     high: Vec<String>,
 }
 
+/// Refuses a `repo_root` that holds the old file and no `lathe.toml` (decision 1002): without
+/// this, the repo would only be told there is no config. With both files, the old one is ignored.
+pub fn refuse_old_file(repo_root: &Path) -> Result<()> {
+    let old = repo_root.join(OLD_FILE_NAME);
+    if old.exists() && !repo_root.join(FILE_NAME).exists() {
+        bail!(
+            "{} is not read: lathe reads {FILE_NAME} now; rename {OLD_FILE_NAME} to {FILE_NAME}",
+            old.display()
+        );
+    }
+    Ok(())
+}
+
 impl TaskConfig {
     /// A flag changed the worker's harness: a reviewer nobody chose is chosen again to differ from
     /// it, and the same-harness warning follows.
@@ -298,8 +313,9 @@ impl TaskConfig {
         }
     }
 
-    /// Reads and validates `<repo_root>/sbxm-task.toml`.
+    /// Reads and validates `<repo_root>/lathe.toml`.
     pub fn load(repo_root: &Path) -> Result<Self> {
+        refuse_old_file(repo_root)?;
         let path = repo_root.join(FILE_NAME);
         if !path.exists() {
             bail!(
@@ -324,9 +340,10 @@ impl TaskConfig {
 }
 
 /// [`TaskConfig::load`] for a command on the existing task `id` (issue 574): when `repo_root` has
-/// no `sbxm-task.toml` and the task's record names the checkout it was started in, the error
+/// no `lathe.toml` and the task's record names the checkout it was started in, the error
 /// names that checkout, and so does the block that says where to run the command again.
 pub fn load_for_task(repo_root: &Path, config_dir: &Path, id: Option<&str>) -> Result<TaskConfig> {
+    refuse_old_file(repo_root)?;
     if !repo_root.join(FILE_NAME).exists()
         && let Some(id) = id
         && let Some(checkout) = recorded_checkout(config_dir, id)
@@ -352,7 +369,7 @@ fn recorded_checkout(config_dir: &Path, id: &str) -> Option<PathBuf> {
         .map(PathBuf::from)
 }
 
-/// `[warm]` of `<repo_root>/sbxm-task.toml`, or `None` when there is no such file or table
+/// `[warm]` of `<repo_root>/lathe.toml`, or `None` when there is no such file or table
 /// (decision 207). Only that table is checked, so a repo that is not a task target can hold just
 /// `[warm]`.
 pub fn load_warm(repo_root: &Path) -> Result<Option<Warm>> {
@@ -360,6 +377,7 @@ pub fn load_warm(repo_root: &Path) -> Result<Option<Warm>> {
     struct WarmOnly {
         warm: Option<RawWarm>,
     }
+    refuse_old_file(repo_root)?;
     let path = repo_root.join(FILE_NAME);
     if !path.is_file() {
         return Ok(None);
@@ -583,7 +601,7 @@ impl Validator<'_> {
             None => {
                 return Err(self.err(
                     "no gates configured for this repo; list the commands in [gates] sandbox \
-                     in sbxm-task.toml",
+                     in lathe.toml",
                 ));
             }
         };

@@ -362,7 +362,7 @@ fn fixture() -> Fixture {
     let repo_root = env.tmp.path().join("repo");
     fs::create_dir_all(&repo_root).unwrap();
     fs::write(
-        repo_root.join("sbxm-task.toml"),
+        repo_root.join("lathe.toml"),
         "[sandbox]\nprofile = \"default\"\n\n[gates]\nsandbox = []\n\n[loop]\nusage_wait = \
          \"30m\"\nusage_wait_total = \"1h\"\n",
     )
@@ -1374,7 +1374,7 @@ fn usage_waits_reaching_the_total_stop_the_loop() {
 fn a_usage_wait_equal_to_its_total_waits_once() {
     let f = fixture();
     fs::write(
-        f.repo_root.join("sbxm-task.toml"),
+        f.repo_root.join("lathe.toml"),
         "[sandbox]\nprofile = \"default\"\n\n[gates]\nsandbox = []\n\n[loop]\nusage_wait = \
          \"1h\"\nusage_wait_total = \"1h\"\n",
     )
@@ -1389,10 +1389,10 @@ fn a_usage_wait_equal_to_its_total_waits_once() {
     assert_eq!(run.sleeps, [task_loop::PAUSE_POLL; 12]);
 }
 
-/// `usage_wait` set to `wait` in the repo's `sbxm-task.toml`, with a 5h total.
+/// `usage_wait` set to `wait` in the repo's `lathe.toml`, with a 5h total.
 fn with_usage_wait(f: &Fixture, wait: &str) {
     fs::write(
-        f.repo_root.join("sbxm-task.toml"),
+        f.repo_root.join("lathe.toml"),
         format!(
             "[sandbox]\nprofile = \"default\"\n\n[gates]\nsandbox = []\n\n[loop]\nusage_wait = \
              \"{wait}\"\nusage_wait_total = \"5h\"\n"

@@ -39,7 +39,7 @@ pub enum Target {
 }
 
 pub struct Options {
-    /// The target repo's root, where `sbxm-task.toml` is.
+    /// The target repo's root, where `lathe.toml` is.
     pub repo_root: PathBuf,
     pub target: Target,
     /// `owner/name`; default: the `origin` of the checkout (pull requests only).

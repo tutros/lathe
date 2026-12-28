@@ -12,6 +12,7 @@ mod cloud_only;
 mod cloud_slot_cli;
 mod cloud_slot_commands;
 mod cloud_slot_status;
+mod config_file_name;
 mod decisions;
 mod deferred_refusals;
 mod docs_trust_boundary;

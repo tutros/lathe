@@ -2478,7 +2478,7 @@ struct Rebuild {
 }
 
 /// The CPUs and memory a sandbox of `record` made now gets, resolved as `task start` resolves
-/// them ([`shape::overrides`]): locally `sbxm-task.toml`'s overrides, else the global
+/// them ([`shape::overrides`]): locally `lathe.toml`'s overrides, else the global
 /// `[resources]`; in the cloud, its shape.
 fn current_resources(env: &TaskEnv, record: &Record) -> Result<Resources> {
     let global = GlobalConfig::load(env.config_dir)?;
@@ -2587,7 +2587,7 @@ fn adopt_rebuild(prepared: &mut Prepared, rebuild: Rebuild, plan: &SandboxPlan) 
 
 /// Checks before `task resume` restores the worker's input, rebuilds its sandbox, or runs the
 /// worker or a fix round again (M-3, PR 163 review): the recorded worker's harness and the
-/// profile its sandbox was built with — never the current `sbxm-task.toml`, which `--profile` or
+/// profile its sandbox was built with — never the current `lathe.toml`, which `--profile` or
 /// an edit could have changed since the task started — must have their secrets stored in `sbx`,
 /// the same way `prepare` checks the worker up front. Shares `check_secrets` with `prepare` so the
 /// two can't drift.
@@ -5497,7 +5497,7 @@ fn check_rebuild_ttl(config: &TaskConfig, record: &Record, rounds: Option<u32>) 
     })?;
     lifetime::worker_ttl_or(config, budget, || {
         format!(
-            "resume task {} with a smaller --rounds, or lower the time limits in sbxm-task.toml",
+            "resume task {} with a smaller --rounds, or lower the time limits in lathe.toml",
             record.id
         )
     })?;
@@ -5510,7 +5510,7 @@ fn rebuild_ttl(config: &TaskConfig, record: &Record) -> Result<Duration> {
     lifetime::worker_ttl_or(config, record.fix_rounds, || {
         format!(
             "task {}'s {} fix rounds were fixed at its start, so lower the time limits in \
-             sbxm-task.toml",
+             lathe.toml",
             record.id, record.fix_rounds
         )
     })

@@ -1,5 +1,5 @@
 //! M2b slice 6, step 5: `sbxm task start` as a command (spec §4, §5.1): the repo and base
-//! come from flags or the checkout, flags override `sbxm-task.toml`, and the output says what
+//! come from flags or the checkout, flags override `lathe.toml`, and the output says what
 //! happened to each task.
 
 use crate::common;
@@ -412,7 +412,7 @@ fn a_missing_config_file_says_how_to_make_one() {
     );
 
     assert!(
-        message.contains("sbxm-task.toml") && message.contains("sbxm task init"),
+        message.contains("lathe.toml") && message.contains("sbxm task init"),
         "{message}"
     );
 }

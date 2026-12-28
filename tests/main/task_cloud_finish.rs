@@ -136,7 +136,7 @@ fn finish_of_a_local_task_under_a_cloud_config_calls_no_backend() {
     let f = fixture_with(LOCAL_TOML);
     let (spec, id) = ready_spec_task(&f);
     std::fs::write(
-        f.env.tmp.path().join("target-repo").join("sbxm-task.toml"),
+        f.env.tmp.path().join("target-repo").join("lathe.toml"),
         "[sandbox]\nprofile = \"default\"\nlocation = \"cloud\"\n\n[gates]\nsandbox = [\"cargo test\"]\n",
     )
     .unwrap();

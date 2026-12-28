@@ -55,14 +55,14 @@ fn a_failing_gates_command_appends_its_header_and_error_to_the_existing_log() {
     let stderr = String::from_utf8_lossy(&output.stderr).into_owned();
     assert!(stderr.starts_with("Error: "), "{stderr}");
     assert!(
-        stderr.contains("sbxm-task.toml") && stderr.contains(" task init`"),
+        stderr.contains("lathe.toml") && stderr.contains(" task init`"),
         "{stderr}"
     );
 
     let log = run_log(&env, "issue-41");
     assert!(log.starts_with("# "), "{log}");
     assert!(
-        log.contains("sbxm-task.toml") && log.contains(" task init`"),
+        log.contains("lathe.toml") && log.contains(" task init`"),
         "{log}"
     );
 }
@@ -204,7 +204,7 @@ fn an_unresolvable_spec_path_writes_no_log_for_review_or_finish() {
         let repo_root = env.tmp.path().join("repo");
         fs::create_dir_all(&repo_root).unwrap();
         fs::write(
-            repo_root.join("sbxm-task.toml"),
+            repo_root.join("lathe.toml"),
             "[sandbox]\nprofile = \"default\"\n\n[gates]\nsandbox = [\"cargo test\"]\n",
         )
         .unwrap();

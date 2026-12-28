@@ -1,6 +1,6 @@
 //! Prompt templates (spec §10, decision 156): `{{name}}` placeholders over a fixed set of
 //! names. A template is embedded (`prompts/*.md`) and a repo may override it with a file
-//! inside the repo (`[prompts]` in `sbxm-task.toml`, already checked to exist and stay inside).
+//! inside the repo (`[prompts]` in `lathe.toml`, already checked to exist and stay inside).
 
 use std::path::Path;
 

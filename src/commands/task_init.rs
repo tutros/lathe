@@ -3,7 +3,7 @@ use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, bail};
 
-use crate::task::config::FILE_NAME;
+use crate::task::config::{FILE_NAME, refuse_old_file};
 
 /// Valid as written for a Rust repo (the gates default applies, the reviewer
 /// differs from the worker). Models are ones verified on real `sbx`; the
@@ -83,7 +83,9 @@ timeout = "20m"                # per command
 /// Writes the starter into `dir` (default: the working directory) and returns
 /// the file's path.
 pub fn run(dir: Option<&Path>) -> Result<PathBuf> {
-    let path = dir.unwrap_or_else(|| Path::new(".")).join(FILE_NAME);
+    let dir = dir.unwrap_or_else(|| Path::new("."));
+    refuse_old_file(dir)?;
+    let path = dir.join(FILE_NAME);
     if path.exists() {
         bail!(
             "{} already exists; not overwriting it, edit it or delete it first",

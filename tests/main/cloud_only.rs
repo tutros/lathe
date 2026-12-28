@@ -139,7 +139,7 @@ fn the_ready_check_judge_is_refused() {
 const LOCAL_TOML: &str = "[sandbox]\nprofile = \"default\"\nlocation = \"local\"\n\n\
                           [gates]\nsandbox = [\"cargo test\"]\n";
 
-/// A repo whose `sbxm-task.toml` says `location = "local"`, on a cloud-only PC.
+/// A repo whose `lathe.toml` says `location = "local"`, on a cloud-only PC.
 fn task_fixture() -> Fixture {
     let f = fixture_with(LOCAL_TOML);
     set_slots(&f.env, 0);

@@ -517,7 +517,7 @@ fn a_missing_config_file_says_how_to_make_one() {
 
     let message = format!("{:#}", out.result.unwrap_err());
     assert!(
-        message.contains("sbxm-task.toml") && message.contains("sbxm task init"),
+        message.contains("lathe.toml") && message.contains("sbxm task init"),
         "{message}"
     );
 }

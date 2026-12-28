@@ -1,6 +1,6 @@
 //! What `sbxm template` asks of the tasks (issue 539): the template side never names
 //! `crate::task`, so the commands hand it [`TemplateTasks`], which reads the task records and a
-//! repo's `sbxm-task.toml`.
+//! repo's `lathe.toml`.
 
 use std::path::Path;
 

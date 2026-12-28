@@ -389,7 +389,7 @@ fn repo_root(f: &Fixture) -> PathBuf {
 }
 
 fn use_pr_sink(f: &Fixture) {
-    let toml = repo_root(f).join("sbxm-task.toml");
+    let toml = repo_root(f).join("lathe.toml");
     let text = fs::read_to_string(&toml).unwrap();
     fs::write(&toml, format!("{text}\n[finish]\nsink = \"pr\"\n")).unwrap();
 }
@@ -670,7 +670,7 @@ fn a_failed_pr_create_names_the_spec_retry() {
 // --- This repo's own setting --------------------------------------------------------------------
 
 #[test]
-fn this_repos_sbxm_task_toml_sets_the_pr_sink() {
+fn this_repos_lathe_toml_sets_the_pr_sink() {
     let config = lathe::task::config::TaskConfig::load(common::repo_root()).unwrap();
     assert_eq!(config.sink, lathe::task::config::Sink::Pr);
 }

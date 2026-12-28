@@ -106,7 +106,7 @@ pub const PAUSE_POLL: Duration = Duration::from_secs(5 * 60);
 const LABEL_POLL: Duration = Duration::from_secs(2);
 
 pub struct Options {
-    /// The target repo's root, where `sbxm-task.toml` is (the loop writes nothing there).
+    /// The target repo's root, where `lathe.toml` is (the loop writes nothing there).
     pub repo_root: PathBuf,
     /// `--issue N`, in the user's order; empty means the `ready-for-worker` queue.
     pub issues: Vec<u32>,
@@ -270,7 +270,7 @@ pub trait Steps {
     fn resume_spec(&self, spec: &Path, _out: &mut dyn Write, _warn: &mut dyn Write) -> Result<()> {
         bail!("no resume of {} here", spec.display())
     }
-    /// `task finish --spec FILE`: through the `[finish] sink` of the checkout's `sbxm-task.toml`.
+    /// `task finish --spec FILE`: through the `[finish] sink` of the checkout's `lathe.toml`.
     fn finish_spec(&self, spec: &Path, _out: &mut dyn Write, _warn: &mut dyn Write) -> Result<()> {
         bail!("no finish of {} here", spec.display())
     }
@@ -937,7 +937,7 @@ struct Loop<'a> {
     /// The running children that wait out a usage limit: no step of the loop's own that would use
     /// a provider one holds starts meanwhile (317(10)).
     usage_holds: Vec<parallel::Hold>,
-    /// `sbxm-task.toml` as the loop read it: the worker and reviewer harnesses whose providers a
+    /// `lathe.toml` as the loop read it: the worker and reviewer harnesses whose providers a
     /// step uses (317(10)).
     roles: TaskConfig,
     /// The job children running (issue 633): resolves, log-fixes and queued jobs.

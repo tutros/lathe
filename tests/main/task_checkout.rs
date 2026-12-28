@@ -1,5 +1,5 @@
 //! Issue 574: a task remembers the checkout it was started in, and a `task` command run where
-//! there is no `sbxm-task.toml` says so plainly, naming that checkout when the task's record has
+//! there is no `lathe.toml` says so plainly, naming that checkout when the task's record has
 //! one (instead of a later, misleading error).
 
 use crate::common;
@@ -78,13 +78,13 @@ fn run_elsewhere(env: &Env, args: &[&str]) -> (PathBuf, String) {
 }
 
 #[test]
-fn a_task_command_with_no_sbxm_task_toml_says_so() {
+fn a_task_command_with_no_lathe_toml_says_so() {
     let env = Env::new();
     save_task(&env, None);
     let (here, stderr) = run_elsewhere(&env, &["gates", "--issue", "41"]);
     assert!(
         stderr.starts_with(&format!(
-            "Error: there is no sbxm-task.toml in {}; run this from the root of the task's repo, \
+            "Error: there is no lathe.toml in {}; run this from the root of the task's repo, \
              or create one with `",
             here.display()
         )),
@@ -106,7 +106,7 @@ fn the_error_names_the_checkout_the_task_was_started_in() {
         let (here, stderr) = run_elsewhere(&env, args);
         assert!(
             stderr.starts_with(&format!(
-                "Error: there is no sbxm-task.toml in {}; task issue-41 was started in {}: run \
+                "Error: there is no lathe.toml in {}; task issue-41 was started in {}: run \
                  this from there\n",
                 here.display(),
                 checkout.display()

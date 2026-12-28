@@ -461,7 +461,7 @@ fn a_missing_config_file_says_how_to_make_one() {
         go(&f, &opts, &backend(&f, &[CLEAN])).result.unwrap_err()
     );
     assert!(
-        message.contains("sbxm-task.toml") && message.contains("sbxm task init"),
+        message.contains("lathe.toml") && message.contains("sbxm task init"),
         "{message}"
     );
 }
@@ -743,7 +743,7 @@ fn the_recorded_worker_decides_the_fix_adapter_and_the_default_reviewer() {
     );
     // ... and the file read at review time says nothing about it (so claude is its worker).
     std::fs::write(
-        f.env.tmp.path().join("target-repo").join("sbxm-task.toml"),
+        f.env.tmp.path().join("target-repo").join("lathe.toml"),
         "[sandbox]\nprofile = \"default\"\n\n[gates]\nsandbox = [\"cargo test\"]\n",
     )
     .unwrap();
@@ -1312,7 +1312,7 @@ fn a_supported_reviewer_override_still_reaches_the_slot_check() {
     let f = config("codex");
     worked_task(&f, &backend(&f, &[CLEAN]));
     std::fs::write(
-        f.env.tmp.path().join("target-repo").join("sbxm-task.toml"),
+        f.env.tmp.path().join("target-repo").join("lathe.toml"),
         "[sandbox]\nprofile = \"default\"\n\n[gates]\nsandbox = [\"cargo test\"]\n\n\
          [reviewer]\nharness = \"antigravity\"\n",
     )

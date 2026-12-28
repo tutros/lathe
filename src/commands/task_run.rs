@@ -31,7 +31,7 @@ use crate::task::repo::Identity;
 
 /// The flags `start` and `review` share, and each one's own.
 pub struct Options {
-    /// The target repo's root, where `sbxm-task.toml` is.
+    /// The target repo's root, where `lathe.toml` is.
     pub repo_root: PathBuf,
     pub issue: u32,
     pub worker_harness: Option<Harness>,
@@ -439,7 +439,7 @@ fn run_issue(
 /// `task run --spec <FILE>` (decision 174(d), issue 194): `start --spec` then `review --spec` for
 /// one spec task, stopping at `ready`. No GitHub call is made anywhere in this path.
 pub struct SpecOptions {
-    /// The target repo's root, where `sbxm-task.toml` is.
+    /// The target repo's root, where `lathe.toml` is.
     pub repo_root: PathBuf,
     pub spec: PathBuf,
     pub worker_harness: Option<Harness>,
@@ -838,7 +838,7 @@ impl Target {
 /// [`SpecOptions`] minus the one target each task carries on its own.
 #[derive(Clone)]
 pub struct ListOptions {
-    /// The target repo's root, where `sbxm-task.toml` is.
+    /// The target repo's root, where `lathe.toml` is.
     pub repo_root: PathBuf,
     pub worker_harness: Option<Harness>,
     pub worker_model: Option<String>,
@@ -1107,7 +1107,7 @@ pub fn run_list(
     }
 
     // One location for the whole list (P14), resolved once: every target runs where the first
-    // does, whatever happens to `sbxm-task.toml` meanwhile. A config that can't be read is each
+    // does, whatever happens to `lathe.toml` meanwhile. A config that can't be read is each
     // target's own failure, found as it starts (decision 193 point 1), as before.
     let global = GlobalConfig::load(config_dir)?;
     let location = match TaskConfig::load(&opts.repo_root) {

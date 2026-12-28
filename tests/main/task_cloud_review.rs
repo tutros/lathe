@@ -855,7 +855,7 @@ fn start_cloud(f: &Fixture, spec: PathBuf, backend: &FakeBackend) {
 }
 
 /// Decision 253: `task review --spec` takes no location flag; a task recorded `cloud` is reviewed
-/// in the cloud though `sbxm-task.toml` says `local`.
+/// in the cloud though `lathe.toml` says `local`.
 #[test]
 fn a_spec_review_of_a_task_recorded_cloud_runs_in_the_cloud_with_no_flag() {
     let f = fixture_with(LOCAL_TOML);
@@ -880,7 +880,7 @@ fn a_spec_review_of_a_task_recorded_cloud_runs_in_the_cloud_with_no_flag() {
     assert_all_removed(&task, &[SandboxRole::Worker, SandboxRole::Reviewer]);
 }
 
-/// Decision 253, the other way: a task recorded `local` is reviewed here though `sbxm-task.toml`
+/// Decision 253, the other way: a task recorded `local` is reviewed here though `lathe.toml`
 /// now says `cloud`.
 #[test]
 fn a_spec_review_of_a_task_recorded_local_runs_here_with_no_flag() {
@@ -1117,7 +1117,7 @@ fn a_cloud_review_refuses_a_ttl_too_large_before_any_change() {
     let backend = cloud_backend(&f.env.tmp.path().join("cloud-fs"), &id, &[CLEAN]);
     start_cloud(&f, spec.clone(), &backend);
     std::fs::write(
-        f.env.tmp.path().join("target-repo").join("sbxm-task.toml"),
+        f.env.tmp.path().join("target-repo").join("lathe.toml"),
         format!("{LOCAL_TOML}\n[reviewer]\ntime_limit = \"{}s\"\n", u64::MAX),
     )
     .unwrap();

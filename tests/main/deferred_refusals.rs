@@ -221,7 +221,7 @@ fn a_task_with_an_antigravity_worker_or_reviewer_is_refused_naming_753() {
 fn a_task_config_naming_pi_is_refused_naming_753() {
     let env = Env::new();
     std::fs::write(
-        env.tmp.path().join("sbxm-task.toml"),
+        env.tmp.path().join("lathe.toml"),
         "[reviewer]\nharness = \"pi\"\n",
     )
     .unwrap();
@@ -429,7 +429,7 @@ fn ready_judge_refuses_a_strict_profile_naming_752() {
 fn a_codex_reviewer_override_passes_check_on_sbx_despite_an_antigravity_file() {
     let env = Env::new();
     std::fs::write(
-        env.tmp.path().join("sbxm-task.toml"),
+        env.tmp.path().join("lathe.toml"),
         "[sandbox]\nprofile = \"default\"\n[reviewer]\nharness = \"antigravity\"\n\
          [gates]\nsandbox = [\"true\"]\n",
     )
@@ -445,7 +445,7 @@ fn a_codex_reviewer_override_passes_check_on_sbx_despite_an_antigravity_file() {
 fn an_antigravity_reviewer_without_an_override_is_still_refused() {
     let env = Env::new();
     std::fs::write(
-        env.tmp.path().join("sbxm-task.toml"),
+        env.tmp.path().join("lathe.toml"),
         "[sandbox]\nprofile = \"default\"\n[reviewer]\nharness = \"antigravity\"\n\
          [gates]\nsandbox = [\"true\"]\n",
     )

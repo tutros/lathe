@@ -903,7 +903,7 @@ fn restart_validates_the_worker_prompt_before_discarding_the_old_task() {
     let repo_root = f.env.tmp.path().join("target-repo");
     fs::write(repo_root.join("worker.md"), "Work on {{issue}}.\n").unwrap();
     fs::write(
-        repo_root.join("sbxm-task.toml"),
+        repo_root.join("lathe.toml"),
         "[sandbox]\nprofile = \"default\"\n\n[gates]\nsandbox = [\"cargo test\"]\n\n\
          [reviewer]\nharness = \"codex\"\n\n[prompts]\nworker = \"worker.md\"\n",
     )

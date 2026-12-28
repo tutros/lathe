@@ -59,7 +59,7 @@ pub fn worker_ttl_or(
 
 /// The way out of a new task's [`worker_ttl`] refusal: its budget is still the config's.
 pub fn new_task_fix() -> String {
-    "lower those limits or [worker] fix_rounds in sbxm-task.toml".to_owned()
+    "lower those limits or [worker] fix_rounds in lathe.toml".to_owned()
 }
 
 /// A reviewer sandbox lives for one review round (P5 (d)): the reviewer's time limit plus the
@@ -72,7 +72,7 @@ pub fn reviewer_ttl(config: &TaskConfig) -> Result<Duration> {
         .and_then(rounded)
         .with_context(|| {
             "the reviewer sandbox's TTL ([reviewer] time_limit plus 30 minutes) is too large; \
-             lower [reviewer] time_limit in sbxm-task.toml"
+             lower [reviewer] time_limit in lathe.toml"
         })
 }
 

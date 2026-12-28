@@ -344,13 +344,13 @@ fn fixture() -> Fixture {
     fixture_with("")
 }
 
-/// A fixture whose `sbxm-task.toml` ends with `extra`.
+/// A fixture whose `lathe.toml` ends with `extra`.
 fn fixture_with(extra: &str) -> Fixture {
     let env = TestEnv::new();
     let repo_root = env.tmp.path().join("repo");
     fs::create_dir_all(&repo_root).unwrap();
     fs::write(
-        repo_root.join("sbxm-task.toml"),
+        repo_root.join("lathe.toml"),
         format!("[sandbox]\nprofile = \"default\"\n\n[gates]\nsandbox = []\n{extra}"),
     )
     .unwrap();

@@ -60,7 +60,7 @@ pub struct PathRule {
 
 /// Language-neutral defaults (decision 176(d)): CI and workflow files, dependency manifests and
 /// lockfiles, and files named like secrets. All are a `Medium` floor; a repo's own especially
-/// sensitive paths go in its `sbxm-task.toml` `[risk]` (often at `high`).
+/// sensitive paths go in its `lathe.toml` `[risk]` (often at `high`).
 pub fn built_in_rules() -> Vec<PathRule> {
     let ci = [
         ".github/workflows/",

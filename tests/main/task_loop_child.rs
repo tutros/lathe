@@ -290,7 +290,7 @@ fn fixture() -> Fixture {
     let repo_root = env.tmp.path().join("repo");
     fs::create_dir_all(&repo_root).unwrap();
     fs::write(
-        repo_root.join("sbxm-task.toml"),
+        repo_root.join("lathe.toml"),
         "[sandbox]\nprofile = \"default\"\n\n[gates]\nsandbox = []\n\n[loop]\nusage_wait = \
          \"30m\"\nusage_wait_total = \"1h\"\n",
     )
@@ -738,9 +738,9 @@ fn a_first_ctrl_c_while_a_child_runs_writes_the_loops_stop_file() {
 #[test]
 fn the_real_binary_as_a_child_writes_its_outcome_and_logs_its_output_only_to_run_log() {
     let f = fixture();
-    // A task recorded, but resumed from a checkout without `sbxm-task.toml`: the child fails.
+    // A task recorded, but resumed from a checkout without `lathe.toml`: the child fails.
     write_record(&f.base(), Stage::Working);
-    fs::remove_file(f.repo_root.join("sbxm-task.toml")).unwrap();
+    fs::remove_file(f.repo_root.join("lathe.toml")).unwrap();
     let (gh, backend, host) = (github(), FakeBackend::default(), FakeHostRunner::default());
     let spawner = ChildSpawner::new(common::lathe_exe());
     let config_dir = f.env.dirs().clone();
@@ -753,11 +753,11 @@ fn the_real_binary_as_a_child_writes_its_outcome_and_logs_its_output_only_to_run
         panic!("{ended:?}")
     };
     assert_eq!(o.end, Kind::Failed, "{o:?}");
-    assert!(o.detail.contains("there is no sbxm-task.toml"), "{o:?}");
+    assert!(o.detail.contains("there is no lathe.toml"), "{o:?}");
     let dir = record::task_dir(&f.base(), "issue-3");
     assert!(dir.join("outcome.json").is_file());
     let run_log = fs::read_to_string(dir.join("run.log")).unwrap();
-    assert!(run_log.contains("there is no sbxm-task.toml"), "{run_log}");
+    assert!(run_log.contains("there is no lathe.toml"), "{run_log}");
     let out = String::from_utf8(out).unwrap();
     assert_eq!(
         out.lines().collect::<Vec<_>>(),
