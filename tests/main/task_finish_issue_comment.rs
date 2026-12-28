@@ -956,4 +956,5 @@ fn the_command_says_a_second_finish_only_updated_the_summary() {
         "{out}"
     );
     assert!(!out.contains("pushed issue-41"), "{out}");
+    crate::lathe_hints::assert_named(&out);
 }

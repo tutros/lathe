@@ -684,7 +684,7 @@ fn start(
                 }
                 if bad {
                     failed += 1;
-                    writeln!(out, "  see: sbxm task status --issue {number}")?;
+                    writeln!(out, "  see: `sbxm task status --issue {number}`")?;
                 } else if !gates_ok {
                     failed += 1;
                     // The review reruns the gates and gives a failure to a fix round (decision

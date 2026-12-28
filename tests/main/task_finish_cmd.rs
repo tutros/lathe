@@ -67,6 +67,7 @@ fn it_prints_the_pr_url_and_the_next_step() {
         "{out}"
     );
     assert!(out.contains("sbxm task rm --issue 41"), "{out}");
+    crate::lathe_hints::assert_named(&out);
 }
 
 #[test]
@@ -135,6 +136,7 @@ fn a_posted_in_task_review_is_reported_with_its_commit() {
         out.contains("sbxm task review --pr 9 --repo owner/target --base main"),
         "{out}"
     );
+    crate::lathe_hints::assert_named(&out);
 }
 
 /// Issue 317: a PR whose head no review covered gets no `sbxm/review` status, and the command
@@ -166,10 +168,11 @@ fn a_pr_whose_head_is_not_the_reviewed_commit_gets_no_status_and_the_review_comm
     assert!(
         out.contains(
             "no review covers PR #9's head, so it has no sbxm/review status; review it with: \
-             sbxm task review --pr 9 --repo o/r --base main"
+             `sbxm task review --pr 9 --repo o/r --base main`"
         ),
         "{out}"
     );
+    crate::lathe_hints::assert_named(&out);
 }
 
 /// Issue 317: a status that can't be posted is a warning, and the finish still succeeds.

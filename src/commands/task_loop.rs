@@ -1224,7 +1224,7 @@ impl Loop<'_> {
                         Err(_) => continue,
                     }
                     let next =
-                        format!("run it, then sbxm task real-check --pr {number} --pass \"...\"");
+                        format!("run it, then `sbxm task real-check --pr {number} --pass \"...\"`");
                     ("real check", format!("real check: {check}"), next)
                 }
             } else if risk == Level::Medium

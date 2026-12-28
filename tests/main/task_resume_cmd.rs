@@ -181,10 +181,17 @@ fn rounds_says_how_many_rounds_the_task_now_has_and_a_new_stop_names_rounds_agai
     );
     assert!(
         out.out
-            .contains("or give it more fix rounds: sbxm task resume --issue 41 --rounds 1"),
+            .contains("or give it more fix rounds: `sbxm task resume --issue 41 --rounds 1`"),
         "{}",
         out.out
     );
+    assert!(
+        out.out
+            .contains("file them: `sbxm task file-findings --issue 41`"),
+        "{}",
+        out.out
+    );
+    crate::lathe_hints::assert_named(&out.out);
 }
 
 #[test]

@@ -222,8 +222,8 @@ pub fn run(command: FactoryCommand, matches: &clap::ArgMatches) -> anyhow::Resul
         }) => {
             let written = commands::run_init::run(path.as_deref())?;
             screen::println(&format!("Wrote {}", written.display()));
-            screen::println(&format!(
-                "Edit the task and contestants, then run: sbxm run {}",
+            say(&format!(
+                "Edit the task and contestants, then run: `sbxm run {}`\n",
                 written.display()
             ));
             Ok(())
@@ -281,8 +281,9 @@ pub fn run(command: FactoryCommand, matches: &clap::ArgMatches) -> anyhow::Resul
                 "Wrote the review of run {run_id} to {}",
                 dir.display()
             ));
-            screen::println(&format!(
-                "Fill in each repeat-<n>/scores.toml, then run: sbxm run review {run_id} --submit"
+            say(&format!(
+                "Fill in each repeat-<n>/scores.toml, then run: `sbxm run review {run_id} \
+                 --submit`\n"
             ));
             Ok(())
         }
@@ -291,9 +292,7 @@ pub fn run(command: FactoryCommand, matches: &clap::ArgMatches) -> anyhow::Resul
         } => {
             let written = commands::task_init::run(path.as_deref())?;
             screen::println(&format!("Wrote {}", written.display()));
-            screen::println(
-                "Check the profile and gates, then run: sbxm task gates --issue N --dry-run",
-            );
+            say("Check the profile and gates, then run: `sbxm task gates --issue N --dry-run`\n");
             Ok(())
         }
         FactoryCommand::Task {

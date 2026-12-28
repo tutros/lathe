@@ -409,7 +409,7 @@ fn check_says_take_for_a_ready_issue_and_prints_its_command() {
     let (result, out) = check(&f, &[3], &gh);
 
     assert!(result.unwrap(), "{out}");
-    assert_eq!(out, "#3 Fix 3: take\ncommand: sbxm task loop --issue 3\n");
+    assert_eq!(out, "#3 Fix 3: take\ncommand: `sbxm task loop --issue 3`\n");
 }
 
 #[test]
@@ -444,7 +444,7 @@ fn check_says_skip_with_the_reason_for_each_kind_of_issue_the_loop_passes_over()
         "#16 Fix 16: skip: no size label (size:S, size:M or size:L)"
     );
     assert_eq!(lines[7], "#17 Fix 17: skip: open points not answered");
-    assert_eq!(lines[8], "command: sbxm task loop --issue 3");
+    assert_eq!(lines[8], "command: `sbxm task loop --issue 3`");
     assert_eq!(lines.len(), 9, "{out}");
 }
 
@@ -527,7 +527,7 @@ fn check_names_an_issue_that_is_not_open() {
     assert!(!result.unwrap());
     assert!(out.contains("#9: skip: isn't an open issue\n"), "{out}");
     assert!(
-        out.ends_with("command: sbxm task loop --issue 3\n"),
+        out.ends_with("command: `sbxm task loop --issue 3`\n"),
         "{out}"
     );
 }
@@ -545,7 +545,7 @@ fn check_gives_an_issue_named_twice_one_verdict() {
     assert!(result.unwrap(), "{out}");
     assert_eq!(
         out,
-        "#3 Fix 3: take\n#4 Fix 4: take\ncommand: sbxm task loop --issue 3 --issue 4\n"
+        "#3 Fix 3: take\n#4 Fix 4: take\ncommand: `sbxm task loop --issue 3 --issue 4`\n"
     );
 }
 
@@ -580,7 +580,7 @@ fn check_without_issues_takes_the_labeled_queue_in_the_loop_s_order() {
          #8 Fix 8: skip: open points not answered\n\
          #9 Fix 9: take\n\
          #4 Fix 4: skip: no size label (size:S, size:M or size:L)\n\
-         command: sbxm task loop --issue 7 --issue 9\n"
+         command: `sbxm task loop --issue 7 --issue 9`\n"
     );
 }
 
@@ -639,7 +639,7 @@ fn check_while_a_loop_runs_names_it_first_and_still_gives_every_verdict() {
     assert_eq!(lines[0], "a loop is running: process 4242, task 2 of 2");
     assert_eq!(lines[1], "#5 Fix 5: take");
     assert_eq!(lines[2], "#6 Fix 6: skip: not labeled ready-for-worker");
-    assert_eq!(lines[3], "command: sbxm task loop --issue 5");
+    assert_eq!(lines[3], "command: `sbxm task loop --issue 5`");
     assert!(
         lines[4].contains("a second loop is refused until the running one (process 4242) ends"),
         "{out}"

@@ -109,7 +109,7 @@ pub fn check(
         writeln!(out, "command: none, no issue would be taken")?;
     } else {
         let list: Vec<String> = taken.iter().map(|n| format!("--issue {n}")).collect();
-        writeln!(out, "command: sbxm task loop {}", list.join(" "))?;
+        writeln!(out, "command: `sbxm task loop {}`", list.join(" "))?;
         if let Some((_, refusal)) = &running {
             writeln!(out, "  {refusal}")?;
         }

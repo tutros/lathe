@@ -184,7 +184,7 @@ fn a_spec_task_is_refused_before_any_github_call() {
 
     assert_eq!(
         result.unwrap_err().to_string(),
-        "sbxm task file-findings doesn't take a spec task yet"
+        "`sbxm task file-findings` doesn't take a spec task yet"
     );
     assert!(gh.calls().is_empty(), "{:?}", gh.calls());
     assert!(out.is_empty(), "{out}");

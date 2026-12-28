@@ -426,10 +426,7 @@ fn parked_lines(rows: &[TaskRow], out: &mut String) {
     let mut named = false;
     for row in rows {
         let Some(parked) = &row.parked else { continue };
-        let mut next = match parked.next.find("sbxm ") {
-            Some(at) => format!("{}`{}`", &parked.next[..at], &parked.next[at..]),
-            None => parked.next.clone(),
-        };
+        let mut next = crate::task::next::quoted(&parked.next);
         if let Some(w) = &parked.workflow {
             next = format!(
                 "read {} in {}; if the change is meant, push the branch yourself (`git -C {} \

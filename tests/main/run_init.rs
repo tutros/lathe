@@ -26,7 +26,11 @@ fn writes_run_toml_in_the_working_directory_by_default() {
     assert!(tmp.path().join("run.toml").is_file());
     let stdout = String::from_utf8(output.stdout).unwrap();
     assert!(stdout.contains("run.toml"), "{stdout}");
-    assert!(stdout.contains("sbxm run"), "next step is named: {stdout}");
+    assert!(
+        stdout.contains("then run: `") && stdout.contains(" run run.toml`"),
+        "next step is named: {stdout}"
+    );
+    assert!(!stdout.contains("sbxm run"), "{stdout}");
 }
 
 #[test]

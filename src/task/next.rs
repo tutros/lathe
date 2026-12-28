@@ -30,6 +30,16 @@ pub fn resume(record: &Record) -> String {
     }
 }
 
+/// A next step as a line that shows it quotes it: one that is a bare command goes between
+/// backticks; a sentence that already quotes its command ([`ready`]'s) stays as it is.
+pub fn quoted(next: &str) -> String {
+    if next.contains('`') {
+        next.to_owned()
+    } else {
+        format!("`{next}`")
+    }
+}
+
 /// The next step of a task its review left `ready`, with `flag` naming it (the real spec path
 /// where the caller has one, else [`record_flag`]); `None` at any other stage, and for a clean PR
 /// review, which leaves nothing for sbxm to run. A spec task is finished whatever its review
@@ -45,7 +55,7 @@ pub fn ready(record: &Record, flag: &str) -> Option<String> {
         (Kind::Pr, 0) => None,
         (Kind::Spec, _) | (Kind::Issue, 0) => Some(format!("sbxm task finish {flag}")),
         (Kind::Issue | Kind::Pr, _) => Some(format!(
-            "fix them by hand, or file them: sbxm task file-findings {flag}"
+            "fix them by hand, or file them: `sbxm task file-findings {flag}`"
         )),
     }
 }

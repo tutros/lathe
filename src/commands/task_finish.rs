@@ -169,8 +169,8 @@ fn publish(
         }
         writeln!(
             out,
-            "  next: review PR #{pr} again with: {}; after the merge, clean up with: sbxm task rm \
-             --issue {}{}",
+            "  next: review PR #{pr} again with: `{}`; after the merge, clean up with: `sbxm task \
+             rm --issue {}`{}",
             done.review_again,
             number,
             crate::title::hint_comment_of(&base_dir, &id)
@@ -208,7 +208,7 @@ fn print_summaries_only(
     }
     writeln!(
         out,
-        "  next: after it is merged, clean up with: sbxm task rm {cleanup}{comment}"
+        "  next: after it is merged, clean up with: `sbxm task rm {cleanup}`{comment}"
     )?;
     Ok(())
 }
@@ -270,14 +270,14 @@ fn print_opened(
         writeln!(
             out,
             "  the in-task review of {commit} is posted on PR #{pr} as its review; a later commit \
-             on the PR gets: {}",
+             on the PR gets: `{}`",
             done.review_again
         )?;
     } else if let Some(pr) = finish::pr_number(&done.url) {
         writeln!(
             out,
             "  no review covers PR #{pr}'s head, so it has no sbxm/review status; review it \
-             with: {}",
+             with: `{}`",
             done.review_again
         )?;
     }
@@ -286,7 +286,7 @@ fn print_opened(
     }
     writeln!(
         out,
-        "  next: after it is merged, clean up with: sbxm task rm {cleanup}{comment}"
+        "  next: after it is merged, clean up with: `sbxm task rm {cleanup}`{comment}"
     )?;
     Ok(())
 }
@@ -324,7 +324,7 @@ fn finish_spec(
         writeln!(out, "{id}: pushed {branch} to origin; no PR was opened")?;
         writeln!(
             out,
-            "  next: fetch it with: git fetch origin {branch}; then clean up with: sbxm task rm {}{}",
+            "  next: fetch it with: git fetch origin {branch}; then clean up with: `sbxm task rm {}`{}",
             spec_flag(spec),
             crate::title::hint_comment_of(base_dir, id)
         )?;
