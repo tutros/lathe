@@ -216,9 +216,9 @@ impl Fixture {
     }
 
     fn queue(&self, name: &str, text: &str) {
-        let dir = self.base().join(".sbxm").join("queue");
-        fs::create_dir_all(&dir).unwrap();
-        fs::write(dir.join(name), text).unwrap();
+        let path = self.base().join(".sbxm").join("queue").join(name);
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(path, text).unwrap();
     }
 
     fn shown_keys(&self) -> Option<Vec<String>> {
@@ -562,6 +562,35 @@ fn a_job_ending_done_stays_quiet() {
     ran.result.unwrap();
     assert!(ran.out.contains("job rm-merged: done"), "{}", ran.out);
     assert!(notifier.shown().is_empty());
+}
+
+/// Issue 2: a next step that is a sentence quotes its command itself, so the toast doesn't put
+/// backticks round the whole of it. The toast keeps the bare `sbxm`.
+#[test]
+fn a_job_notification_quotes_only_the_command_of_a_next_step_sentence() {
+    let f = fixture();
+    let mut script = Script::new(&f.base(), Level::Low);
+    script.must_fix = 1;
+    script.run(521, &mut Vec::new(), &mut Vec::new()).unwrap();
+    f.queue(
+        &format!("running{}r.json", std::path::MAIN_SEPARATOR),
+        r#"{"job": {"kind": "run", "issue": 521}, "started_at": "2026-11-09T10:00:00Z", "task": "issue-521"}"#,
+    );
+    let notifier = FakeNotifier::default();
+
+    let ran = run_loop(&f, &f.opts(), &script, &github(&[], HEAD), &notifier);
+
+    ran.result.unwrap();
+    let shown = notifier.shown();
+    assert_eq!(titles(&shown), ["Job run #521 interrupted"], "{}", ran.out);
+    let body = &shown[0].body;
+    assert!(
+        body.ends_with(
+            "; next: fix them by hand, or file them: `sbxm task file-findings --issue 521`"
+        ),
+        "{body}"
+    );
+    crate::lathe_hints::assert_named(body);
 }
 
 #[test]
