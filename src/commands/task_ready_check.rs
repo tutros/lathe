@@ -179,11 +179,12 @@ fn write_files(
     };
     writeln!(out, "proposed: {line}")?;
     if !judge.yes {
-        writeln!(
-            out,
+        // Named here: what else this command shows is the judge's answer and the issue's text.
+        let hint = crate::hint::named(&format!(
             "to write it into #{number}, run `sbxm task ready-check --issue {number} --judge \
              --write-files --yes` (the judge runs again)"
-        )?;
+        ));
+        writeln!(out, "{hint}")?;
         return Ok(());
     }
     let issue = open_issue(repo, github, number)?;
