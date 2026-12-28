@@ -1,5 +1,4 @@
-//! The clap types of the factory's commands, `run`, `task` and `status`, which `lathe`
-//! both parse (issue 802).
+//! The clap types of the factory's commands, `run`, `task` and `status` (issue 802).
 
 use std::path::PathBuf;
 
@@ -7,7 +6,7 @@ use clap::Subcommand;
 
 use crate::harness::Harness;
 
-/// The factory's commands. `lathe` has no others.
+/// The factory's commands, among `lathe`'s others ([`crate::cli`]).
 #[derive(Debug, Subcommand)]
 pub enum FactoryCommand {
     /// Run comparisons between coding agents.

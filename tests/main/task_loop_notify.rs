@@ -565,7 +565,7 @@ fn a_job_ending_done_stays_quiet() {
 }
 
 /// Issue 2: a next step that is a sentence quotes its command itself, so the toast doesn't put
-/// backticks round the whole of it. The toast keeps the bare `sbxm`.
+/// backticks round the whole of it. The toast names `lathe`.
 #[test]
 fn a_job_notification_quotes_only_the_command_of_a_next_step_sentence() {
     let f = fixture();

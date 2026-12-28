@@ -444,7 +444,7 @@ sandbox's own policy, so it runs after `create` and before any agent, and remove
 
 - **Build under `$HOME`, never `/tmp` (decision 257).** In a cloud sandbox `/tmp` is a tmpfs of half the memory,
   and a cargo target folder filled it (spike S14, Q5). There is one gate list for both locations, so change your
-  own `lathe.toml` (it isn't in this repo) to build under `$HOME`:
+  repo's own `lathe.toml` to build under `$HOME`:
   ```toml
   [gates]
   sandbox = [
