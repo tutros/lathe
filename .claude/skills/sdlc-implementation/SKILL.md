@@ -49,7 +49,7 @@ is a `.md` file and none is under `prompts/` (those are compiled into the binary
 code). For such a step run `cargo fmt --check` and the docs tests, `cargo test --test main docs_` (the
 `tests/main/docs_*.rs` files read `README.md`, `AGENTS.md`, `docs/*.md` and `sdlc/*.md`, so a docs change can break
 them). Any other change (code, `prompts/`, config, scripts, anything not documentation) runs all three checks above.
-In an `sbxm task`, the gates after the worker still run the full list either way.
+In a `lathe task`, the gates after the worker still run the full list either way.
 
 - Commit message: imperative subject that says what behavior changed (`Reject reserved Windows names in project names`), plus a short body only if the reason isn't obvious.
 - Never commit with failing tests, lint errors or unformatted code. Never skip hooks.
@@ -123,7 +123,7 @@ time.
 3. Push the branch and open a PR whose description lists the commits, the tests and any deferred items. Never push to
    `main`.
 4. Run the `#[ignore]` real-`sbx` tests if the work touched `sbx`, and give their result to the review. The
-   independent review is `sbxm task review --pr <n>`.
+   independent review is `lathe task review --pr <n>`.
 5. Merging follows `sdlc-issue-flow` stages 7 and 8. After the merge, remove the worktree and the local branch.
 6. One PR per worktree. When one merges, bring each remaining branch up to date with the new `main` (step 2) before
    its review.
@@ -183,7 +183,7 @@ A milestone is built as one batch, reviewed once at the end, plus a parallel rev
 
 ## 9. Review your own change, and fix the kind of problem
 
-Added after the issue 206 experiment (`sdlc/issue-206-experiment-report.md`). The `sbxm task` worker and fix prompts
+Added after the issue 206 experiment (`sdlc/issue-206-experiment-report.md`). The `lathe task` worker and fix prompts
 carry the same text.
 
 **Before reporting a change done,** review it the way the reviewer will:

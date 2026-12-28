@@ -1,6 +1,6 @@
 ---
 name: sdlc-issue-flow
-description: How one GitHub issue moves from open to merged and cleaned up in this project - ready the issue (open points, size, boundary cases, external facts), check the machine (Docker Desktop, secrets), run the sbxm task, the real check, the review loop and its stop rules, finish, merge or auto-merge, clean up, and record every promised follow-up on GitHub. Use whenever you take an issue (or a hand-made PR) through to merge, and as the checklist an orchestrator follows.
+description: How one GitHub issue moves from open to merged and cleaned up in this project - ready the issue (open points, size, boundary cases, external facts), check the machine (Docker Desktop, secrets), run the lathe task, the real check, the review loop and its stop rules, finish, merge or auto-merge, clean up, and record every promised follow-up on GitHub. Use whenever you take an issue (or a hand-made PR) through to merge, and as the checklist an orchestrator follows.
 ---
 
 # Issue flow (decision 279, an experiment)
@@ -35,7 +35,7 @@ build sbxm tasks run with (a machine's own wrapper; never a fresh `cargo run`).
   worker as one spec (`task run --spec`), with every issue's acceptance checks; the PR closes all of them. Each
   issue is readied as above first.
 - Decision 296 (an experiment): **same spot, so run them in order.** Before an issue goes into a session or a night
-  run, name the files and the spots it will edit (a module list, a section of `sbxm status`, a match arm, the end of a
+  run, name the files and the spots it will edit (a module list, a section of `lathe status`, a match arm, the end of a
   shared doc), and compare them with every open PR and every other issue in the same run. Two that edit the same spot
   either go to one worker as one spec (decision 286) or run one after the other, the second started only after the
   first merges. They never run side by side.
@@ -61,7 +61,7 @@ build sbxm tasks run with (a machine's own wrapper; never a fresh `cargo run`).
 
 ## 3. Check the machine
 
-- Location first: `--local`/`--cloud`, else `[sandbox] location` in `sbxm-task.toml`. Every `sbx` command below
+- Location first: `--local`/`--cloud`, else `[sandbox] location` in `lathe.toml`. Every `sbx` command below
   takes `--cloud` for a cloud task (`sbx --cloud secret ls`, `sbx --cloud rm`).
 - Docker Desktop (decision 384, an experiment): before a task or a review starts, cloud included, `docker desktop
   status` says running, because kits are built on this machine (decision 355, until #796 removes the need). If it
