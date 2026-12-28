@@ -71,21 +71,21 @@ pub struct Template {
     pub text: String,
 }
 
-const WORKER: &str = include_str!("../../../prompts/worker.md");
-const REVIEWER: &str = include_str!("../../../prompts/reviewer.md");
-const REVIEWER_PR: &str = include_str!("../../../prompts/reviewer-pr.md");
-const FIX: &str = include_str!("../../../prompts/fix.md");
-const FIX_GATE: &str = include_str!("../../../prompts/fix-gate.md");
-const WORKER_SPEC: &str = include_str!("../../../prompts/worker-spec.md");
-const REVIEWER_SPEC: &str = include_str!("../../../prompts/reviewer-spec.md");
-const FIX_SPEC: &str = include_str!("../../../prompts/fix-spec.md");
-const FIX_GATE_SPEC: &str = include_str!("../../../prompts/fix-gate-spec.md");
-const WORKER_PR_FIX: &str = include_str!("../../../prompts/worker-pr-fix.md");
-const WORKER_PR_FIX_CHECK: &str = include_str!("../../../prompts/worker-pr-fix-check.md");
-const REVIEWER_PR_FIX: &str = include_str!("../../../prompts/reviewer-pr-fix.md");
-const FIX_PR_FIX: &str = include_str!("../../../prompts/fix-pr-fix.md");
-const FIX_GATE_PR_FIX: &str = include_str!("../../../prompts/fix-gate-pr-fix.md");
-const MERGE_BASE: &str = include_str!("../../../prompts/merge-base.md");
+const WORKER: &str = include_str!("../../prompts/worker.md");
+const REVIEWER: &str = include_str!("../../prompts/reviewer.md");
+const REVIEWER_PR: &str = include_str!("../../prompts/reviewer-pr.md");
+const FIX: &str = include_str!("../../prompts/fix.md");
+const FIX_GATE: &str = include_str!("../../prompts/fix-gate.md");
+const WORKER_SPEC: &str = include_str!("../../prompts/worker-spec.md");
+const REVIEWER_SPEC: &str = include_str!("../../prompts/reviewer-spec.md");
+const FIX_SPEC: &str = include_str!("../../prompts/fix-spec.md");
+const FIX_GATE_SPEC: &str = include_str!("../../prompts/fix-gate-spec.md");
+const WORKER_PR_FIX: &str = include_str!("../../prompts/worker-pr-fix.md");
+const WORKER_PR_FIX_CHECK: &str = include_str!("../../prompts/worker-pr-fix-check.md");
+const REVIEWER_PR_FIX: &str = include_str!("../../prompts/reviewer-pr-fix.md");
+const FIX_PR_FIX: &str = include_str!("../../prompts/fix-pr-fix.md");
+const FIX_GATE_PR_FIX: &str = include_str!("../../prompts/fix-gate-pr-fix.md");
+const MERGE_BASE: &str = include_str!("../../prompts/merge-base.md");
 
 /// The template for `role`: the repo's override when configured, else the embedded one.
 pub fn template(role: Role, prompts: &Prompts) -> Result<Template> {

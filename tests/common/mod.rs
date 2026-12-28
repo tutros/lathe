@@ -52,9 +52,9 @@ pub fn lathe(config_dir: &Path) -> Command {
     command
 }
 
-/// The repository's root: the folder above this crate's.
+/// The repository's root, which is this crate's.
 pub fn repo_root() -> &'static Path {
-    Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap()
+    Path::new(env!("CARGO_MANIFEST_DIR"))
 }
 
 pub fn text(bytes: &[u8]) -> String {

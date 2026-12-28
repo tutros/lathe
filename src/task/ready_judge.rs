@@ -25,7 +25,7 @@ use crate::run::orchestrate::in_sandbox_path;
 use crate::template;
 
 /// The embedded prompt (`prompts/ready-check.md`): the readiness rules and the answer's format.
-pub const PROMPT: &str = include_str!("../../../prompts/ready-check.md");
+pub const PROMPT: &str = include_str!("../../prompts/ready-check.md");
 
 /// The answer's sections, in their order.
 pub const SECTIONS: [&str; 5] = [

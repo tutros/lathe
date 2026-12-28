@@ -6,11 +6,13 @@
 #[path = "../common/mod.rs"]
 mod common;
 
+mod ci_docs_only_step;
 mod cli;
 mod cloud_only;
 mod cloud_slot_cli;
 mod cloud_slot_commands;
 mod cloud_slot_status;
+mod decisions;
 mod deferred_refusals;
 mod doctor;
 mod doctor_command;
