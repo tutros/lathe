@@ -167,18 +167,68 @@ pub fn floor(paths: &[String], rules: &[PathRule]) -> (Level, Vec<String>) {
 }
 
 /// The short section at the top of a PR description or review comment (decision 176(b)): the
-/// marker, the level, then one bullet per reason.
+/// marker, the level, then one bullet per reason. A line break inside a reason (a changed path
+/// can hold one) is written as `\n` or `\r`, so each bullet stays one line, which
+/// [`after_section`] relies on.
 pub fn render_section(level: Level, reasons: &[String]) -> String {
-    let mut text = format!("## Risk: {} {}\n", level.marker(), level.word());
+    let mut text = format!("{}\n\n", heading(level));
     if reasons.is_empty() {
-        text.push_str("\n(no reasons given)\n");
-    } else {
+        text.push_str(NO_REASONS);
         text.push('\n');
+    } else {
         for reason in reasons {
+            let reason = reason.replace('\n', "\\n").replace('\r', "\\r");
             text.push_str(&format!("- {reason}\n"));
         }
     }
     text
+}
+
+fn heading(level: Level) -> String {
+    format!("## Risk: {} {}", level.marker(), level.word())
+}
+
+const NO_REASONS: &str = "(no reasons given)";
+
+const CAP_NOTE_START: &str = "(cut: the risk section has ";
+
+/// What follows the total in [`cap_section`]'s note.
+fn cap_note_end() -> String {
+    format!(" characters; the first {RISK_CAP} are shown, the rest is in the task folder)")
+}
+
+/// The lines of a comment that follow its risk section; all of them when it doesn't open with
+/// one. Only what [`render_section`] writes, cut or not by [`cap_section`], counts as a
+/// section: any other line ends it.
+pub(crate) fn after_section<'a, 'l>(lines: &'a [&'l str]) -> &'a [&'l str] {
+    section_length(lines).map_or(lines, |length| &lines[length..])
+}
+
+fn section_length(lines: &[&str]) -> Option<usize> {
+    let first = *lines.first()?;
+    let levels = [Level::Unknown, Level::Low, Level::Medium, Level::High];
+    if !levels.into_iter().any(|level| first == heading(level)) || !lines.get(1)?.is_empty() {
+        return None;
+    }
+    if *lines.get(2)? == NO_REASONS {
+        return Some(3);
+    }
+    // A bare `-` is a bullet the cap cut right after its dash.
+    let bullets = lines[2..]
+        .iter()
+        .take_while(|line| **line == "-" || line.starts_with("- "))
+        .count();
+    if bullets == 0 {
+        return None;
+    }
+    let end = 2 + bullets;
+    let cut = lines.get(end) == Some(&"")
+        && lines.get(end + 1).is_some_and(|line| {
+            line.strip_prefix(CAP_NOTE_START)
+                .and_then(|rest| rest.strip_suffix(cap_note_end().as_str()))
+                .is_some_and(|total| total.parse::<usize>().is_ok())
+        });
+    Some(if cut { end + 2 } else { end })
 }
 
 /// [`render_section`]'s output is capped well below GitHub's limit (issue 123, review finding
@@ -198,9 +248,9 @@ pub fn cap_section(text: &str) -> (String, Option<String>) {
     }
     let head: String = text.chars().take(RISK_CAP).collect();
     let capped = format!(
-        "{}\n\n(cut: the risk section has {total} characters; the first {RISK_CAP} are shown, \
-         the rest is in the task folder)\n",
-        head.trim_end()
+        "{}\n\n{CAP_NOTE_START}{total}{}\n",
+        head.trim_end(),
+        cap_note_end()
     );
     let note =
         format!("the risk section is {total} characters; only the first {RISK_CAP} are shown");

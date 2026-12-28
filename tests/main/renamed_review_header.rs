@@ -6,7 +6,7 @@ use lathe::task::pr_fix::review_to_fix;
 use lathe::task::review::{
     in_task_fix_comment, in_task_pr_comment, in_task_spec_pr_comment, pr_comment,
 };
-use lathe::task::risk::{Level, RISK_CAP, render_section};
+use lathe::task::risk::{Level, RISK_CAP, built_in_rules, floor, render_section};
 
 const HEAD: &str = "1234567890abcdef1234567890abcdef12345678";
 
@@ -71,14 +71,19 @@ fn each_comment_lathe_posts_is_found_again() {
 
 /// The risk sections a comment can open with: none, with reasons, without any, and one cut to the
 /// cap, in the middle of a reason.
-fn risk_sections() -> [String; 4] {
+fn risk_sections() -> Vec<String> {
     let reasons = ["it touches auth".to_owned(), "it is large".to_owned()];
-    [
-        String::new(),
-        render_section(Level::High, &reasons),
-        render_section(Level::Low, &[]),
-        render_section(Level::High, &["x".repeat(2 * RISK_CAP)]),
-    ]
+    let mut sections = vec![String::new()];
+    for level in [Level::Unknown, Level::Low, Level::Medium, Level::High] {
+        sections.push(render_section(level, &reasons));
+        sections.push(render_section(level, &[]));
+    }
+    // The cap falls at each place from inside the first reason to inside the second.
+    for length in RISK_CAP - 40..RISK_CAP + 2 {
+        let reasons = ["x".repeat(length), "it is large".to_owned()];
+        sections.push(render_section(Level::High, &reasons));
+    }
+    sections
 }
 
 #[test]
@@ -114,6 +119,22 @@ fn quoting() -> Vec<String> {
         comments.push(format!("{risk}{old}\n{quoted}\n"));
         comments.push(format!("It said:\n\n{quoted}\n"));
     }
+    // Text that opens like a risk section but isn't one lathe writes.
+    let real = render_section(Level::Medium, &["it is large".to_owned()]);
+    let none = render_section(Level::Low, &[]);
+    for opening in [
+        "## Risk: old behavior\n\n- Example from the previous run:\n\n".to_owned(),
+        "## Risk: old behavior\n\n- Example from the previous run:\n".to_owned(),
+        "## Risk: \u{1f534} low\n\n- the marker is another level's\n".to_owned(),
+        "## Risk: \u{1f7e1} medium\n- no blank line after the heading\n".to_owned(),
+        "## Risk: \u{1f7e1} medium\n\n".to_owned(),
+        format!("{real}\n"),
+        format!("{real}- and then:\n\n"),
+        format!("{none}- a reason after all\n"),
+        format!("{real}\n(cut: by hand)\n"),
+    ] {
+        comments.push(format!("{opening}{review}"));
+    }
     for whole in [&review, &in_task] {
         comments.push(format!("This is wrong:\n\n```\n{whole}```\n"));
         comments.push(format!("{risk}This is wrong:\n\n{whole}"));
@@ -142,6 +163,38 @@ fn a_comment_that_quotes_a_header_does_not_displace_the_review_before_it() {
         let chosen = review_to_fix(&pr(), "o/r", None, "me", &comments).unwrap();
 
         assert!(!chosen.text.contains("Quoted"), "{quote}");
+    }
+}
+
+/// Git keeps a line break in a file name, and the path rules put that name into a risk reason.
+#[test]
+fn a_review_whose_risk_reason_names_a_path_with_a_line_break_is_found() {
+    let [earlier, ..] = posted();
+    for path in [
+        "docs/secret\nnotes.md",
+        "docs/secret\r\nnotes.md",
+        "secret\rnotes",
+    ] {
+        let (level, reasons) = floor(&[path.to_owned()], &built_in_rules());
+        assert_eq!(level, Level::Medium, "{path:?}");
+        let latest = pr_comment(
+            7,
+            &render_section(level, &reasons),
+            &format!(
+                "Must-fix findings: 1\n\nScope: `0000000..{HEAD}`\n\n## Must fix\n\n\
+                 ### M-1 - The latest\n\n**Where:** `a:1`\n**What happens:** x\n\
+                 **Why it matters:** y\n**Fix:** z\n"
+            ),
+        );
+        assert!(found(&latest), "{latest:?}");
+        let comments = [&earlier, &latest].map(|body| PrComment {
+            author: "me".into(),
+            body: body.clone(),
+        });
+
+        let chosen = review_to_fix(&pr(), "o/r", None, "me", &comments).unwrap();
+
+        assert!(chosen.text.contains("The latest"), "{}", chosen.text);
     }
 }
 
