@@ -72,7 +72,7 @@ fn a_clean_ready_issue_or_spec_task_is_finished() {
 fn a_ready_issue_task_with_must_fix_left_files_them() {
     assert_eq!(
         next::ready(&ready(Kind::Issue, 7, 2), "--issue 7").as_deref(),
-        Some("fix them by hand, or file them: sbxm task file-findings --issue 7")
+        Some("fix them by hand, or file them: `sbxm task file-findings --issue 7`")
     );
 }
 
@@ -95,7 +95,7 @@ fn a_ready_spec_task_with_must_fix_left_names_a_command_that_exists() {
 fn a_ready_pr_review_files_its_must_fix_and_a_clean_one_has_nothing_to_run() {
     assert_eq!(
         next::ready(&ready(Kind::Pr, 8, 1), "--pr 8").as_deref(),
-        Some("fix them by hand, or file them: sbxm task file-findings --pr 8")
+        Some("fix them by hand, or file them: `sbxm task file-findings --pr 8`")
     );
     assert_eq!(next::ready(&ready(Kind::Pr, 8, 0), "--pr 8"), None);
 }

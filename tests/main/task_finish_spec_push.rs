@@ -114,6 +114,7 @@ fn a_ready_spec_task_is_pushed_to_origin_and_no_pr_is_opened() {
     assert!(out.contains(&format!("pushed {id} to origin")), "{out}");
     assert!(out.contains("no PR"), "{out}");
     assert!(out.contains(&format!("git fetch origin {id}")), "{out}");
+    crate::lathe_hints::assert_named(&out);
 }
 
 #[test]

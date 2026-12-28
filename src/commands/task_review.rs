@@ -344,7 +344,7 @@ fn run_issue(
         0 => writeln!(out, "  next: sbxm task finish --issue {number}{comment}")?,
         _ => writeln!(
             out,
-            "  next: fix them by hand, or file them: sbxm task file-findings --issue {number}{comment}"
+            "  next: fix them by hand, or file them: `sbxm task file-findings --issue {number}`{comment}"
         )?,
     }
     if let Some(hint) = resume_hint(&prepared.record, &format!("--issue {number}")) {
@@ -383,9 +383,9 @@ pub(super) fn resume_hint(record: &record::Record, flag: &str) -> Option<String>
     let stopped = record.stopped?;
     Some(
         if stopped == record::Stopped::RoundsExhausted || record.round >= record.fix_rounds {
-            format!("  or give it more fix rounds: sbxm task resume {flag} --rounds 1")
+            format!("  or give it more fix rounds: `sbxm task resume {flag} --rounds 1`")
         } else {
-            format!("  or fix them in another round: sbxm task resume {flag}")
+            format!("  or fix them in another round: `sbxm task resume {flag}`")
         },
     )
 }

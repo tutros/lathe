@@ -16,10 +16,12 @@ fn id_of(kind: Kind, number: u32) -> Result<String> {
         Kind::Issue => Ok(format!("issue-{number}")),
         Kind::Pr => Ok(format!("pr-{number}")),
         Kind::Spec => bail!(
-            "sbxm task status doesn't filter by --spec yet; run it without a filter to see spec tasks"
+            "`sbxm task status` doesn't filter by --spec yet; run it without a filter to see spec tasks"
         ),
         Kind::Fix => {
-            bail!("sbxm task status doesn't filter fix tasks; run it without a filter to see them")
+            bail!(
+                "`sbxm task status` doesn't filter fix tasks; run it without a filter to see them"
+            )
         }
     }
 }

@@ -817,7 +817,7 @@ fn the_cli_writes_the_folder_then_submits_it() {
         "{out}"
     );
     assert!(
-        out.contains(&format!("sbxm run review {ID} --submit")),
+        out.contains(&format!("run review {ID} --submit`")) && !out.contains("sbxm run"),
         "{out}"
     );
 

@@ -328,7 +328,7 @@ fn task_loop_ready_check_gives_the_same_reason_and_takes_a_ready_issue() {
     assert!(line.contains(NO_DEPENDS), "{out}");
     assert!(line.contains(&format!("; also: {NO_ACCEPTANCE}")), "{out}");
     assert!(out.contains("#7 Fix 7: take"), "{out}");
-    assert!(out.contains("command: sbxm task loop --issue 7"), "{out}");
+    assert!(out.contains("command: `sbxm task loop --issue 7`"), "{out}");
 }
 
 #[test]

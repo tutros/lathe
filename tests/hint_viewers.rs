@@ -10,8 +10,11 @@ use std::path::Path;
 use assert_cmd::Command;
 use common::Env;
 use lathe::commands::status;
+use lathe::commands::task_ready_check::{self, Judge};
+use lathe::github::fake::FakeGitHub;
+use lathe::github::{Issue, IssueText};
 use lathe::task::record::{self, Kind, NewTask, Process, ProcessProbe, Record};
-use sbxm::backend::FakeBackend;
+use sbxm::backend::{ExecOutput, FakeBackend};
 use sbxm::hint::{self, Shell};
 use serde_json::json;
 
@@ -185,6 +188,78 @@ fn dashboard(base: &Path, terminal: bool, iterations: Option<usize>) -> String {
 
 fn program() -> String {
     Shell::HOST.program(&std::env::current_exe().unwrap().to_string_lossy())
+}
+
+// Issue 2: `task ready-check --judge` prints to the screen itself, beside the judge's answer and
+// the issue's text, so only its own hint is named.
+
+#[test]
+fn the_judges_hint_to_write_the_files_line_names_the_executable() {
+    hint::enable();
+    let env = Env::new();
+    env.write_profile("ready-check", "description = \"model only\"\n");
+    let body = "**Size:** M: a reason.\n\nChange `src/cli.rs`.\n";
+    let github = FakeGitHub::default()
+        .with_default_branch("main")
+        .with_issue_text(IssueText {
+            number: 7,
+            title: "t".into(),
+            state: "OPEN".into(),
+            text: body.into(),
+        })
+        .with_issues(vec![Issue {
+            number: 7,
+            open: true,
+            title: "t".into(),
+            labels: vec!["size:M".into()],
+            body: body.into(),
+        }])
+        .with_issue_label_names(7, &["size:M"])
+        .with_repo_files(&[("src/cli.rs", "")]);
+    let answer = json!({
+        "type": "result", "subtype": "success", "is_error": false,
+        "result": "files: `src/cli.rs`\nopen_points: none\nboundary_cases: none\n\
+                   acceptance_vs_answers: none\nsize: fits\n",
+        "total_cost_usd": 0.25,
+        "usage": {"input_tokens": 1, "output_tokens": 1,
+                  "cache_creation_input_tokens": 0, "cache_read_input_tokens": 0}
+    });
+    let backend = FakeBackend::default().with_default_exec_output(ExecOutput {
+        stdout: format!("{answer}\n"),
+        stderr: String::new(),
+        exit_code: Some(0),
+    });
+    let (mut out, mut warn) = (Vec::new(), Vec::new());
+
+    task_ready_check::run_judged(
+        &task_ready_check::Options {
+            repo_root: env.tmp.path().to_path_buf(),
+            repo: Some("o/r".into()),
+            issue: 7,
+            json: false,
+        },
+        &Judge {
+            config_dir: env.config_dir(),
+            guard: sbxm::disk::Guard::default(),
+            time_limit: std::time::Duration::from_secs(60),
+            write_files: true,
+            yes: false,
+        },
+        &backend,
+        &github,
+        &mut out,
+        &mut warn,
+    )
+    .unwrap();
+
+    let out = String::from_utf8(out).unwrap();
+    assert!(
+        out.contains(&format!(
+            "run `{} task ready-check --issue 7 --judge",
+            program()
+        )),
+        "{out}"
+    );
 }
 
 // The test below turns on the binary's hint mode for this test process, as `main` does.

@@ -733,7 +733,7 @@ impl Loop<'_> {
             first.make_ascii_uppercase();
         }
         let next = match &result.next {
-            Some(next) => format!("; next: `{next}`"),
+            Some(next) => format!("; next: {}", crate::task::next::quoted(next)),
             None => String::new(),
         };
         let note = Notification {

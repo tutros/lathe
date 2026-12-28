@@ -232,7 +232,7 @@ fn a_parked_task_with_must_fix_findings_names_their_next_step() {
     assert_eq!(
         rows[0].parked,
         Some(Parked {
-            next: "fix them by hand, or file them: sbxm task file-findings --issue 6".to_owned(),
+            next: "fix them by hand, or file them: `sbxm task file-findings --issue 6`".to_owned(),
             checkout: Some("/work/repo".to_owned()),
             workflow: None,
         })
@@ -404,7 +404,7 @@ fn a_parked_row_is_followed_by_its_next_command() {
 fn a_parked_row_puts_the_command_of_a_longer_next_step_in_backticks() {
     let mut r = row("issue-6", Some("local"));
     r.parked = Some(Parked {
-        next: "fix them by hand, or file them: sbxm task file-findings --issue 6".to_owned(),
+        next: "fix them by hand, or file them: `sbxm task file-findings --issue 6`".to_owned(),
         checkout: None,
         workflow: None,
     });

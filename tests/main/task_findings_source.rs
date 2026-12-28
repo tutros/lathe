@@ -176,18 +176,28 @@ fn a_task_that_does_not_exist_is_refused_before_any_github_call() {
 }
 
 #[test]
-fn a_spec_task_is_refused_before_any_github_call() {
-    let base = TempDir::new().unwrap();
-    let gh = github();
+fn a_spec_or_fix_task_is_refused_before_any_github_call() {
+    for (kind, message) in [
+        (
+            Kind::Spec,
+            "`sbxm task file-findings` doesn't take a spec task yet",
+        ),
+        (
+            Kind::Fix,
+            "`sbxm task file-findings` doesn't take a fix task",
+        ),
+    ] {
+        let base = TempDir::new().unwrap();
+        let gh = github();
 
-    let (result, out) = run(base.path(), Kind::Spec, 0, None, true, &gh);
+        let (result, out) = run(base.path(), kind, 0, None, true, &gh);
 
-    assert_eq!(
-        result.unwrap_err().to_string(),
-        "sbxm task file-findings doesn't take a spec task yet"
-    );
-    assert!(gh.calls().is_empty(), "{:?}", gh.calls());
-    assert!(out.is_empty(), "{out}");
+        let error = result.unwrap_err();
+        assert_eq!(error.to_string(), message);
+        crate::lathe_hints::assert_named(&format!("Error: {error:?}"));
+        assert!(gh.calls().is_empty(), "{:?}", gh.calls());
+        assert!(out.is_empty(), "{out}");
+    }
 }
 
 #[test]

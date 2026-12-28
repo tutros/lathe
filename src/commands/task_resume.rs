@@ -316,7 +316,7 @@ fn run_unrecorded(
         }
         (_, Target::Issue(n)) => writeln!(
             out,
-            "  next: fix them by hand, or file them: sbxm task file-findings --issue {n}{comment}"
+            "  next: fix them by hand, or file them: `sbxm task file-findings --issue {n}`{comment}"
         )?,
     }
     if let Some(hint) = resume_hint(&prepared.record, &flag) {

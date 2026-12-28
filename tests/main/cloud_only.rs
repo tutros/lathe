@@ -971,7 +971,7 @@ fn check_says_what_the_loop_would_do() {
     let out = check(&loop_fixture(Some(1)), &labelled()).unwrap();
     assert!(out.contains(&format!("#1 Fix 1: skip: {SKIPPED}")), "{out}");
     assert!(
-        out.contains("command: sbxm task loop --issue 2 --issue 3"),
+        out.contains("command: `sbxm task loop --issue 2 --issue 3`"),
         "{out}"
     );
 }
