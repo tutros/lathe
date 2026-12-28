@@ -39,7 +39,7 @@ services = ["anthropic"]
 [[setup.install]]
 command = "i=0; while pgrep -x apt-get >/dev/null && [ $i -lt 150 ]; do sleep 2; i=$((i+1)); done; apt-get -o DPkg::Lock::Timeout=300 update || true; apt-get -o DPkg::Lock::Timeout=300 install -y build-essential pkg-config libssl-dev"
 user = "0"
-description = "Working on lathe itself: Rust toolchain matching the host, crates.io and github.com egress"
+description = "install a C toolchain, pkg-config and OpenSSL headers for cargo (openssl-sys needs them)"
 
 # Pinned to the host's version so fmt and clippy agree with `just check` there.
 # The installer is downloaded to a file and then run, not piped into `sh`: with a pipe, a failed
@@ -47,7 +47,7 @@ description = "Working on lathe itself: Rust toolchain matching the host, crates
 [[setup.install]]
 command = "curl --proto '=https' --tlsv1.2 -sSf -o /tmp/rustup-init.sh https://sh.rustup.rs && sh /tmp/rustup-init.sh -y --profile minimal --default-toolchain 1.93.0 --component rustfmt,clippy && rm /tmp/rustup-init.sh"
 user = "agent"
-description = "Working on lathe itself: Rust toolchain matching the host, crates.io and github.com egress"
+description = "install Rust 1.93.0 with rustfmt and clippy"
 
 # The script tests (`just script-test`) need PowerShell 7 and Pester 5, pinned to the host's versions (decision
 # 302; every sandbox runs these steps, decision 369; decision 183 had taken them out).
@@ -58,18 +58,18 @@ description = "Working on lathe itself: Rust toolchain matching the host, crates
 [[setup.install]]
 command = "touch /etc/shells && curl --proto '=https' --tlsv1.2 -sSfLo /tmp/powershell.deb https://packages.microsoft.com/ubuntu/24.04/prod/pool/main/p/powershell/powershell_7.6.9-1.deb_amd64.deb && apt-get -o DPkg::Lock::Timeout=300 install -y /tmp/powershell.deb && rm /tmp/powershell.deb"
 user = "0"
-description = "Working on lathe itself: Rust toolchain matching the host, crates.io and github.com egress"
+description = "install PowerShell 7.6.9"
 
 [[setup.install]]
 command = "pwsh -NoProfile -Command \"Install-Module Pester -RequiredVersion 5.5.0 -Scope CurrentUser -Force -SkipPublisherCheck\""
 user = "agent"
-description = "Working on lathe itself: Rust toolchain matching the host, crates.io and github.com egress"
+description = "install Pester 5.5.0"
 
 # Compiled from crates.io (already allowed); pinned to the host's version.
 [[setup.install]]
 command = ". \"$HOME/.cargo/env\" && cargo install just --locked --version 1.58.0"
 user = "agent"
-description = "Working on lathe itself: Rust toolchain matching the host, crates.io and github.com egress"
+description = "install just 1.58.0"
 
 # No [template] section: on sbx 0.55 sbxm refuses templates and strict profiles, so every sandbox
 # runs the install steps above when it is created (decision 369). Strict (decision 200) comes back
