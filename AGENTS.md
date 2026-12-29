@@ -4,7 +4,7 @@ This file provides guidance to coding agents (Claude Code reads it through `CLAU
 
 ## Status
 
-lathe is the software factory split out of `tutros/sbxm` (its milestone 7, sbxm's decisions 345 and 375-387). `README.md` is the user-facing documentation: keep it in step with behavior changes. Until the move is done, the backlog is sbxm's issue 405, and `docs/workflow.md` and the skills still name some of sbxm's files.
+lathe is the software factory split out of `tutros/sbxm` (its milestone 7, sbxm's decisions 345 and 375-387). `README.md` is the user-facing documentation: keep it in step with behavior changes. Until the move is done, the backlog is issue 31 of this repo.
 - `sdlc/decisions/`: numbered design decisions, one file each (`NNNN-<slug>.md`). lathe's start at 1001; a lower number is sbxm's, in `sdlc/decisions/` of `tutros/sbxm`. **Read them before designing anything**, and add a new decision instead of silently departing from one: a new file with the next free number (one above the highest file, or the one its issue reserved).
 
 ## Workflow
