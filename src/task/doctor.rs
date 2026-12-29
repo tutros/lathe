@@ -96,8 +96,8 @@ fn check_cloud_policy(report: &mut Report, settings: &Settings, backend: &dyn Sa
     }
 }
 
-/// The current directory holds sbxm's old `sbxm-task.toml` and no `lathe.toml`: every `task`
-/// command there refuses (decision 1002), so it is a failure here too.
+/// The current directory holds sbxm's old `sbxm-task.toml` and no `lathe.toml`: the `task`
+/// commands that need the repo config refuse there (decision 1002), so it is a failure here too.
 pub fn check_repo_file(report: &mut Report, current_dir: Option<&Path>) {
     if let Some(dir) = current_dir
         && let Err(err) = config::refuse_old_file(dir)
