@@ -17,9 +17,8 @@ decide, one at a time, and an adopted one goes through the normal branch and PR.
 - The window starts the day after the last retro's window ended (the `Window:` line of the newest file in
   `sdlc/retros/`) and runs to today, both days included, so no day is counted twice. Say the window and how many
   PRs and tasks it covers before gathering anything.
-- **The first retro**, with no earlier file: ask the user where its window starts, with a recommendation (the day
-  after the last look back on record, such as `sdlc/issue-206-experiment-report.md`, or the last ten merged PRs),
-  before gathering anything.
+- **The first retro**, with no earlier file: ask the user where its window starts, with a recommendation (the last
+  ten merged PRs), before gathering anything.
 - Every retro file records its window on a `Window: <start> to <end>` line (dates, both included), so the next
   one can start the day after.
 
@@ -38,14 +37,14 @@ Gather with the Read, Grep and Glob tools and single plain commands that are alr
 |------|-------|
 | Merged PRs, their issues and sizes | `gh pr list --state merged --search "merged:<start>..<end>" --limit 500`, the issues' `size:` labels; if the count it returns equals the limit, raise the limit and run it again, so no PR is cut off |
 | Review rounds and must-fix counts per round, `Repeat of:` findings, stop reasons | each task's `run.log` and `review-<n>.md` under `<base>/.sbxm/tasks/` (or `task-archive/`), PR review comments |
-| `task loop` runs: each task's row, outcome, stops and idle time, and each loop's stop reason | the comments on the open issue labeled `loop-log` (`gh issue list --label loop-log`; one comment per loop, decision 305), and `sdlc/batches/*-loop.md` for loops before 2026-11-08 |
+| `task loop` runs: each task's row, outcome, stops and idle time, and each loop's stop reason | the comments on the open issue labeled `loop-log` (`gh issue list --label loop-log`; one comment per loop, decision 305) |
 | Wall time per command (each `run.log` header to that command's last line) and per task (first header to `ready`) | `run.log` timestamps |
 | Time from each stop to the next command (a command's last line to the next header), per task, with the stop's cause, and the total per cause (decision 243) | `run.log` timestamps; the cause from the stopping command's last lines |
 | Time the latest worker or fix-round run and the latest reviewer run took | `duration_s` of `worker.run` and `reviewer.run` in `task.json`: each keeps only its latest run |
 | Earlier fix-round and review runs, and the agent total per task; sandbox setup and gate time | not recorded: write unknown; if a retro needs them, propose that as a sized code issue |
 | Hand fixes after a task finished, and why | commits on the PR after `review.posted`, the session handoffs in memory |
 | CI failures and their real cause (read the log, don't guess) | `gh run list`, `gh run view --log-failed` |
-| Gaps logged, and gaps fixed | `sdlc/evals-workflow-notes.md` (G-numbers added or closed in the window) |
+| Gaps logged, and gaps fixed | issues labelled `follow-up` that were opened or closed in the window (`gh issue list --label follow-up --state all`) |
 | Decisions made, and decisions changed | `sdlc/decisions/` (one file each) |
 | Lessons and corrections from the user | the handoff and feedback memories in the window |
 
@@ -85,7 +84,7 @@ At most three, ranked by the time or rework they would save. For each:
 Every retro also proposes removing one rule or harness component (decision 287): name the assumption it encodes,
 test it on the current models, and delete it if the numbers hold. It counts as one of the three.
 
-A change to the sbxm code itself is a GitHub issue with a size, not an experiment.
+A change to lathe's code itself is a GitHub issue with a size, not an experiment.
 
 ## 5. Write it down and decide
 
