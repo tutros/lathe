@@ -22,10 +22,12 @@ with only warns) and a running Docker Desktop, which builds sbxm's kits on your 
    the old and new place of each key.
 5. Store the provider secrets in `sbx` (`sbx secret ls`): `anthropic` for Claude, `openai` for Codex (also the default
    reviewer for a Claude worker), `google` for Antigravity. For `lathe task`, run `gh auth setup-git` once.
-   For interactive Antigravity you can sign in inside the sandbox instead: `antigravity_auth = "login"` in
-   `config.toml` (see [sbxm's guide](https://github.com/tutros/sbxm/blob/main/docs/workflow.md)); `lathe run` and
-   `lathe task` always need the `google` secret, because nobody can sign in to their throwaway sandboxes, and login
-   mode refuses while `google` is stored globally, since `sbx` would inject it into the sandbox anyway.
+   Antigravity is not available on `sbx` 0.55 yet (tutros/sbxm#753): lathe refuses it as a worker, reviewer, contestant
+   or judge. Once it is, an Antigravity run of `lathe run` or `lathe task` always needs the `google` secret, because
+   nobody can sign in to its throwaway sandbox. Only an interactive sandbox can use a sign-in instead:
+   `antigravity_auth = "login"` in `config.toml` (see
+   [sbxm's guide](https://github.com/tutros/sbxm/blob/main/docs/workflow.md)). That mode refuses while `google` is
+   stored globally, since `sbx` would inject it into the sandbox anyway.
 6. `just deploy-profiles` copies the repo's `profiles/*` into the folder `sbxm config profiles-dir` reports. It
    overwrites the files there, so deploy from an up-to-date `main`: a profile change that is still on an open PR is lost if you
    deploy from another branch.
