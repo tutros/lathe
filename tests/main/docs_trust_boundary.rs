@@ -37,8 +37,10 @@ fn the_workflow_doc_trust_boundary_discloses_the_commit_rewrite() {
 /// a commit over 1 MiB is refused instead of rewritten.
 #[test]
 fn both_trust_boundary_paragraphs_disclose_the_commit_size_cap() {
-    for doc in ["README.md", "docs/workflow.md"] {
-        let text = fs::read_to_string(format!("{}/{doc}", env!("CARGO_MANIFEST_DIR"))).unwrap();
+    for doc in ["README.md", "docs/workflow.md", "docs/reference.md"] {
+        let text = fs::read_to_string(format!("{}/{doc}", env!("CARGO_MANIFEST_DIR")))
+            .unwrap()
+            .replace("\r\n", "\n");
         let paragraph = text
             .split("\n\n")
             .find(|p| p.contains("rewrites every one of those commits"))

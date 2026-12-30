@@ -15,6 +15,7 @@ mod cloud_slot_status;
 mod config_file_name;
 mod decisions;
 mod deferred_refusals;
+mod docs_cloud_ambiguous;
 mod docs_trust_boundary;
 mod doctor;
 mod doctor_command;
