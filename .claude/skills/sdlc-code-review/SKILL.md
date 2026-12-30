@@ -63,7 +63,7 @@ The most common miss in this project is a change applied in one place but not in
   same thing, e.g. `new` and `open` both create sandboxes; `doctor` must check what `new` would do.
 - **State and hash.** Anything that changes what a sandbox is built from joins the config hash (decisions 55, 69), and
   anything stored in `state.json` survives old state files (`#[serde(default)]`).
-- **Docs.** `README.md` (user-facing behavior), `AGENTS.md` (commands, constraints, the short code layout),
+- **Docs.** `README.md` and `docs/reference.md` (user-facing behavior), `AGENTS.md` (commands, constraints, the short code layout),
   `sdlc/decisions/` (a new decision is a new file) and the backlog (issue 31 of `tutros/lathe`, the current state) are
   updated in the same change. For a coding worktree's branch, which doesn't touch `AGENTS.md` or `sdlc/decisions/`
   (implementation rule 6), the main session makes those updates in its own PR, and the review checks that the worktree's
@@ -205,7 +205,7 @@ Labels: must-fix | should-fix | question, plus size:S | size:M | size:L (see "Si
 - [ ] <observable result that proves the fix, e.g. "`new` with a linked seed makes no backend calls and creates no `.sbxm/`">
 - [ ] A test covering it fails before the fix and passes after (name it, or say which file it goes in)
 - [ ] `cargo fmt --all --check`, `cargo clippy --all-targets -- -D warnings` and `cargo test` pass
-- [ ] Docs updated where behavior users see changed (`README.md`), or "no user-visible change"
+- [ ] Docs updated where behavior users see changed (`README.md`, `docs/reference.md`), or "no user-visible change"
 - [ ] <for sbx-facing changes> the `#[ignore]` real-sbx test covering it passes and cleans up
 **Review:** link to the section in `sdlc/reviews/<date>-<scope>.md`
 ```
@@ -292,7 +292,7 @@ file as written (the command refuses it, or files it with only the standard crit
 ## Independent reviews
 
 For a pull request of this repo, `lathe task review --pr <n>` runs this whole procedure itself: the gates, a reviewer
-from another harness in its own sandbox, and the review posted as a comment on the PR (see the README). The manual
+from another harness in its own sandbox, and the review posted as a comment on the PR (see the README and `docs/reference.md`). The manual
 route below is for a branch with no PR, or when you want to choose the prompt.
 
 When the user asks for a fresh-eyes review, run it as a read-only subagent: give it the scope, this skill, and the

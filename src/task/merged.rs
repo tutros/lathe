@@ -467,7 +467,7 @@ pub fn plan_forgetting(
     for task in load_own(base_dir, &mut out)? {
         out.titles.insert(task.id.clone(), task.title.clone());
         // Nothing below runs through a task folder that is a link, or sits under one: not the
-        // spec check's fetch into its `repo.git`, not the archive (README's removal contract).
+        // spec check's fetch into its `repo.git`, not the archive (docs/reference.md's removal contract).
         // `load_own` checked the folder it read; this checks the one the record names.
         if let Err(e) = finish::check_own_folder(base_dir, &record::task_dir(base_dir, &task.id)) {
             out.left_alone.push(LeftAlone {
