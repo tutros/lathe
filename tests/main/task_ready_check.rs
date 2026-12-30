@@ -186,6 +186,50 @@ fn real_check_empty_fails() {
     assert!(v.reason.contains("empty"), "{}", v.reason);
 }
 
+// Rule 3, `none` with text after it: the loop waits for a check, so it warns (issue 7).
+
+fn real_check_of(line: &str) -> Verdict {
+    let body = format!("{READY_BODY}\n{line}\n");
+    verdict(&ready_issue(&body), "real-check")
+}
+
+#[test]
+fn real_check_none_with_text_after_it_warns() {
+    for line in [
+        "**Real check:** none (a message only)",
+        "**Real check:** None: a message only",
+        "**Real check:** NONE, docs only",
+        "**Real check:**\nnone (a message only)",
+        "**Real check:**\n\n- none (a message only)",
+    ] {
+        let v = real_check_of(line);
+        assert_eq!(v.status, Status::Warn, "{line:?}");
+        assert!(v.reason.contains("write only `none`"), "{}", v.reason);
+    }
+}
+
+#[test]
+fn real_check_a_bare_none_passes() {
+    for line in [
+        "**Real check:** none",
+        "**Real check:** NONE",
+        "**Real check:**   none   ",
+        "**Real check:**\n  none  ",
+    ] {
+        assert_eq!(real_check_of(line).status, Status::Pass, "{line:?}");
+    }
+}
+
+#[test]
+fn real_check_a_word_that_only_begins_with_none_passes() {
+    for line in [
+        "**Real check:** nonexistent path check",
+        "**Real check:**\nnonexistent path check",
+    ] {
+        assert_eq!(real_check_of(line).status, Status::Pass, "{line:?}");
+    }
+}
+
 // Rule 4: nothing left open.
 
 #[test]
