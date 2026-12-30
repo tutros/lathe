@@ -44,7 +44,7 @@ Gather with the Read, Grep and Glob tools and single plain commands that are alr
 | Earlier fix-round and review runs, and the agent total per task; sandbox setup and gate time | not recorded: write unknown; if a retro needs them, propose that as a sized code issue |
 | Hand fixes after a task finished, and why | commits on the PR after `review.posted`, the session handoffs in memory |
 | CI failures and their real cause (read the log, don't guess) | `gh run list`, `gh run view --log-failed` |
-| Gaps logged, and gaps fixed | issues labelled `follow-up` that were opened or closed in the window (`gh issue list --label follow-up --state all`) |
+| Gaps logged, and gaps fixed | gaps logged are the issues labelled `follow-up` opened in the window: `gh issue list --label follow-up --state all --search "created:<start>..<end>" --limit 500`; gaps fixed are those closed in the window: `gh issue list --label follow-up --state all --search "closed:<start>..<end>" --limit 500`; if the count either command returns equals the limit, raise that limit and run it again, so no issue is cut off; an issue opened and closed in the window is in both lists: it counts once as logged and once as fixed |
 | Decisions made, and decisions changed | `sdlc/decisions/` (one file each) |
 | Lessons and corrections from the user | the handoff and feedback memories in the window |
 
@@ -67,7 +67,7 @@ Look for what repeats, not single events. Questions that found real problems bef
 - **Last retro's experiments:** for each one, did its measure move? Say keep, change or drop, with the numbers.
 
 Every pattern needs at least two instances from the window, with their task or PR numbers. One instance is an
-anecdote: log it in the gaps file with a trigger instead.
+anecdote: file it as a `follow-up` issue with a trigger instead.
 
 ## 4. Propose changes as experiments
 
