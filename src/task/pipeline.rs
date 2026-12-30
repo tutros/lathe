@@ -877,7 +877,7 @@ pub fn says_harness_signed_out(why: &str) -> bool {
 }
 
 /// The sign-in failure of `who`'s `harness` with its fix (issue 445): sign in again, or rebuild
-/// an aged template (README, Troubleshooting); the task stays resumable, as [`goes_on`] names it.
+/// an aged template (docs/reference.md, Troubleshooting); the task stays resumable, as [`goes_on`] names it.
 pub fn harness_sign_in_lapsed(
     who: &str,
     harness: Harness,

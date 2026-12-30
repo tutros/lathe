@@ -8,8 +8,9 @@ It is built on [sbxm](https://github.com/tutros/sbxm), which makes and manages t
 work in. lathe uses sbxm as a library and reads its config (`~/.config/sbxm/config.toml`: base folder, profiles, CPUs,
 memory); its own settings are in `~/.config/lathe/config.toml`.
 
-**State:** split out of `tutros/sbxm` on 2026-12-27, and still moving in. Until the move is done, sbxm's README has the
-reference for every command, and sbxm's issues hold the backlog.
+**State:** split out of `tutros/sbxm` on 2026-12-27, and still moving in. The reference for every command is
+[`docs/reference.md`](docs/reference.md). Until the move is done,
+[issue 31](https://github.com/tutros/lathe/issues/31) of this repo is the backlog.
 
 ## Commands
 
@@ -24,7 +25,8 @@ reference for every command, and sbxm's issues hold the backlog.
 | `lathe run` | run contestants on one task and score them |
 | `lathe template` | build, list and remove prebuilt sandbox templates |
 
-`lathe <command> --help` lists the flags. How the commands fit together: [`docs/workflow.md`](docs/workflow.md).
+`lathe <command> --help` lists the flags. How the commands fit together: [`docs/workflow.md`](docs/workflow.md). The reference:
+[`docs/reference.md`](docs/reference.md).
 
 `lathe task` reads `lathe.toml` at the target repo's root (`lathe task init` writes one). A repo coming from
 `sbxm task` renames its `sbxm-task.toml`: lathe never reads the old file, and refuses a repo that holds only it

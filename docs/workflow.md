@@ -1,6 +1,6 @@
 # Working with lathe: workflow and use cases
 
-This is the map. `README.md` is the reference for lathe (`lathe <command> --help` shows the options); this file shows
+This is the map. [`docs/reference.md`](reference.md) is the reference for lathe (`lathe <command> --help` shows the options); this file shows
 how the commands fit together and when to use which. lathe has two uses on top of a one-time setup: comparing agents
 on one task, and taking GitHub issues to pull requests. For a sandbox without tasks, see
 [sbxm's own guide](https://github.com/tutros/sbxm/blob/main/docs/workflow.md).
@@ -18,7 +18,7 @@ with only warns) and a running Docker Desktop, which builds sbxm's kits on your 
    (the sandbox drive under `min_free_disk`). `doctor` also creates the `sbxm` buildx builder when it's missing.
 4. For `lathe`: `lathe config init` writes its own `config.toml` in `~/.config/lathe`, or in `LATHE_CONFIG_DIR`, which
    you set too when `SBXM_CONFIG_DIR` is set (refuses to overwrite). `cloud_slots`, `placement`, `[review_slots]`,
-   `[notify]` and `specs_dir` go there, not in sbxm's file. Then `lathe doctor`. README, *lathe's `config.toml`*, has
+   `[notify]` and `specs_dir` go there, not in sbxm's file. Then `lathe doctor`. [*lathe's `config.toml`* in the reference](reference.md#lathes-configtoml) has
    the old and new place of each key.
 5. Store the provider secrets in `sbx` (`sbx secret ls`): `anthropic` for Claude, `openai` for Codex (also the default
    reviewer for a Claude worker), `google` for Antigravity. For `lathe task`, run `gh auth setup-git` once.
@@ -38,7 +38,7 @@ sbxm compiles a profile into v3 `sbx` kits, one common kit plus one per harness.
 sbxm uses its own `sbxm` buildx builder, named to every `sbx` call with `BUILDX_BUILDER`. A cloud create passes the
 profile's whole allow list, plus the harness's provider hosts, as `--allow-network`, under the account's deny-all
 (`sbx --cloud policy init deny-all`); `lathe doctor` checks that when `cloud_slots` is set in lathe's config. A cloud sandbox's `--ttl`
-is at most 24 hours. README, *Kits and the cloud*, has the details.
+is at most 24 hours. [*Kits and the cloud* in sbxm's README](https://github.com/tutros/sbxm/blob/main/README.md#kits-and-the-cloud) has the details.
 
 ### A PC that runs cloud only
 
@@ -52,15 +52,15 @@ is at most 24 hours. README, *Kits and the cloud*, has the details.
 - `sbxm new`, `open`, `run` and `task ready-check --judge` are refused (`this PC runs no local sandboxes:
   sandbox_slots = 0 in <path>`). `list`, `stop`, `rm` and `task rm` keep working.
 - `template build`, `template ls` and `template rm` are refused whatever the slot count, with another message:
-  templates are not on `sbx` 0.55 yet (#752).
+  templates are not on `sbx` 0.55 yet (tutros/sbxm#752).
 - `task loop` refuses to start without `cloud_slots`, and skips `run-local` issues (`lathe status` says why).
 - `doctor` checks each profile's `secrets.services` against the cloud's global secrets.
 
-README, *The sandbox slots*, has every detail.
+[*The sandbox slots* in sbxm's README](https://github.com/tutros/sbxm/blob/main/README.md#the-sandbox-slots) has every detail.
 
 ## Faster sandboxes from a template (optional, per profile)
 
-Not available on `sbx` 0.55 yet: #752
+Not available on `sbx` 0.55 yet: tutros/sbxm#752
 
 ```
 lathe template build lathe-dev --warm .  # once, and again when it goes stale
@@ -70,11 +70,11 @@ lathe template rm lathe-dev             # refused while a sandbox or task uses i
 ```
 
 `sbxm template build|ls|rm` do the same without `--warm`, but `sbxm` reads no task record: `ls` doesn't count the
-tasks, and while there is any task `rm` refuses and `build` keeps the previous template (README, *Templates*).
+tasks, and while there is any task `rm` refuses and `build` keeps the previous template ([*Templates* in sbxm's README](https://github.com/tutros/sbxm/blob/main/README.md#templates-template-in-a-profile)).
 `cargo install --path .` installs `lathe`, which also runs tasks and comparisons (`lathe task`, `lathe run`,
 `lathe status`; the `sbxm` commands of those names only say they moved).
 
-A profile opts in with `[template]` (README, *Templates*). From then on every sandbox of that profile — `new`, `open`,
+A profile opts in with `[template]` ([*Templates* in sbxm's README](https://github.com/tutros/sbxm/blob/main/README.md#templates-template-in-a-profile)). From then on every sandbox of that profile — `new`, `open`,
 every `lathe task` sandbox, `lathe run`'s contestants and judge — starts from the template and gets only
 `[template].allow`. When the template is stale or missing, a `strict` profile refuses and names the command to run.
 One case needs no command (decision 290): when `main`'s lock files changed since a strict warm template was built, the
@@ -392,7 +392,7 @@ bigger; the cloud stays opt-in per command, `lathe.toml` keeps the local default
 memory must be exactly one of those shapes, or a cloud task is refused before anything is made (issue 559).
 After that, `task.json`'s `location` decides for every command of the task. The phases are the same as locally;
 what differs is how the work gets in and out (bundles copied by `sbx --cloud cp`, a clone under `$HOME/work/<id>`),
-how long each sandbox lives, and what is refused up front. README, *Running tasks in Docker Cloud Sandboxes*, has
+how long each sandbox lives, and what is refused up front. [*Running tasks in Docker Cloud Sandboxes* in the reference](reference.md#running-tasks-in-docker-cloud-sandboxes) has
 every detail.
 
 | Command | In the cloud |
@@ -464,7 +464,7 @@ sandbox's own policy, so it runs after `create` and before any agent, and remove
   to run after the merge: 2, then 3, cloud tasks at once as separate background `task run`s, measuring tasks per
   hour, cost and failures; a `--parallel` option is built only if it justifies one. `task start --workers N` works
   in the cloud as it does here.
-- **Troubleshooting a strict cloud sandbox (decision 264).** Not available on `sbx` 0.55 yet: #752
+- **Troubleshooting a strict cloud sandbox (decision 264).** Not available on `sbx` 0.55 yet: tutros/sbxm#752
 
   sbxm *removes* hosts from a strict profile's cloud
   sandbox: every host outside the harness's provider hosts and `[template].allow` is denied, and the list goes to the
@@ -521,7 +521,7 @@ A worker can fix a PR's review finding from a spec. The branch to fix must be wh
 
 To have a long command run without your terminal or a watcher in the agent's session, queue a job with `lathe task
 queue` (issue 529): `run --issue N`, `review --pr N`, `fix --pr N [--check-run ID]`, `rm-merged`, `spec --file NAME`
-or `template <profile> [--harness h] [--warm]` (`template`: not available on `sbx` 0.55 yet, #752; with `--warm` it runs only in `lathe task loop`). It makes the loop's checks at once (below) and refuses with the reason,
+or `template <profile> [--harness h] [--warm]` (`template`: not available on `sbx` 0.55 yet, tutros/sbxm#752; with `--warm` it runs only in `lathe task loop`). It makes the loop's checks at once (below) and refuses with the reason,
 writing nothing, as it does a job of the same kind and target already in `queue/` or `queue/running/`; else it
 writes the file as described next and prints its path. It is one command an allow rule can name. By hand, write a job
 file to `<base_dir>/.sbxm/queue/` and let `lathe task loop` run it (decision 309): `{"kind": "review", "pr": N}`, `{"kind":
