@@ -11,7 +11,7 @@ Six rules govern every code change. They apply to features, milestone steps and 
 
 A slice is one thin, user-observable behavior that runs end to end: CLI → domain logic → backend. It's never one layer on its own.
 
-- Pick the next slice by asking: *what is the smallest thing a user could run and see work?* Example: `sbxm new <project>` rejecting an invalid name, *before* any kit generation exists.
+- Pick the next slice by asking: *what is the smallest thing a user could run and see work?* Example: `lathe task run --spec <file>` refusing a spec file it can't read, *before* any sandbox is created.
 - A slice touches only the parts of each layer it needs. Leave the rest of a module unbuilt until a later slice needs it.
 - Tests use `FakeBackend`. The real `sbx` backend for a slice gets an `#[ignore]` integration test.
 - If a plan lists work layer by layer (e.g. "build the whole config module, then the kit module"), re-cut it into slices before starting, and tell the user the order changed.
@@ -38,8 +38,8 @@ After each green (or refactor) step, and only when **all** of these pass:
 
 ```
 cargo fmt --all --check
-cargo clippy --workspace --all-targets -- -D warnings
-cargo test --workspace
+cargo clippy --all-targets -- -D warnings
+cargo test
 ```
 
 commit that step. One commit = one small, working change.
@@ -83,7 +83,7 @@ The spec is a file (e.g. `sdlc/spikes/<id>.md` for spikes) and must contain:
 | **Stop rules** | Same error twice → record as Blocked and move on. Forbidden commands (interactive auth, anything that changes global or shared state). Limits on web research. No scope creep: new questions go to a Follow-ups list. |
 | **Side effects** | Allowed write locations and files; naming prefix for anything created; no git state changes unless the spec says so; nothing outside the prefix is deleted. |
 | **Cleanup** | Steps that always run, including after failure, plus commands whose output proves it. |
-| **Output contract** | One results file with a fixed template (create it with the spec), plus the shape of the final message. The worker doesn't edit `sdlc/decisions.md` or `sdlc/decisions/`, `docs/project.md` or `AGENTS.md`; the main session merges conclusions. |
+| **Output contract** | One results file with a fixed template (create it with the spec), plus the shape of the final message. The worker doesn't edit `sdlc/decisions/` or `AGENTS.md`; the main session merges conclusions. |
 | **Exit criteria** | When the work is done: every item has a status, cleanup is confirmed, the results file is complete. |
 
 Pre-decide every judgment call the worker would otherwise have to ask about: a background worker can't ask questions
@@ -115,9 +115,9 @@ time.
 4. `git worktree remove <path>` and `git branch -D <branch>`; confirm with `git worktree list`.
 
 **Coding worktrees** (the worker commits green TDD steps):
-1. PR-ready means: the spec's exit criteria are met, the branch is clean, and it doesn't touch `sdlc/decisions.md` or `sdlc/decisions/`, `docs/project.md` or `AGENTS.md` (the main session owns those).
+1. PR-ready means: the spec's exit criteria are met, the branch is clean, and it doesn't touch `sdlc/decisions/` or `AGENTS.md` (the main session owns those).
 2. Bring the branch up to date with `main`. Before it is pushed, rebase, checking every commit:
-   `git rebase main --exec "cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace"`, and fix
+   `git rebase main --exec "cargo fmt --all --check && cargo clippy --all-targets -- -D warnings && cargo test"`, and fix
    a conflict or a red commit in *that* commit, so each commit stays green. Once it is pushed, never rewrite it:
    merge `main` in instead.
 3. Push the branch and open a PR whose description lists the commits, the tests and any deferred items. Never push to
@@ -183,7 +183,7 @@ A milestone is built as one batch, reviewed once at the end, plus a parallel rev
 
 ## 9. Review your own change, and fix the kind of problem
 
-Added after the issue 206 experiment (`sdlc/issue-206-experiment-report.md`). The `lathe task` worker and fix prompts
+Added after the issue 206 experiment (`sdlc/issue-206-experiment-report.md` in `tutros/sbxm`). The `lathe task` worker and fix prompts
 carry the same text.
 
 **Before reporting a change done,** review it the way the reviewer will:
@@ -217,14 +217,14 @@ When a slice is done, report to the user: what now works, the commits made, and 
 
 ## Project context
 
-- The plan and constraints are in the current milestone plan (`docs/project.md` names it) and `sdlc/decisions/`. Follow them; if code needs to depart from a decision, stop and ask, then record the new decision as a new file in `sdlc/decisions/`.
+- The plan and constraints are in the backlog (issue 31 of `tutros/lathe`) and `sdlc/decisions/`. Follow them; if code needs to depart from a decision, stop and ask, then record the new decision as a new file in `sdlc/decisions/`.
 - Tests never need Docker by default. Tests against real `sbx` are `#[ignore]` and must use a base dir that is not on `C:` (decision 56).
 
 ## Code conventions from past decisions
 
 - **Check before acting.** Validate every input and precondition before the first write or backend call, so a failed command changes nothing. Each rejection gets a test asserting that nothing was created and no backend call was made (decisions 33, 47).
 - **Error messages say what's wrong and how to fix it,** in one line: `<problem>; <fix>`, naming the exact path, setting or command (e.g. `base dir X does not exist; create it or change base_dir in Y`). Hints in normal output follow the same form (decision 48).
-- **sbxm never changes `sbx` settings or other global state** (settings, secrets, skills store, policies). When they block something, tell the user the exact command and what it trusts or changes (decision 48).
+- **lathe and sbxm never change `sbx` settings or other global state** (settings, secrets, skills store, policies). When they block something, tell the user the exact command and what it trusts or changes (decision 48).
 - **Deleting or overwriting user files** needs extra guards, each with a test: the path is re-derived from validated input, must sit where expected (canonical parent check), must not be a symlink or junction, and the user confirms with the exact path shown. Tests delete only inside temp dirs.
 - **Parsers of `sbx` output** are unit-tested against output captured from the real `sbx` (`src/backend/fixtures/`), noting the `sbx` version.
 - **Real-`sbx` tests** create only uniquely named resources (`sbxm-sbxm-it-<pid>-…`), clean up in `Drop` even on failure, and never touch other sandboxes. Checks that need an interactive terminal are done by the user, with exact steps in the report.

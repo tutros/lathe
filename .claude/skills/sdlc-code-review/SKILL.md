@@ -64,8 +64,8 @@ The most common miss in this project is a change applied in one place but not in
 - **State and hash.** Anything that changes what a sandbox is built from joins the config hash (decisions 55, 69), and
   anything stored in `state.json` survives old state files (`#[serde(default)]`).
 - **Docs.** `README.md` (user-facing behavior), `AGENTS.md` (commands, constraints, the short code layout),
-  `docs/project.md` (current state) and `sdlc/decisions/` (a new decision is a new file) are updated in the same change.
-  For a coding worktree's branch, which doesn't touch `docs/project.md`, `AGENTS.md` or `sdlc/decisions/`
+  `sdlc/decisions/` (a new decision is a new file) and the backlog (issue 31 of `tutros/lathe`, the current state) are
+  updated in the same change. For a coding worktree's branch, which doesn't touch `AGENTS.md` or `sdlc/decisions/`
   (implementation rule 6), the main session makes those updates in its own PR, and the review checks that the worktree's
   PR description lists them as deferred. Example commands in docs are ones that actually run.
 
@@ -103,8 +103,8 @@ The most common miss in this project is a change applied in one place but not in
   fix.
 - **Code.** Matches the surrounding code's naming, comment density and idioms; no dead code, no unrelated refactors,
   no new dependency without a decision. Duplicated knowledge (the same list or rule in two places) is a finding.
-- **Commits.** Each commit is one green step with `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`
-  and `cargo test --workspace` passing; messages say what behavior changed. Verify by running the checks on `<head>`.
+- **Commits.** Each commit is one green step with `cargo fmt --all --check`, `cargo clippy --all-targets -- -D warnings`
+  and `cargo test` passing; messages say what behavior changed. Verify by running the checks on `<head>`.
 
 ## 7. Findings and report
 
@@ -204,7 +204,7 @@ Labels: must-fix | should-fix | question, plus size:S | size:M | size:L (see "Si
 **Acceptance criteria:**
 - [ ] <observable result that proves the fix, e.g. "`new` with a linked seed makes no backend calls and creates no `.sbxm/`">
 - [ ] A test covering it fails before the fix and passes after (name it, or say which file it goes in)
-- [ ] `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings` and `cargo test --workspace` pass
+- [ ] `cargo fmt --all --check`, `cargo clippy --all-targets -- -D warnings` and `cargo test` pass
 - [ ] Docs updated where behavior users see changed (`README.md`), or "no user-visible change"
 - [ ] <for sbx-facing changes> the `#[ignore]` real-sbx test covering it passes and cleans up
 **Review:** link to the section in `sdlc/reviews/<date>-<scope>.md`
@@ -276,7 +276,7 @@ Issues: pending (<why>)                              the command rewrites this l
 **Acceptance criteria:**
 - [ ] <observable result that proves the fix>
 - [ ] A test covering it fails before the fix and passes after (name it)
-- [ ] `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings` and `cargo test --workspace` pass
+- [ ] `cargo fmt --all --check`, `cargo clippy --all-targets -- -D warnings` and `cargo test` pass
 - [ ] Docs updated where behavior users see changed, or "no user-visible change"
 ```
 
@@ -304,15 +304,16 @@ when it needs to build and run the tests. Nothing here needs GitHub access.
 
 1. A fresh clone of the branch, so the sandbox copies no `target/` and can't touch the working tree:
    `git clone --branch <branch> <repo path> <base_dir>\<project>-review`.
-2. Create and attach with the `sbxm-dev` profile (it provides the Rust 1.93.0 toolchain and crates.io egress; without
-   `--profile sbxm-dev` the sandbox has no `cargo` and the reviewer can't run the checks):
-   `sbxm new <project>-review --harness codex --profile sbxm-dev`, then
+2. Create and attach with the `lathe-dev` profile (it provides the Rust 1.93.0 toolchain, and egress to crates.io and to
+   github.com, where cargo fetches sbxm; without
+   `--profile lathe-dev` the sandbox has no `cargo` and the reviewer can't run the checks):
+   `sbxm new <project>-review --harness codex --profile lathe-dev`, then
    `sbxm open <project>-review --harness codex`. Codex needs the `openai` secret stored (`sbx secret ls`); the
    profile lists only `anthropic`, so a missing `openai` shows up as a runtime error, not a refusal.
 3. Give Codex this prompt (it reads `AGENTS.md` but not `.claude/skills/`, so it names the skill file):
    "Review <scope, e.g. milestone 2a> of this repo. Follow `.claude/skills/sdlc-code-review/SKILL.md`: the checklist
-   plus the cross-cutting sweep, and run `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings` and
-   `cargo test --workspace`. Scope: `git diff origin/main..HEAD`. Read the current milestone plan (`docs/project.md` names it), `sdlc/decisions/` and `AGENTS.md` first. Write
+   plus the cross-cutting sweep, and run `cargo fmt --all --check`, `cargo clippy --all-targets -- -D warnings` and
+   `cargo test`. Scope: `git diff origin/main..HEAD`. Read the backlog (issue 31 of `tutros/lathe`), `sdlc/decisions/` and `AGENTS.md` first. Write
    `sdlc/reviews/<date>-<scope>.md` in the **Review file format** of section 8, including acceptance criteria for every
    must-fix and should-fix finding. Don't edit code."
 4. Copy the review file out of the clone into the real repo's `sdlc/reviews/`, check its evidence yourself (the main

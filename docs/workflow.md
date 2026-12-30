@@ -1,7 +1,9 @@
-# Working with sbxm: workflow and use cases
+# Working with lathe: workflow and use cases
 
-This is the map. `README.md` is the reference for every command and flag (`sbxm <command> --help` shows the options);
-this file shows how the commands fit together and when to use which. `sbxm` has three uses on top of a one-time setup.
+This is the map. `README.md` is the reference for lathe (`lathe <command> --help` shows the options); this file shows
+how the commands fit together and when to use which. lathe has two uses on top of a one-time setup: comparing agents
+on one task, and taking GitHub issues to pull requests. For a sandbox without tasks, see
+[sbxm's own guide](https://github.com/tutros/sbxm/blob/main/docs/workflow.md).
 
 ## Setup (once)
 
@@ -20,9 +22,12 @@ with only warns) and a running Docker Desktop, which builds sbxm's kits on your 
    the old and new place of each key.
 5. Store the provider secrets in `sbx` (`sbx secret ls`): `anthropic` for Claude, `openai` for Codex (also the default
    reviewer for a Claude worker), `google` for Antigravity. For `lathe task`, run `gh auth setup-git` once.
-   For interactive Antigravity you can sign in inside the sandbox instead: `antigravity_auth = "login"` in
-   `config.toml` (see "Antigravity, interactive" below); `lathe run` and `lathe task` still need `google`, and
-   login mode refuses while `google` is stored globally, since `sbx` would inject it into the sandbox anyway.
+   Antigravity is not available on `sbx` 0.55 yet (tutros/sbxm#753): lathe refuses it as a worker, reviewer, contestant
+   or judge. Once it is, an Antigravity run of `lathe run` or `lathe task` always needs the `google` secret, because
+   nobody can sign in to its throwaway sandbox. Only an interactive sandbox can use a sign-in instead:
+   `antigravity_auth = "login"` in `config.toml` (see
+   [sbxm's guide](https://github.com/tutros/sbxm/blob/main/docs/workflow.md)). That mode refuses while `google` is
+   stored globally, since `sbx` would inject it into the sandbox anyway.
 6. `just deploy-profiles` copies the repo's `profiles/*` into the folder `sbxm config profiles-dir` reports. It
    overwrites the files there, so deploy from an up-to-date `main`: a profile change that is still on an open PR is lost if you
    deploy from another branch.
@@ -53,52 +58,20 @@ is at most 24 hours. README, *Kits and the cloud*, has the details.
 
 README, *The sandbox slots*, has every detail.
 
-## Use case 1: a sandbox for a project
-
-```
-sbxm new demo --harness claude [--profile p] [--seed dir]
-sbxm open demo --harness claude      # attach; starts or creates the sandbox
-sbxm list                            # status, config current/changed, orphans
-sbxm stop demo --harness claude
-sbxm rm demo --harness claude        # keeps the workspace; --purge deletes it (asks first)
-```
-
-The config has three layers: global `config.toml`, then a profile, then the project's `sandbox.toml`. A hash of the
-merged result is recorded with the sandbox. If the config changed, `open` refuses until you run `open --rebuild`.
-`sbxm config show` previews exactly what would be built, and `sbxm doctor` checks the setup.
-
-### Antigravity, interactive
-
-Not available on `sbx` 0.55 yet: #753
-
-```
-# config.toml: antigravity_auth = "login"
-sbxm open demo --harness antigravity    # creates it without the `google` secret and attaches
-                                        # first time: sign in to Google inside agy
-sbxm open demo --harness antigravity    # later: the same sandbox, still signed in
-```
-
-With `antigravity_auth = "login"` the sign-in lives inside the sandbox, and `agy` refreshes its own token: sbxm stores
-none (decision 281). It lasts as long as the sandbox, across `open`, `stop` and `open`; a fresh `new` or an
-`open --rebuild` makes a new sandbox and needs a fresh sign-in. With the default `"api-key"`, `new`/`open` need the
-`google` secret and `agy` uses it as an API key instead. `lathe run` and `lathe task` always need `google`: their
-sandboxes are throwaway and unattended, so nobody can sign in to them. The `mcp-gateway` workaround of issue 287 runs
-only before headless runs; an interactive attach starts `agy` as the kit leaves it.
-
-### Faster sandboxes from a template (optional, per profile)
+## Faster sandboxes from a template (optional, per profile)
 
 Not available on `sbx` 0.55 yet: #752
 
 ```
-lathe template build sbxm-dev --warm .  # once, and again when it goes stale
-sbxm new demo --profile sbxm-dev        # nothing is installed (about 7 s instead of 68 s in spike S11)
+lathe template build lathe-dev --warm .  # once, and again when it goes stale
+sbxm new demo --profile lathe-dev       # nothing is installed (about 7 s instead of 68 s in spike S11, measured in sbxm)
 lathe template ls                       # tag, size, age, users
-lathe template rm sbxm-dev              # refused while a sandbox or task uses it
+lathe template rm lathe-dev             # refused while a sandbox or task uses it
 ```
 
 `sbxm template build|ls|rm` do the same without `--warm`, but `sbxm` reads no task record: `ls` doesn't count the
 tasks, and while there is any task `rm` refuses and `build` keeps the previous template (README, *Templates*).
-`cargo install --path lathe` installs `lathe`, which also runs tasks and comparisons (`lathe task`, `lathe run`,
+`cargo install --path .` installs `lathe`, which also runs tasks and comparisons (`lathe task`, `lathe run`,
 `lathe status`; the `sbxm` commands of those names only say they moved).
 
 A profile opts in with `[template]` (README, *Templates*). From then on every sandbox of that profile — `new`, `open`,
@@ -111,7 +84,7 @@ files stops instead, with a "Needs a decision" hand-back (decision 291): add the
 own, merge it, then resume the task. A non-strict profile warns and installs as before. `sbxm doctor` lists the templates and warns about stale ones, missing images and templates
 over 14 days old (the agent inside is frozen at the version it was saved with; rebuild to update it).
 
-## Use case 2: compare agents on one task
+## Use case 1: compare agents on one task
 
 ```
 lathe run init run.toml               # starter run-config: Claude against Codex
@@ -126,7 +99,7 @@ executable checks (`[[eval.checks]]`, exit 0 passes), an LLM judge with a rubric
 cosine similarity between text answers (`[eval.cosine]`, which loads the model from local files named by `model_dir`;
 decision 166). A ranking is computed in code from the judge's scores.
 
-## Use case 3: GitHub issues to pull requests (`lathe task`)
+## Use case 2: GitHub issues to pull requests (`lathe task`)
 
 `lathe task` reads `lathe.toml` at the repo's root. sbxm's `sbxm-task.toml` is not read: a repo that holds only that
 file is refused until it is renamed (decision 1002). The statuses are `lathe/review` and `lathe/real-check`, so a
@@ -603,7 +576,10 @@ name): an `sbxm` built since the factory moved says `task` moved and exits 1.
    `Improvement review <slug> merged: sort its N findings`: sort them in a session, filing each or not. Change the
    areas with a docs PR to `areas.md`; the loop needs `specs_dir` set to queue the job.
 
-## How a change to sbxm itself goes
+## How a change to lathe itself goes
+
+A change to sandboxes, kits, profiles, slots, the git wrapper or locks is a PR in `tutros/sbxm` first, then lathe's
+pin moves (`AGENTS.md`).
 
 1. Plan with the `sdlc-planning` skill: numbered decisions in `sdlc/decisions/` (a new decision is a new file), spikes for unknowns.
 2. File the work as issues; run `task start` and `task review`, then `task finish`.
@@ -665,7 +641,7 @@ issue 576 it only reads, and `lathe status` shows the same tasks).
   drive makes `sbx` answer `try: sbx login`, which looks like a login problem).
   A junction from `sbx`'s `state` folder to a bigger drive was tried (2026-10-03, `sbx` 0.46.0) and does not work for the
   `claude` agent: sandbox creation fails with `policybind: resolve policy source`. A plain `shell` sandbox worked, so a
-  quick test with it is not enough. See gap G19 in `sdlc/evals-workflow-notes.md`.
+  quick test with it is not enough. See gap G19 in `sdlc/evals-workflow-notes.md` of `tutros/sbxm`.
 - **Gates that fit the disk.** `CARGO_PROFILE_DEV_DEBUG=0` in the `[gates]` commands of `lathe.toml` drops debug
   info and should shrink the builds (its effect on this repo's builds was not measured). A full disk shows up as exit 101 with no failing test, so have the gate command print `^error`
   and `No space` lines as well as `FAILED` and `panicked`.
@@ -677,8 +653,8 @@ issue 576 it only reads, and `lathe status` shows the same tasks).
 - **Templates take disk too.** Each is 1 to 3 GB on the same drive as the sandboxes. A build removes the template it
   replaces unless a sandbox or task still records it (`sbxm` also keeps it while there is any task); `lathe template ls` shows who does.
 - **Tests after a hand fix.** A hand fix on a task's branch was not gated in a sandbox, so run the checks on the
-  host: `cargo fmt --check`, clippy (with `--workspace`), and the tests the change touches (`cargo test --workspace --test main <file>::`, plus the unit
-  tests of a changed module). Plain `cargo test` or `cargo clippy` skips `lathe/`: add `--workspace`. The full `cargo test --workspace` takes about 12 minutes on Windows; run it when the change is
+  host: `cargo fmt --check`, clippy, and the tests the change touches (`cargo test --test main <file>::`, plus the unit
+  tests of a changed module). The full `cargo test` takes about 12 minutes on Windows; run it when the change is
   Windows-specific (paths, file locks, process handling), when it makes a command fail where it used to succeed (then
   grep every test that calls the command first), or when no sandbox gate will run on the result. The PR review's
   sandbox gates run the full suite on Linux in either case.

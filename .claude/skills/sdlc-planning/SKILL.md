@@ -9,14 +9,14 @@ Planning turns a brief (e.g. `sdlc/idea.md`) into four artifacts:
 
 | Artifact | Contents |
 |---|---|
-| `sdlc/decisions/` | Numbered decisions, one file each (`NNNN-<slug>.md`, decision 303) |
-| `sdlc/decisions.md` | Rounds with dates (each names its decisions); spike results; open spikes |
+| `sdlc/decisions/` | Numbered decisions, one file each (`NNNN-<slug>.md`, decision 303), each with its planning round's date and number |
+| `sdlc/spikes/<id>-results.md` | Spike results, one file per spike |
 | `milestone-N.md` | The implementation plan for one milestone |
-| `AGENTS.md` | The durable constraints that future sessions must know (`CLAUDE.md` only imports it); `docs/project.md` names the current plan |
+| `AGENTS.md` | The durable constraints that future sessions must know (`CLAUDE.md` only imports it); the backlog, issue 31 of `tutros/lathe`, names the current plan |
 
 ## Step 1: Read the brief
 
-Read every existing file (brief, AGENTS.md, docs/project.md, READMEs). Don't design yet. Note what's stated, what's implied, and what's missing.
+Read every existing file (brief, AGENTS.md, READMEs) and the backlog, issue 31 of `tutros/lathe`. Don't design yet. Note what's stated, what's implied, and what's missing.
 
 ## Step 2: Interview in rounds
 
@@ -37,9 +37,8 @@ Also:
 ## Step 3: Log decisions right away
 
 After each round, before asking the next, record it:
-- A new decision is a new file in `sdlc/decisions/`: `NNNN-<slug>.md`, the number padded to 4 digits (the next free one: one above the highest file, or the one an issue reserved), a short lowercase slug of its title (`[a-z0-9-]`, at most 50 characters), and the entry as its text, first line `N. **Title (YYYY-MM-DD, ...):** text`. Include the user's actual choice, not the lean, when they differ, plus any nuance they added. `cargo test --test main decisions::` checks the names, numbers and references.
-- In `sdlc/decisions.md`, a `## Round N (YYYY-MM-DD)` heading with one line naming its decisions ("Decisions N-M: `sdlc/decisions/`").
-- Facts learned from docs or research that affect the design, as a separate subsection, with source links.
+- A new decision is a new file in `sdlc/decisions/`: `NNNN-<slug>.md`, the number padded to 4 digits (the next free one: one above the highest file, or the one an issue reserved), a short lowercase slug of its title (`[a-z0-9-]`, at most 50 characters), and the entry as its text, first line `N. **Title (YYYY-MM-DD, round R, ...):** text`, with the planning round's date and number. Include the user's actual choice, not the lean, when they differ, plus any nuance they added. `cargo test --test main decisions::` checks the names, numbers and references.
+- Facts learned from docs or research that affect the design, as a separate subsection of the decision they affect, with source links.
 - Never rewrite a past decision silently. When one changes, add a new numbered decision that says which earlier numbers it supersedes.
 
 ## Step 4: Verify unknowns with spikes
@@ -47,12 +46,12 @@ After each round, before asking the next, record it:
 For each open question that depends on how an external tool or system actually behaves, define a spike (`S1`, `S2`, …) and run it before writing the plan when it affects the plan.
 
 Spike rules:
-- **Spec first when unattended:** if a spike runs in a subagent or background task, or the user won't watch each step, write `sdlc/spikes/<id>.md` (task spec) and `sdlc/spikes/<id>-results.md` (template) as defined in rule 5 of the `sdlc-implementation` skill, and get the user's approval before launching. The worker fills in only the results file; the main session checks the evidence and records the results in `sdlc/decisions.md`.
+- **Spec first when unattended:** if a spike runs in a subagent or background task, or the user won't watch each step, write `sdlc/spikes/<id>.md` (task spec) and `sdlc/spikes/<id>-results.md` (template) as defined in rule 5 of the `sdlc-implementation` skill, and get the user's approval before launching. The worker fills in only the results file; the main session checks the evidence in the results file.
 - **Check reality, not docs alone.** Read `--help` and the specs, then test the behavior live.
 - **Isolate:** throwaway resources with an obvious prefix (e.g. `sbxm-spike-*`), fake secret values scoped to the throwaway resource, temp work dirs. Change narrow things first, then widen.
 - **When something fails, bisect:** remove one variable at a time until the cause is clear (e.g. "fails even without our kit → environment, not our config").
 - **Clean up** everything the spike created, and confirm global state matches its starting point.
-- **Record** results in `sdlc/decisions.md` under "Spike results": what was tested, what was observed, and what it means for the design. Mark anything not verified as unverified.
+- **Record** results in `sdlc/spikes/<id>-results.md`: what was tested, what was observed, and what it means for the design. Mark anything not verified as unverified.
 - Report surprises as design consequences, and turn them into new numbered questions for the user when they change a decision.
 
 ## Step 5: Write the milestone plan
@@ -69,15 +68,15 @@ Spike rules:
 
 Reference decisions by number (`[27]`) instead of restating them.
 
-## Step 6: Update AGENTS.md and docs/project.md
+## Step 6: Update AGENTS.md and the backlog
 
-Put in `AGENTS.md` only what every future session needs: the project's purpose, cross-cutting constraints, and gotchas discovered in spikes; name the new milestone plan in `docs/project.md`. No task lists, and nothing a reader could find in the code.
+Put in `AGENTS.md` only what every future session needs: the project's purpose, cross-cutting constraints, and gotchas discovered in spikes; name the new milestone plan in the backlog, issue 31 of `tutros/lathe`. No task lists, and nothing a reader could find in the code.
 
 ## Planning is done when
 
 - every question that blocks the milestone has a numbered decision
 - every spike that affects the milestone is run or explicitly deferred to a later milestone
 - the plan's P-choices are confirmed
-- `docs/project.md` points to the current plan
+- the backlog (issue 31 of `tutros/lathe`) points to the current plan
 
 Then hand off to implementation.

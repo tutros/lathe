@@ -6,8 +6,8 @@ description: How one GitHub issue moves from open to merged and cleaned up in th
 # Issue flow (decision 279, an experiment)
 
 One page of stages, in order. Each names what to check, the command, and when to stop and ask. The other `sdlc-*`
-skills hold the detail; this one only connects them. Report progress as "stage N of 9". `<sbxm>` is the recorded
-build sbxm tasks run with (a machine's own wrapper; never a fresh `cargo run`).
+skills hold the detail; this one only connects them. Report progress as "stage N of 9". `<lathe>` is the recorded
+build lathe tasks run with (a machine's own wrapper; never a fresh `cargo run`).
 
 ## 1. Pick
 
@@ -26,7 +26,7 @@ build sbxm tasks run with (a machine's own wrapper; never a fresh `cargo run`).
 - Decision 273: if it depends on an external tool's behavior a spike recorded, re-run that check by hand first.
   If its PR needs a real check that only runs on the host (an ignored real test, many runs on Windows), write a
   body line `**Real check:** <what to run; what counts as a pass>` (issue 547): the loop then never arms the PR,
-  at any risk, until `<sbxm> task real-check --pr N --pass "<note>"` is posted on its head. No line, or `none`,
+  at any risk, until `<lathe> task real-check --pr N --pass "<note>"` is posted on its head. No line, or `none`,
   means no real check.
 - Decision 292: reserve the number of any decision the issue adds now, in the body ("this adds decision N", gap
   G41; a new decision is a new file in `sdlc/decisions/`, decision 303), and have its new tests go in a file or section of the issue's own, never appended at the end of a shared
@@ -42,7 +42,7 @@ build sbxm tasks run with (a machine's own wrapper; never a fresh `cargo run`).
 - Decision 331: **overlap is handled after the work, by the loop.** A task whose changed files overlap an open loop
   PR, a running resolve or fix, or another task already in review waits after its gates and before its review, then
   merges the base and runs its gates again before its one review. Decision 296's manual check stays for issues run by
-  hand. A `**Files:**` line in the body is advice only. Run `<sbxm> task ready-check` on each issue before
+  hand. A `**Files:**` line in the body is advice only. Run `<lathe> task ready-check` on each issue before
   labelling.
 - Decision 295: **re-check a `ready-for-worker` issue right before its task starts** (and before an unattended
   list): read the body back whole; check every file, function, flag and behavior it names against today's `main`;
@@ -51,13 +51,13 @@ build sbxm tasks run with (a machine's own wrapper; never a fresh `cargo run`).
   goes back to the user as a question, with the label removed until it is answered. Ready issues just in time:
   only those for the next session or night run, not the whole backlog, so less code changes under them.
 - **Queue, then report (decision 312, an experiment):** a readied issue the running loop won't take by its label
-  alone, or a fix job after the user's decision on a stopped PR, is queued with `<sbxm> task queue ...` without asking
+  alone, or a fix job after the user's decision on a stopped PR, is queued with `<lathe> task queue ...` without asking
   the user first; then tell the user what was queued. `task queue` refuses what the loop would refuse, with the
   reason.
 - **Loop commands (decisions 307, 313):** once the scheduled start is registered
   (`scripts/loop-trigger.ps1 -Register`, decision 310), the loop is not handed over as a command: it takes labelled
   issues and queued jobs by itself. Until then, or for a loop started by hand, run
-  `<sbxm> task loop --check --issue N ...` and hand the user only the command it prints.
+  `<lathe> task loop --check --issue N ...` and hand the user only the command it prints.
 
 ## 3. Check the machine
 
@@ -74,35 +74,35 @@ build sbxm tasks run with (a machine's own wrapper; never a fresh `cargo run`).
 
 ## 4. Run
 
-- No separate real check needed: `<sbxm> task run --issue N --worker-harness claude --reviewer-harness codex
+- No separate real check needed: `<lathe> task run --issue N --worker-harness claude --reviewer-harness codex
   [--local]`, in the background. It runs the worker, gates, reviews and fix rounds without a pause.
 - A real check needed (decision 273: the issue depends on an external tool, or it has an ignored real test):
-  `<sbxm> task start --issue N ...`; when it ends, run the check (ask first if it costs money or model calls),
-  append its result to `issue.md` in the task's folder (the reviewer reads that file), then `<sbxm> task review
+  `<lathe> task start --issue N ...`; when it ends, run the check (ask first if it costs money or model calls),
+  append its result to `issue.md` in the task's folder (the reviewer reads that file), then `<lathe> task review
   --issue N`.
 - Once the worker's commits are saved (`worker completed, N commit`), its local sandbox may go: `sbx rm -f <name>`.
-  A refused review goes on with the command its refusal names (`<sbxm> task resume --issue N` once a handed-back
-  crate is on `main`, decisions 235, 291; `<sbxm> task review --issue N` after freeing disk).
+  A refused review goes on with the command its refusal names (`<lathe> task resume --issue N` once a handed-back
+  crate is on `main`, decisions 235, 291; `<lathe> task review --issue N` after freeing disk).
 
 ## 5. Review loop
 
 - Stop at the first round with 0 must-fix (decision 274). After 3 rounds in a row that still have must-fix,
   stop and ask the user whether the scope or the design needs rethinking (decision 370). A fix round hands back what
   it can't verify or settle (decision 272): that is the user's question.
-- Fix rounds run in the sandbox (`<sbxm> task resume --issue N --rounds N`), not by hand. A hand fix ticks the
+- Fix rounds run in the sandbox (`<lathe> task resume --issue N --rounds N`), not by hand. A hand fix ticks the
   boxes it meets in the PR's review comment, names the commit, and gets a narrow re-review (decision 251).
 
 ## 6. Finish
 
-- `<sbxm> task finish --issue N`. A line in `result.md` that looks like a secret is refused: test values must be
+- `<lathe> task finish --issue N`. A line in `result.md` that looks like a secret is refused: test values must be
   obviously fake; reword the line in the task folder and finish again.
-- Should-fix and question findings: `<sbxm> task file-findings --issue N --create` (each issue gets a size).
+- Should-fix and question findings: `<lathe> task file-findings --issue N --create` (each issue gets a size).
 - CodeQL skips `tests/` (`.github/codeql/codeql-config.yml`, issue 336); an alert on fake test values elsewhere:
   dismiss it as "used in tests". Secret-shaped test values stay obviously fake.
 
 ## 7. Merge
 
-- An open PR that conflicts with `main` after another PR merged: `<sbxm> task fix --pr N` merges `main` in its
+- An open PR that conflicts with `main` after another PR merged: `<lathe> task fix --pr N` merges `main` in its
   sandbox, resolves, gates, pushes, and its in-task review covers the merge narrowly (decision 292). It needs a
   must-fix finding to work from, or else GitHub reporting the PR conflicting or behind its base (then a head-covering
   review with 0 must-fix is enough).
@@ -125,7 +125,7 @@ build sbxm tasks run with (a machine's own wrapper; never a fresh `cargo run`).
 ## 8. After the merge
 
 - `gh pr view N --json state` says `MERGED` before anything is removed ("merged" has come early twice).
-- `<sbxm> task rm --merged --yes`; remove the worktree and local branch (GitHub deletes the remote one). Never
+- `<lathe> task rm --merged --yes`; remove the worktree and local branch (GitHub deletes the remote one). Never
   chain a `task rm` after a fetch of its result: check the fetched branch first.
 - A break found after an auto-merge (CI red on `main`, a revert, a later must-fix traced to it) pauses auto-merge:
   tell the user, who decides (decision 280).
