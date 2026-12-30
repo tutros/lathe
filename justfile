@@ -7,6 +7,9 @@ set windows-shell := ["pwsh.exe", "-NoLogo", "-NoProfile", "-Command"]
 default:
     @just --list --unsorted
 
+# The characters PowerShell reads as a single quote; each is doubled inside a single-quoted string.
+ps_quotes := "['‘’‚‛]"
+
 # ---- Running tasks -----------------------------------------------------------
 
 # Long task runs use a recorded build, not `cargo run` (docs/workflow.md): set SBXM_TASK_BIN to it (an
@@ -28,6 +31,14 @@ logs *flags:
 # Queue a job for the loop, e.g. `just queue run --issue 594` or `just queue spec --file NAME`.
 queue *args:
     & $(if ($env:SBXM_TASK_BIN) { $env:SBXM_TASK_BIN } else { 'lathe' }) task queue {{args}}
+
+# Run the loop at logon (replaces an earlier registration): the loop's own checkout, the script that runs your lathe.
+loop-register checkout wrapper:
+    ./scripts/loop-trigger.ps1 -Register -Checkout '{{replace_regex(checkout, ps_quotes, "$0$0")}}' -Sbxm '{{replace_regex(wrapper, ps_quotes, "$0$0")}}'
+
+# Start the registered loop now, outside any terminal.
+loop-start:
+    Start-ScheduledTask -TaskName 'sbxm task loop'
 
 # Stop the loop: after its current task, or within 5 minutes while it waits.
 loop-stop:

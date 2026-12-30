@@ -66,6 +66,8 @@ run in the cloud skips this check, since they don't use that drive (`--ignore-di
 | `just status [flags]` | Shows every task at once (`lathe status`), e.g. `just status --watch`. |
 | `just logs [flags]` | Prints one task's `run.log` (`lathe task logs`), e.g. `just logs --issue 574` (also `--pr N`, `--spec FILE`). |
 | `just queue <args>` | Queues a job for the loop (`lathe task queue`), e.g. `just queue run --issue 594` or `just queue spec --file NAME`. |
+| `just loop-register <checkout> <wrapper>` | Registers the loop to run at your logon, replacing an earlier registration ([*The loop at logon*](#the-loop-at-logon)). Both paths must be given. |
+| `just loop-start` | Starts the registered loop now, outside any terminal. |
 | `just loop-stop` | Stops the loop (`lathe task loop --stop`): after its current task, or within 5 minutes while it waits. |
 
 ## lathe's `config.toml`
@@ -570,8 +572,13 @@ the running one on its `job:` line (issue 528), reading the files only.
 it. Register it once (it replaces an earlier registration):
 
 ```powershell
-./scripts/loop-trigger.ps1 -Register -Checkout H:\sbxm-e2e\loop-checkout -Sbxm H:\sbxm-e2e\sbxm.ps1
+just loop-register <checkout> <wrapper>
+# stands for: ./scripts/loop-trigger.ps1 -Register -Checkout <checkout> -Sbxm <wrapper>
 ```
+
+`<checkout>` is a clone of the repo the loop works on, used by nothing else. `<wrapper>` is a script that runs the
+`lathe` you built with your config folders. Both must be given, because the script's own defaults are one computer's
+old paths.
 
 The Task Scheduler job `sbxm task loop` runs at the logon of the current user, only while you are logged on (Docker
 Desktop and `sbx` run in your session), one instance at a time, with no time limit. Each start refuses a loop checkout
@@ -583,7 +590,8 @@ each start writes `<UTC yyyyMMdd-HHmmss>-loop.out.log` and `...-loop.err.log` in
 `H:\sbxm-e2e\loop-trigger-logs`, created if missing) and prints both paths. After an exit other than 0 or 3 it starts
 the loop again 10 minutes later, at most 3 times in an hour; `sbx ls` still failing counts as such an exit. Exit 0
 (`lathe task loop --stop`) or 3 (a stop that needs you), or a 4th failure within the hour, leaves it down until the next
-logon or a start by hand (`./scripts/loop-trigger.ps1`). A loop started by hand meanwhile is refused by the loop lock.
+logon or a start by hand (`just loop-start`, or `./scripts/loop-trigger.ps1`). A loop started by hand meanwhile is
+refused by the loop lock.
 Remove the job with `./scripts/loop-trigger.ps1 -Unregister` (it says so when none is registered); a loop running then
 keeps running until `--stop`.
 

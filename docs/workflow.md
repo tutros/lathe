@@ -545,13 +545,16 @@ session: a Task Scheduler job at your logon runs `lathe task loop --wait` in a c
 the binary you built, and waits for job files and labelled issues. That binary is `lathe` (the script's `-Sbxm` keeps its
 name): an `sbxm` built since the factory moved says `task` moved and exits 1.
 
-1. Register it once: `./scripts/loop-trigger.ps1 -Register -Checkout H:\sbxm-e2e\loop-checkout -Sbxm
-   H:\sbxm-e2e\sbxm.ps1` (again replaces it). Keep the checkout free of local changes: a start refuses one that has
-   any, and otherwise moves it to `origin/main`.
+1. Register it once: `just loop-register <checkout> <wrapper>`, which stands for `./scripts/loop-trigger.ps1
+   -Register -Checkout <checkout> -Sbxm <wrapper>` (again replaces it). `<checkout>` is a clone of the repo the loop
+   works on, used by nothing else. `<wrapper>` is a script that runs the `lathe` you built with your config folders.
+   Both must be given, because the script's own defaults are one computer's old paths. Keep the checkout free of local
+   changes: a start refuses one that has any, and otherwise moves it to `origin/main`.
 2. It starts at each logon, once `sbx ls` answers (it waits up to 10 minutes). After an error it starts the loop
    again 10 minutes later, at most 3 times in an hour; a stop that needs you (exit 3: a lapsed sign-in, a missing
    secret, two parked tasks, the usage waits' total) leaves it down: fix the cause, then run
-   `./scripts/loop-trigger.ps1` by hand or wait for the next logon. A task the loop was running when it died is
+   `just loop-start` or `./scripts/loop-trigger.ps1` by hand or wait for the next logon. A task the loop was running
+   when it died is
    resumed once at the next start, and a child of it still running is adopted. A restarted loop that fails or is
    killed again before it has marked those tasks keeps the dead loop in its own lock (issue 710), so the start
    after it still finds them. The trigger waits for the loop's own process, not its tasks' (issue 676), and the
