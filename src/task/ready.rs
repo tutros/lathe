@@ -226,7 +226,8 @@ fn dependencies(value: &str) -> Option<Vec<u32>> {
 }
 
 /// Rule 3: a `**Real check:**` line, if there is one, names a check, on it or on the next
-/// non-empty line (as [`super::real_check::required`] reads it).
+/// non-empty line (as [`super::real_check::required`] reads it). `none` with text after it warns:
+/// [`super::real_check::required`] counts only a bare `none` as no real check.
 fn real_check(lines: &[&str]) -> Verdict {
     const RULE: &str = "real-check";
     let label = super::real_check::LABEL;
@@ -247,9 +248,25 @@ fn real_check(lines: &[&str]) -> Verdict {
         Some(value)
     };
     match check {
+        Some(check) if none_with_text(check) => Verdict::new(
+            RULE,
+            Status::Warn,
+            format!(
+                "`{check}`: the loop will wait for a real check; write only `none` after {label} \
+                 if there isn't one"
+            ),
+        ),
         Some(check) => Verdict::new(RULE, Status::Pass, check.to_owned()),
         None => Verdict::new(RULE, Status::Fail, "the **Real check:** line is empty"),
     }
+}
+
+/// Whether `value` starts with the word `none`, in any case, and goes on after it.
+fn none_with_text(value: &str) -> bool {
+    value.split_at_checked(4).is_some_and(|(word, rest)| {
+        word.eq_ignore_ascii_case("none")
+            && rest.chars().next().is_some_and(|c| !c.is_alphanumeric())
+    })
 }
 
 /// Rule 4: no `**Open:**` line, no `## Open points` heading and no "to decide", in any case.

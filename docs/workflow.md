@@ -137,7 +137,8 @@ lathe task run --issue 210 --issue 202 --spec sdlc/specs/x.md   # a list, one af
   `**Open:**` line, a `## Open points` heading, or "to decide" anywhere), or without an `Acceptance criteria` heading (or
   `**Acceptance criteria:**` label) holding a `- [ ]` box. They warn, never fail, on a backticked path the body names that isn't on the default branch
   (mark one the change adds with `(new)`), on a `**Files:**` line that isn't a comma-separated list of backticked
-  paths, and on the PRs merged since the label was added that changed a path the body names (decision 295: re-check
+  paths, on a `**Real check:**` value that starts with `none` but goes on (write only `none` if there isn't a check),
+  and on the PRs merged since the label was added that changed a path the body names (decision 295: re-check
   the issue against them). `task loop` and `task loop --check` pass over an issue that fails a rule with the rule's
   reason, and say its warns without holding it back; `--json` gives the verdicts as one object.
 - **A model's advice (issue 726, decision 331(2)):** `lathe task ready-check --issue N --judge` runs the rules, then
@@ -222,11 +223,12 @@ lathe task run --issue 210 --issue 202 --spec sdlc/specs/x.md   # a list, one af
     watched for two weeks, say). An existing PR that `task finish` adopts keeps its description as it is: the output
     says so and asks you to check that it refers to #N with `Refs`, not `Fixes` (issue 521).
   - **An issue can name a real check its PR needs (issue 547, decision 273):** a line `**Real check:** <what to
-    run; what counts as a pass>` in the issue body (at the start of a line, outside a code fence; `none` in any case
-    means none) keeps `task loop` from arming the PR, at any risk, until the PR's head has the status
-    `lathe/real-check` = `success`. Run the check, then `lathe task real-check --pr N --pass "<note>"` (or `--fail`);
-    a later push moves the head, so run and post it again. Until the loop re-checks waiting PRs (#550), merge by hand
-    after the check.
+    run; what counts as a pass>` in the issue body (at the start of a line, outside a code fence) keeps `task loop`
+    from arming the PR, at any risk, until the PR's head has the status `lathe/real-check` = `success`. Run the
+    check, then `lathe task real-check --pr N --pass "<note>"` (or `--fail`); a later push moves the head, so run and
+    post it again. Until the loop re-checks waiting PRs (#550), merge by hand after the check. Only a bare `none` (in
+    any case) on the label's line means no real check: `none (a message only)` still holds the PR, and
+    `lathe task ready-check` warns about it.
   - **The issue gets a summary of the in-task rounds (issue 430):** `task finish` posts one comment on the issue
     (on each issue of a spec task's `Fixes:` line under `sink = "pr"`): the review rounds with their must-fix counts,
     `Repeat of:` counts and finding ids and titles (inert code spans, never review text), the fix rounds and whether
