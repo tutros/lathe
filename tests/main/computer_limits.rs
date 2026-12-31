@@ -101,6 +101,37 @@ fn a_repo_only_setting_is_refused_naming_lathe_toml() {
     }
 }
 
+/// Serde would read an array into a table's fields by position and drop the rest.
+#[test]
+fn a_section_that_is_not_a_table_is_refused_naming_it_and_the_file() {
+    for (table, key) in KEYS {
+        for value in ["[]", "[\"40m\"]", "[\"40m\", \"59s\"]", "\"40m\"", "40"] {
+            let err = refusal(&format!("{table} = {value}\n"));
+            assert!(
+                err.contains(&format!("[{table}]")),
+                "{table} {value}: {err}"
+            );
+            assert!(err.contains(key), "{table} {value}: {err}");
+            assert!(err.contains("config.toml"), "{table} {value}: {err}");
+        }
+        let err = refusal(&format!("[[{table}]]\n{key} = \"40m\"\n"));
+        assert!(err.contains(&format!("[{table}]")), "{table}: {err}");
+    }
+}
+
+#[test]
+fn a_table_written_dotted_or_inline_is_read() {
+    for (table, key) in KEYS {
+        for contents in [
+            format!("{table}.{key} = \"40m\"\n"),
+            format!("{table} = {{ {key} = \"40m\" }}\n"),
+        ] {
+            let settings = load(&contents).unwrap();
+            assert_eq!(limit_of(&settings, table), Some(40 * MINUTE), "{contents}");
+        }
+    }
+}
+
 #[test]
 fn a_key_of_neither_file_is_still_unknown() {
     let err = refusal("[worker]\nbogus = 1\n");

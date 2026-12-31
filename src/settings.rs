@@ -181,6 +181,13 @@ struct GatesTable {
     timeout: Option<String>,
 }
 
+/// The tables a limit is set in, each with its key.
+const LIMIT_TABLES: [(&str, &str); 3] = [
+    ("worker", "time_limit"),
+    ("reviewer", "time_limit"),
+    ("gates", "timeout"),
+];
+
 /// The tables of `lathe.toml` this file has none of.
 const REPO_TABLES: [&str; 7] = [
     "sandbox", "prompts", "finish", "fix", "risk", "warm", "loop",
@@ -193,12 +200,22 @@ const REPO_KEYS: [(&str, &[&str]); 3] = [
     ("gates", &["sandbox", "host"]),
 ];
 
-/// Refuses a setting of a repo's `lathe.toml` put in this file, saying where it belongs. A text
-/// that isn't TOML is left to the parse that follows.
-fn refuse_repo_settings(text: &str, path: &Path) -> Result<()> {
+/// The checks of the file's tables that the parse which follows can't make: a limit's section is
+/// a table (serde would read an array into its fields by position and drop the rest), and no
+/// setting of a repo's `lathe.toml` is here. A text that isn't TOML is left to that parse.
+fn check_tables(text: &str, path: &Path) -> Result<()> {
     let Ok(file) = toml::from_str::<toml::Table>(text) else {
         return Ok(());
     };
+    for (table, key) in LIMIT_TABLES {
+        if file.get(table).is_some_and(|value| !value.is_table()) {
+            bail!(
+                "{table} in {} isn't a table; write [{table}] with its {key} below it, or delete \
+                 it",
+                path.display()
+            );
+        }
+    }
     let table = REPO_TABLES
         .into_iter()
         .find(|table| file.contains_key(*table))
@@ -274,7 +291,7 @@ impl Settings {
         }
         let text = std::fs::read_to_string(&path)
             .with_context(|| format!("cannot read {}", path.display()))?;
-        refuse_repo_settings(&text, &path)?;
+        check_tables(&text, &path)?;
         let mut settings: Self =
             toml::from_str(&text).with_context(|| format!("invalid config {}", path.display()))?;
         if settings.cloud_slots == Some(0) {
