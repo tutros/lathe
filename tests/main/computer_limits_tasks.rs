@@ -746,3 +746,34 @@ fn a_ttl_refusal_names_the_place_each_limit_came_from() {
         "{reviewer}"
     );
 }
+
+// A `lathe.toml` that leaves the limits to the computer.
+
+#[test]
+fn a_new_repos_lathe_toml_sets_no_time_limit() {
+    let tmp = TempDir::new().unwrap();
+    let path = lathe::commands::task_init::run(Some(tmp.path())).unwrap();
+    std::fs::write(tmp.path().join("Cargo.toml"), "").unwrap();
+
+    let limits = TaskConfig::load(tmp.path()).unwrap().limits();
+
+    assert_eq!(limits, built_in_limits());
+    // The lines stay, as comments that name the default.
+    let text = std::fs::read_to_string(path).unwrap();
+    for start in [
+        "# time_limit = \"2h\"",
+        "# time_limit = \"45m\"",
+        "# timeout = \"20m\"",
+    ] {
+        assert!(text.lines().any(|l| l.starts_with(start)), "{start}");
+    }
+}
+
+#[test]
+fn this_repos_lathe_toml_sets_no_time_limit() {
+    let limits = TaskConfig::load(crate::common::repo_root())
+        .unwrap()
+        .limits();
+
+    assert_eq!(limits, built_in_limits());
+}
