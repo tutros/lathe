@@ -777,3 +777,112 @@ fn this_repos_lathe_toml_sets_no_time_limit() {
 
     assert_eq!(limits, built_in_limits());
 }
+
+// `--spec` runs and a PR's review.
+
+#[test]
+fn a_spec_run_uses_the_computers_limits() {
+    let f = fixture_with(SANDBOX_AND_GATE);
+    write_lathe_config(&f.env.config_dir(), COMPUTER);
+    let spec = crate::common::task_fixture::spec_file(&f, "Build a thing.\n");
+    let id = record::spec_id(&spec).unwrap().0;
+    let backend = local_spec(&f, &id);
+    let opts = task_run::SpecOptions {
+        repo_root: f.env.tmp.path().join("target-repo"),
+        spec,
+        worker_harness: None,
+        worker_model: None,
+        reviewer_harness: None,
+        reviewer_model: None,
+        time_limit: None,
+        reviewer_time_limit: None,
+        profile: None,
+        base: Some("main".into()),
+        repo: Some("o/r".into()),
+        clone_source: Some(source(&f)),
+        identity: Some(identity()),
+        disk: Default::default(),
+        location: None,
+    };
+
+    task_run::run_spec(
+        f.env.dirs(),
+        &opts,
+        None,
+        &backend,
+        &github(),
+        &Probe,
+        &FakeHostRunner::default(),
+        &mut Vec::new(),
+        &mut Vec::new(),
+    )
+    .unwrap();
+
+    assert_ran_with(&backend, &computer_limits());
+    assert_eq!(task(&f, &id).limits, Some(computer_limits()));
+}
+
+fn local_spec(f: &Fixture, id: &str) -> FakeBackend {
+    let worker = crate::common::task_fixture::play(
+        &f.env.base_dir().join("tasks").join(id),
+        "main",
+        id,
+        Play {
+            commits: vec!["a.txt".into()],
+            result_md: Some(b"done\n".to_vec()),
+            bundle_bytes: None,
+        },
+    );
+    let reviewer = play_reviews(&f.env.base_dir(), id, vec![CLEAN.to_owned()]);
+    FakeBackend::with_secrets(&["anthropic", "openai"])
+        .with_exec_output_matching("claude", ok(CLAUDE_DONE))
+        .with_exec_output_matching("codex", ok(CODEX_DONE))
+        .with_exec_hook(move |sandbox, spec| {
+            worker(sandbox, spec);
+            reviewer(sandbox, spec);
+        })
+}
+
+#[test]
+fn a_prs_review_uses_the_computers_limits() {
+    let f = fixture_with(SANDBOX_AND_GATE);
+    write_lathe_config(&f.env.config_dir(), COMPUTER);
+    let head = fix_task::new_head(&f);
+    let reviewer = play_reviews(&f.env.base_dir(), "pr-7", vec![CLEAN.to_owned()]);
+    let backend = FakeBackend::with_secrets(&["anthropic", "openai"])
+        .with_exec_output_matching("codex", ok(CODEX_DONE))
+        .with_exec_hook(reviewer);
+    let opts = task_review::Options {
+        repo_root: f.env.tmp.path().join("target-repo"),
+        target: task_review::Target::Pr(7),
+        repo: Some("o/r".into()),
+        base: None,
+        clone_source: Some(source(&f)),
+        reviewer_harness: None,
+        reviewer_model: None,
+        reviewer_time_limit: None,
+        time_limit: None,
+        profile: None,
+        resolved_spec_id: None,
+        force: false,
+        disk: Default::default(),
+        location: None,
+        identity: Some(identity()),
+    };
+
+    task_review::run(
+        f.env.dirs(),
+        &opts,
+        &backend,
+        &fix_task::github_at(&head),
+        &Probe,
+        &FakeHostRunner::default(),
+        &mut Vec::new(),
+        &mut Vec::new(),
+    )
+    .unwrap();
+
+    assert_eq!(reviewer_runs(&backend), [HOUR]);
+    assert_eq!(gate_runs(&backend), [40 * MINUTE]);
+    assert_eq!(task(&f, "pr-7").limits, Some(computer_limits()));
+}
