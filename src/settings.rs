@@ -242,8 +242,12 @@ fn limit(key: &str, text: Option<&str>, path: &Path) -> Result<Option<Duration>>
     let Some(text) = text else {
         return Ok(None);
     };
-    let limit = parse_duration(key, text)
-        .map_err(|problem| anyhow::anyhow!("invalid config {}: {problem}", path.display()))?;
+    // The text is quoted back, and a TOML string can hold a line break: keep the message on one
+    // line.
+    let limit = parse_duration(key, text).map_err(|problem| {
+        let problem = problem.replace('\n', "\\n").replace('\r', "\\r");
+        anyhow::anyhow!("invalid config {}: {problem}", path.display())
+    })?;
     if !LIMIT_RANGE.contains(&limit) {
         bail!(
             "{key} \"{text}\" in {} is outside 1m to 12h; set a limit in that range, or delete \

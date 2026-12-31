@@ -204,6 +204,31 @@ fn a_parse_error_quotes_the_whole_source_line_and_none_when_it_is_empty() {
     assert!(!line.contains(", in `"), "{line}");
 }
 
+// --- Issue 30: a limit's text can hold a line break ---
+
+#[test]
+fn a_limit_with_a_line_break_is_still_one_fail_line() {
+    // TOML's own escapes, which decode to the characters themselves.
+    for (written, shown) in [(r"2\nhours", r"2\nhours"), (r"2\rhours", r"2\rhours")] {
+        let env = Env::new();
+        let path = env.dirs().lathe.join("config.toml");
+        std::fs::write(&path, format!("[worker]\ntime_limit = \"{written}\"\n")).unwrap();
+
+        let text = report(&env, &FakeBackend::default()).render();
+
+        assert!(!text.contains('\r'), "{text:?}");
+        let [line] = lines(&text, "FAIL ")[..] else {
+            panic!("one FAIL line: {text}");
+        };
+        assert!(line.starts_with("FAIL config: "), "{line}");
+        assert!(line.contains(&path.display().to_string()), "{line}");
+        assert!(line.contains("worker.time_limit"), "{line}");
+        assert!(line.contains(shown), "{line}");
+        assert!(line.contains("write a whole number and a unit"), "{line}");
+        assert_eq!(text.lines().last(), Some(line), "{text}");
+    }
+}
+
 #[test]
 fn a_folder_that_cannot_be_chosen_is_a_fail_line() {
     let env = Env::new();
