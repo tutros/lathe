@@ -62,6 +62,16 @@ impl Dirs {
     pub fn settings(&self) -> Result<Settings> {
         Settings::load(&self.lathe)
     }
+
+    /// This computer's default time limits and the file they are in. No `config.toml` sets none,
+    /// so a command that needs nothing else of it works without one (decision 1003).
+    pub fn limits(&self) -> Result<(Limits, PathBuf)> {
+        let path = self.lathe.join("config.toml");
+        if !path.exists() {
+            return Ok((Limits::default(), path));
+        }
+        Ok((self.settings()?.limits, path))
+    }
 }
 
 impl Deref for Dirs {

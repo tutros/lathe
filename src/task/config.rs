@@ -12,8 +12,9 @@ use crate::backend::Location;
 use crate::config::resolve_inside;
 use crate::harness::Harness;
 use crate::run::config::{headless_harness, parse_duration};
+use crate::settings::Dirs;
 pub(crate) use crate::shared::gates::DEFAULT_GATE_TIMEOUT;
-use crate::task::record::DEFAULT_FIX_ROUNDS;
+use crate::task::record::{DEFAULT_FIX_ROUNDS, Limit, LimitFrom, TimeLimits};
 use crate::task::risk::{self, Level, PathRule};
 use crate::task::shape::{self, Shape};
 pub use crate::template::Warm;
@@ -82,6 +83,27 @@ pub struct TaskConfig {
     pub warm: Option<Warm>,
     /// `[loop]`, read by `task loop` (issue 320).
     pub task_loop: Loop,
+    /// Where each time limit came from (decision 1003).
+    limit_sources: LimitSources,
+}
+
+/// Where the three time limits of a [`TaskConfig`] came from.
+#[derive(Debug, Clone)]
+struct LimitSources {
+    worker: LimitFrom,
+    reviewer: LimitFrom,
+    gates: LimitFrom,
+    /// This computer's config file, once its limits were merged in.
+    computer_file: Option<PathBuf>,
+}
+
+impl LimitSources {
+    fn of(set_in_repo: bool) -> LimitFrom {
+        match set_in_repo {
+            true => LimitFrom::Repo,
+            false => LimitFrom::BuiltIn,
+        }
+    }
 }
 
 /// How `task loop` waits out a harness's usage limit (issue 320, decision 6): `usage_wait` before
@@ -313,6 +335,75 @@ impl TaskConfig {
         }
     }
 
+    /// [`Self::load`] with this computer's default time limits for what the repo leaves unset:
+    /// what every command that runs a task reads.
+    pub fn load_on(repo_root: &Path, dirs: &Dirs) -> Result<Self> {
+        let mut config = Self::load(repo_root)?;
+        config.merge_computer_limits(dirs)?;
+        Ok(config)
+    }
+
+    /// Takes this computer's limit wherever neither a flag nor the repo set one.
+    pub fn merge_computer_limits(&mut self, dirs: &Dirs) -> Result<()> {
+        let (limits, file) = dirs.limits()?;
+        let sources = &mut self.limit_sources;
+        for (limit, value, from) in [
+            (
+                &mut self.worker.time_limit,
+                limits.worker,
+                &mut sources.worker,
+            ),
+            (
+                &mut self.reviewer.time_limit,
+                limits.reviewer,
+                &mut sources.reviewer,
+            ),
+            (&mut self.gates.timeout, limits.gates, &mut sources.gates),
+        ] {
+            if let Some(value) = value
+                && *from == LimitFrom::BuiltIn
+            {
+                *limit = value;
+                *from = LimitFrom::Computer;
+            }
+        }
+        sources.computer_file = Some(file);
+        Ok(())
+    }
+
+    /// `--time-limit` and `--reviewer-time-limit`, which win over every file.
+    pub fn set_time_limit_flags(
+        &mut self,
+        worker: Option<&str>,
+        reviewer: Option<&str>,
+    ) -> Result<()> {
+        if let Some(text) = worker {
+            self.worker.time_limit =
+                parse_duration("--time-limit", text).map_err(|e| anyhow::anyhow!(e))?;
+            self.limit_sources.worker = LimitFrom::Flag;
+        }
+        if let Some(text) = reviewer {
+            self.reviewer.time_limit =
+                parse_duration("--reviewer-time-limit", text).map_err(|e| anyhow::anyhow!(e))?;
+            self.limit_sources.reviewer = LimitFrom::Flag;
+        }
+        Ok(())
+    }
+
+    /// The limits and their sources, as `task.json` records them.
+    pub fn limits(&self) -> TimeLimits {
+        let limit = |duration: Duration, from| Limit {
+            seconds: duration.as_secs(),
+            from,
+        };
+        let sources = &self.limit_sources;
+        TimeLimits {
+            worker: limit(self.worker.time_limit, sources.worker),
+            reviewer: limit(self.reviewer.time_limit, sources.reviewer),
+            gates: limit(self.gates.timeout, sources.gates),
+        }
+    }
+
     /// Reads and validates `<repo_root>/lathe.toml`.
     pub fn load(repo_root: &Path) -> Result<Self> {
         refuse_old_file(repo_root)?;
@@ -438,6 +529,12 @@ impl Validator<'_> {
             None => default_reviewer(worker_harness),
         };
         let fix_rounds = raw.worker.fix_rounds.unwrap_or(DEFAULT_FIX_ROUNDS);
+        let limit_sources = LimitSources {
+            worker: LimitSources::of(raw.worker.time_limit.is_some()),
+            reviewer: LimitSources::of(raw.reviewer.time_limit.is_some()),
+            gates: LimitSources::of(raw.gates.timeout.is_some()),
+            computer_file: None,
+        };
         let worker = self.role(
             "worker",
             worker_harness,
@@ -478,6 +575,7 @@ impl Validator<'_> {
             warnings,
             warm,
             task_loop,
+            limit_sources,
         })
     }
 

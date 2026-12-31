@@ -17,7 +17,7 @@ use crate::config::GlobalConfig;
 use crate::disk;
 use crate::github::GitHubBackend;
 use crate::harness::Harness;
-use crate::run::config::{check_model_flag, headless_harness, parse_duration};
+use crate::run::config::{check_model_flag, headless_harness};
 use crate::slot;
 use crate::task::config::{Sink, TaskConfig};
 use crate::task::finish;
@@ -314,7 +314,7 @@ fn run_issue(
     // The location is resolved once, here, and handed to the start as it is, so `--local` over
     // a cloud `[sandbox] location` holds for the whole command (P14).
     let location = {
-        let mut config = TaskConfig::load(&opts.repo_root)?;
+        let mut config = TaskConfig::load_on(&opts.repo_root, config_dir)?;
         let location =
             pipeline::location_here(&GlobalConfig::load(config_dir)?, opts.location, &config)?;
         if let Some(harness) = opts.worker_harness {
@@ -328,10 +328,7 @@ fn run_issue(
             config.set_reviewer_harness(harness);
         }
         // The reviewer's limit is part of both TTLs the cloud preflight checks (decision 263).
-        if let Some(limit) = &opts.reviewer_time_limit {
-            config.reviewer.time_limit =
-                parse_duration("--reviewer-time-limit", limit).map_err(|e| anyhow!(e))?;
-        }
+        config.set_time_limit_flags(None, opts.reviewer_time_limit.as_deref())?;
         if let Some(profile) = &opts.profile {
             config.sandbox.profile = profile.clone();
         }
@@ -577,7 +574,7 @@ fn run_spec_task(
     // As for `--issue`: the reviewer's secret and profile are checked now too, before the worker
     // has spent its time (spec §5.2).
     let location = {
-        let mut config = TaskConfig::load(&opts.repo_root)?;
+        let mut config = TaskConfig::load_on(&opts.repo_root, config_dir)?;
         let location =
             pipeline::location_here(&GlobalConfig::load(config_dir)?, opts.location, &config)?;
         if let Some(harness) = opts.worker_harness {
@@ -591,10 +588,7 @@ fn run_spec_task(
             config.set_reviewer_harness(harness);
         }
         // The reviewer's limit is part of both TTLs the cloud preflight checks (decision 263).
-        if let Some(limit) = &opts.reviewer_time_limit {
-            config.reviewer.time_limit =
-                parse_duration("--reviewer-time-limit", limit).map_err(|e| anyhow!(e))?;
-        }
+        config.set_time_limit_flags(None, opts.reviewer_time_limit.as_deref())?;
         if let Some(profile) = &opts.profile {
             config.sandbox.profile = profile.clone();
         }
@@ -638,8 +632,12 @@ fn run_spec_task(
     // identity, base or spec file is caught here too: `--restart`'s discard below must not cost
     // the old task its result over an input that was always going to be rejected (issue #194
     // review finding M-1).
-    let mut resolved =
-        task_start::resolve_spec_start(&GlobalConfig::load(config_dir)?, &start, github)?;
+    let mut resolved = task_start::resolve_spec_start(
+        config_dir,
+        &GlobalConfig::load(config_dir)?,
+        &start,
+        github,
+    )?;
     // The worker's secret, checked the same way the reviewer's already is above, before anything
     // is discarded: a missing one must not be found only after the old task is gone (issue #194
     // review finding M-2).
@@ -683,7 +681,7 @@ fn run_spec_task(
             // its preparation never got far enough to need it gone for good.
             let discarded = resolved.id.clone();
             let refreshed = GlobalConfig::load(config_dir)
-                .and_then(|g| task_start::resolve_spec_start(&g, &start, github))
+                .and_then(|g| task_start::resolve_spec_start(config_dir, &g, &start, github))
                 .context("the old task was discarded, but the new one could not be started")
                 .and_then(|fresh| {
                     if fresh.id == discarded {
@@ -1128,6 +1126,7 @@ pub fn run_list(
     // What every target would make, after the list's overrides, before the list's slot. A config
     // that can't be read is left to each target's own start, as above.
     if let Ok(mut config) = TaskConfig::load(&opts.repo_root) {
+        config.merge_computer_limits(config_dir)?;
         if let Some(harness) = opts.worker_harness {
             config.set_worker_harness(harness);
         }

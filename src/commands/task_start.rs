@@ -17,7 +17,7 @@ use crate::git;
 use crate::github::GitHubBackend;
 use crate::harness::Harness;
 use crate::headless::RunStatus;
-use crate::run::config::{check_model_flag, headless_harness, parse_duration};
+use crate::run::config::{check_model_flag, headless_harness};
 use crate::slot;
 use crate::task::config::{Sink, TaskConfig};
 use crate::task::finish;
@@ -348,7 +348,7 @@ fn start(
     }
 
     // Everything that can be wrong with the inputs, before anything is created.
-    let mut config = TaskConfig::load(&opts.repo_root)?;
+    let mut config = TaskConfig::load_on(&opts.repo_root, config_dir)?;
     let global = GlobalConfig::load(config_dir)?;
     let location = pipeline::location_here(&global, opts.location, &config)?;
     if let Some(harness) = opts.worker_harness {
@@ -365,13 +365,10 @@ fn start(
         check_model_flag("--worker-model", model).map_err(|e| anyhow!(e))?;
         config.worker.model = Some(model.clone());
     }
-    if let Some(limit) = &opts.time_limit {
-        config.worker.time_limit = parse_duration("--time-limit", limit).map_err(|e| anyhow!(e))?;
-    }
-    if let Some(limit) = &opts.reviewer_time_limit {
-        config.reviewer.time_limit =
-            parse_duration("--reviewer-time-limit", limit).map_err(|e| anyhow!(e))?;
-    }
+    config.set_time_limit_flags(
+        opts.time_limit.as_deref(),
+        opts.reviewer_time_limit.as_deref(),
+    )?;
     if let Some(profile) = &opts.profile {
         config.sandbox.profile = profile.clone();
     }
@@ -840,11 +837,12 @@ pub(crate) struct SpecStart {
 }
 
 pub(crate) fn resolve_spec_start(
+    config_dir: &Dirs,
     global: &GlobalConfig,
     opts: &SpecOptions,
     github: &dyn GitHubBackend,
 ) -> Result<SpecStart> {
-    let mut config = TaskConfig::load(&opts.repo_root)?;
+    let mut config = TaskConfig::load_on(&opts.repo_root, config_dir)?;
     if let Some(harness) = opts.worker_harness {
         let harness =
             headless_harness("--worker-harness", harness.as_str()).map_err(|e| anyhow!(e))?;
@@ -859,13 +857,10 @@ pub(crate) fn resolve_spec_start(
         check_model_flag("--worker-model", model).map_err(|e| anyhow!(e))?;
         config.worker.model = Some(model.clone());
     }
-    if let Some(limit) = &opts.time_limit {
-        config.worker.time_limit = parse_duration("--time-limit", limit).map_err(|e| anyhow!(e))?;
-    }
-    if let Some(limit) = &opts.reviewer_time_limit {
-        config.reviewer.time_limit =
-            parse_duration("--reviewer-time-limit", limit).map_err(|e| anyhow!(e))?;
-    }
+    config.set_time_limit_flags(
+        opts.time_limit.as_deref(),
+        opts.reviewer_time_limit.as_deref(),
+    )?;
     if let Some(profile) = &opts.profile {
         config.sandbox.profile = profile.clone();
     }
@@ -1013,7 +1008,7 @@ pub fn run_spec_with_seams(
     sleep: &(dyn Fn(std::time::Duration) + Sync),
     scoped_secrets: &[ScopedSecret],
 ) -> Result<()> {
-    let start = resolve_spec_start(&GlobalConfig::load(config_dir)?, opts, github)?;
+    let start = resolve_spec_start(config_dir, &GlobalConfig::load(config_dir)?, opts, github)?;
     // Both harnesses are checked before the slot (decision 304(2)): waiting cannot make a
     // deferred harness usable. `run_spec_from` checks again inside `prepare_source_with`, but
     // that runs after the slot. The check only reads `runs_deferred_features`, so the unlocated
