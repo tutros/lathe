@@ -16,7 +16,7 @@ use crate::config::GlobalConfig;
 use crate::disk;
 use crate::github::GitHubBackend;
 use crate::harness::Harness;
-use crate::run::config::{check_model_flag, headless_harness, parse_duration};
+use crate::run::config::{check_model_flag, headless_harness};
 use crate::slot;
 use crate::task::config::{self, TaskConfig};
 use crate::task::finish;
@@ -157,6 +157,7 @@ fn run_unrecorded(
             .or_else(|| record::spec_id(path).ok().map(|(id, _)| id)),
     };
     let mut config = config::load_for_task(&opts.repo_root, config_dir, named.as_deref())?;
+    config.merge_computer_limits(config_dir)?;
     // Refused before anything else on a cloud-only PC, whatever is under review.
     if opts.location == Some(Location::Local) {
         GlobalConfig::load(config_dir)?.require_local()?;
@@ -176,13 +177,10 @@ fn run_unrecorded(
         check_model_flag("--reviewer-model", model).map_err(|e| anyhow!(e))?;
         config.reviewer.model = Some(model.clone());
     }
-    if let Some(limit) = &opts.reviewer_time_limit {
-        config.reviewer.time_limit =
-            parse_duration("--reviewer-time-limit", limit).map_err(|e| anyhow!(e))?;
-    }
-    if let Some(limit) = &opts.time_limit {
-        config.worker.time_limit = parse_duration("--time-limit", limit).map_err(|e| anyhow!(e))?;
-    }
+    config.set_time_limit_flags(
+        opts.time_limit.as_deref(),
+        opts.reviewer_time_limit.as_deref(),
+    )?;
     if let Some(profile) = &opts.profile {
         config.sandbox.profile = profile.clone();
     }

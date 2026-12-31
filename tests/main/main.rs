@@ -12,6 +12,8 @@ mod cloud_only;
 mod cloud_slot_cli;
 mod cloud_slot_commands;
 mod cloud_slot_status;
+mod computer_limits;
+mod computer_limits_tasks;
 mod config_file_name;
 mod decisions;
 mod deferred_refusals;

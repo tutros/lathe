@@ -410,6 +410,34 @@ impl SandboxRole {
     }
 }
 
+/// Where one of a task's time limits came from (decision 1003), strongest first.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum LimitFrom {
+    /// `--time-limit` or `--reviewer-time-limit`.
+    Flag,
+    /// The repo's `lathe.toml`.
+    Repo,
+    /// This computer's `config.toml` of lathe.
+    Computer,
+    BuiltIn,
+}
+
+/// One time limit a task uses.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Limit {
+    pub seconds: u64,
+    pub from: LimitFrom,
+}
+
+/// The three time limits a task uses: its worker's, its reviewer's and each gate command's.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TimeLimits {
+    pub worker: Limit,
+    pub reviewer: Limit,
+    pub gates: Limit,
+}
+
 /// One cloud sandbox's lifetime (P7 (a), decision 265).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SandboxLife {
@@ -487,6 +515,10 @@ pub struct Record {
     /// this field reads as the default.
     #[serde(default = "default_fix_rounds")]
     pub fix_rounds: u32,
+    /// The time limits of the latest command that ran a phase of the task, which read them then
+    /// (decision 1003). Absent in older records.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub limits: Option<TimeLimits>,
     /// Set when the task ends `ready` with something left unresolved (spec §5.1).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub stopped: Option<Stopped>,
@@ -755,6 +787,7 @@ impl Record {
             reviewer: None,
             round: 0,
             fix_rounds: DEFAULT_FIX_ROUNDS,
+            limits: None,
             stopped: None,
             last_reviewed_commit: None,
             review: None,

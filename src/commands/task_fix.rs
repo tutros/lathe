@@ -97,7 +97,7 @@ fn run_unrecorded(
         bail!("PR numbers start at 1");
     }
     // Every input is checked before anything is created.
-    let config = TaskConfig::load(&opts.repo_root)?;
+    let config = TaskConfig::load_on(&opts.repo_root, config_dir)?;
     let repo_name = resolve_repo(opts.repo.as_deref(), &opts.repo_root)?;
     if let Some(base) = &opts.base
         && !repo::valid_ref_name(base)

@@ -516,7 +516,10 @@ fn a_rebuild_whose_ttl_no_longer_adds_up_names_the_time_limits_not_fix_rounds() 
     let ran = resume(&f, spec, &gone);
 
     let err = format!("{:#}", ran.result.unwrap_err());
-    assert!(err.contains("lower the time limits in lathe.toml"), "{err}");
+    assert!(
+        err.contains("lower the time limits (worker.time_limit "),
+        "{err}"
+    );
     assert!(err.contains(&id), "{err}");
     assert!(!err.contains("fix_rounds in lathe.toml"), "{err}");
     assert!(gone.log().is_empty(), "{:?}", gone.log());

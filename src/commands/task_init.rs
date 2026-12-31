@@ -12,11 +12,14 @@ const STARTER: &str = r##"# How `lathe task` works on this repo: a worker agent 
 # its change, an independent reviewer reads it, and a fix round follows for as long as the
 # round budget below allows (a gate failure spends a round too).
 # See what would run with: lathe task gates --issue N --dry-run
+#
+# The time limits are unset here, so each computer's own default applies (`lathe config init`),
+# else the built-in default named in the commented line. A value set here wins over the computer's.
 
 [worker]
 harness = "claude"             # claude | codex | antigravity
 # model = "claude-opus-5-5"    # the harness's default when absent
-time_limit = "2h"
+# time_limit = "2h"
 # fix_rounds = 3                # the round budget; 0 stops at the first must-fix finding or gate failure
 
 # A Claude worker's fix rounds continue its own session (`claude -p --resume`) instead of a
@@ -28,7 +31,7 @@ time_limit = "2h"
 [reviewer]
 # harness = "codex"
 # model = "gpt-5.6-sol"
-time_limit = "45m"
+# time_limit = "45m"
 
 # Each harness needs its provider's secret stored in sbx (see `sbx secret ls`):
 # claude -> anthropic, codex -> openai, antigravity -> google.
@@ -47,7 +50,7 @@ profile = "sbxm-dev"
 # WARNING: host gates run agent-written code on this machine, outside any sandbox. List
 # only commands you would run on a stranger's pull request.
 # host = []
-timeout = "20m"                # per command
+# timeout = "20m"              # per command
 
 # Where `task finish --spec` puts a spec task's branch (an issue task always opens a PR):
 # "local" keeps it in the task's repo.git and prints how to fetch it; "push" pushes it to

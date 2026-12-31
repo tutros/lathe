@@ -65,7 +65,8 @@ pub fn run(
         bail!("issue numbers start at 1; pass --issue <n>");
     }
     let id = format!("issue-{}", opts.issue);
-    let config = config::load_for_task(&opts.repo_root, config_dir, Some(&id))?;
+    let mut config = config::load_for_task(&opts.repo_root, config_dir, Some(&id))?;
+    config.merge_computer_limits(config_dir)?;
     let global = GlobalConfig::load(config_dir)?;
     let base_dir = global.base_dir.clone();
     if opts.dry_run {
@@ -91,7 +92,6 @@ pub fn run(
             .is_some_and(|w| !prepared.record.has_open_sandbox(&w.sandbox));
     // The worker is whoever the task recorded, as for `task resume`: a sandbox made again for the
     // gates is that harness's.
-    let mut config = config;
     if let Some(worker) = &prepared.record.worker
         && let Ok(harness) = <Harness as clap::ValueEnum>::from_str(&worker.harness, true)
     {

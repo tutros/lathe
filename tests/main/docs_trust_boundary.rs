@@ -4,6 +4,35 @@
 
 use std::fs;
 
+// --- Issue 30: where the time limits are enforced ---
+
+/// A host gate runs agent-written code on this computer (decision 160), so the Time limits
+/// section must not place every limit inside the sandbox.
+#[test]
+fn the_time_limits_section_says_where_each_gate_tiers_limit_is_enforced() {
+    let reference =
+        fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/docs/reference.md")).unwrap();
+    let section = reference
+        .split_once("## Time limits")
+        .and_then(|(_, rest)| rest.split("\n## ").next())
+        .expect("docs/reference.md has a Time limits section")
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ");
+
+    for said in [
+        "`[gates] timeout` applies to each command of both gate tiers",
+        "the sandbox enforces it for a sandbox gate",
+        "this computer for a host gate, which runs outside any sandbox",
+    ] {
+        assert!(section.contains(said), "{said}: {section}");
+    }
+    assert!(
+        !section.contains("each enforced inside the sandbox"),
+        "{section}"
+    );
+}
+
 #[test]
 fn the_readme_trust_boundary_discloses_the_commit_rewrite() {
     let readme = fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/README.md")).unwrap();

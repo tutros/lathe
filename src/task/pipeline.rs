@@ -606,6 +606,7 @@ pub fn prepare_pr_at(ctx: &Ctx, pr: &PrInfo, location: Location) -> Result<Prepa
         task.fix_rounds = 0;
         task.checkout = Some(ctx.config.repo_root.to_string_lossy().into_owned());
         task.location = location;
+        task.limits = Some(ctx.config.limits());
         // An issue task for something this PR closes is related work (spec §5.2).
         task.related = pr
             .closing_issues
@@ -1551,7 +1552,7 @@ fn prepare_source_with(
             Some(lifetime::worker_ttl_or(
                 ctx.config,
                 ctx.config.fix_rounds,
-                lifetime::new_task_fix,
+                || lifetime::new_task_fix(ctx.config),
             )?)
         }
     };
@@ -1737,6 +1738,7 @@ fn prepare_source_with(
         task.continues = continued;
         task.checkout = Some(ctx.config.repo_root.to_string_lossy().into_owned());
         task.fix_rounds = ctx.config.fix_rounds;
+        task.limits = Some(ctx.config.limits());
         task.location = location;
         task.worker = Some(Agent {
             harness: worker.harness.as_str().to_owned(),
@@ -3506,6 +3508,8 @@ pub fn gate_on_demand_taking(
 ) -> Result<Gated> {
     // Before any listing: a listed name proves nothing about an ambiguous create (decision 268).
     super::resume::refuse_ambiguous(&prepared.record, "run its gates")?;
+    // Saved with the gates' first write.
+    prepared.record.limits = Some(env.config.limits());
     if prepared.record.location == Location::Local {
         // A local task's worker sandbox went when its last phase ended (issue 341): made again,
         // and removed again once the gates end.
@@ -4136,6 +4140,8 @@ pub fn review_issue(env: &TaskEnv, prepared: &mut Prepared) -> Result<ReviewRepo
     // them, as their fix rounds count).
     next_review_round(prepared)?;
     let _slot = take_cloud_slot(env, &prepared.record)?;
+    // Saved with the review's first write.
+    prepared.record.limits = Some(env.config.limits());
     let reviewed = review_checked(env, prepared, report);
     stop_or_keep_cloud_worker(env, prepared);
     // A fix round that failed, or gates that stopped the task, end its phase too (issue 341).
@@ -4707,6 +4713,7 @@ pub fn review_pr(
     if let Some(title) = title {
         prepared.record.title = title;
     }
+    prepared.record.limits = Some(env.config.limits());
     let reviewer = &env.config.reviewer;
     let gates = &env.config.gates;
     let clone = prepared.workspace.with_file_name(format!("{id}-review"));
@@ -5497,8 +5504,9 @@ fn check_rebuild_ttl(config: &TaskConfig, record: &Record, rounds: Option<u32>) 
     })?;
     lifetime::worker_ttl_or(config, budget, || {
         format!(
-            "resume task {} with a smaller --rounds, or lower the time limits in lathe.toml",
-            record.id
+            "resume task {} with a smaller --rounds, or lower the time limits ({})",
+            record.id,
+            config.limit_places()
         )
     })?;
     Ok(())
@@ -5509,9 +5517,10 @@ fn check_rebuild_ttl(config: &TaskConfig, record: &Record, rounds: Option<u32>) 
 fn rebuild_ttl(config: &TaskConfig, record: &Record) -> Result<Duration> {
     lifetime::worker_ttl_or(config, record.fix_rounds, || {
         format!(
-            "task {}'s {} fix rounds were fixed at its start, so lower the time limits in \
-             lathe.toml",
-            record.id, record.fix_rounds
+            "task {}'s {} fix rounds were fixed at its start, so lower the time limits ({})",
+            record.id,
+            record.fix_rounds,
+            config.limit_places()
         )
     })
 }
@@ -5761,7 +5770,7 @@ pub fn check_worker_inputs(
                 global.cloud_only(),
             )?;
             template::check_strict_cloud(profile_name, &profile, worker.harness, backend)?;
-            lifetime::worker_ttl_or(config, config.fix_rounds, lifetime::new_task_fix)?;
+            lifetime::worker_ttl_or(config, config.fix_rounds, || lifetime::new_task_fix(config))?;
             shape::overrides(&config.sandbox, &global.resources, location)?;
         }
     }

@@ -525,6 +525,8 @@ pub fn resume_forgetting(
              cloud was touched for it"
         ));
     }
+    // The limits read now, saved with the resume's first write.
+    prepared.record.limits = Some(env.config.limits());
     let resumed = resume_checked(env, prepared, rounds, small.as_deref());
     // The task stops here, whichever way: a cloud worker sandbox goes (P5 (d), decision 263),
     // or is only stopped while the task is held before its review (issue 727). A local one goes
