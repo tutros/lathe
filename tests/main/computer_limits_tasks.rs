@@ -886,3 +886,52 @@ fn a_prs_review_uses_the_computers_limits() {
     assert_eq!(gate_runs(&backend), [40 * MINUTE]);
     assert_eq!(task(&f, "pr-7").limits, Some(computer_limits()));
 }
+
+#[test]
+fn each_limit_set_in_one_place_only_is_taken_from_there() {
+    let built_in = built_in_limits();
+    let computer = |table: &str, key: &str| format!("[{table}]\n{key} = \"7h\"\n");
+    let set = |from| Limit {
+        seconds: 7 * HOUR,
+        from,
+    };
+    for (table, key, repo) in [
+        ("worker", "time_limit", "[worker]\ntime_limit = \"7h\"\n"),
+        (
+            "reviewer",
+            "time_limit",
+            "[reviewer]\ntime_limit = \"7h\"\n",
+        ),
+        // `folders` ends its file in the `[gates]` table.
+        ("gates", "timeout", "timeout = \"7h\"\n"),
+    ] {
+        let expected = |from| {
+            let mut limits = built_in;
+            match table {
+                "worker" => limits.worker = set(from),
+                "reviewer" => limits.reviewer = set(from),
+                _ => limits.gates = set(from),
+            }
+            limits
+        };
+        assert_eq!(merged(repo, None), expected(Repo), "{table} in the repo");
+        assert_eq!(
+            merged("", Some(&computer(table, key))),
+            expected(Computer),
+            "{table} in the computer's config"
+        );
+    }
+    for (worker, reviewer) in [(Some("7h"), None), (None, Some("7h"))] {
+        let (_tmp, repo, dirs) = folders("", None);
+        let mut config = TaskConfig::load_on(&repo, &dirs).unwrap();
+
+        config.set_time_limit_flags(worker, reviewer).unwrap();
+
+        let mut expected = built_in;
+        match worker {
+            Some(_) => expected.worker = set(Flag),
+            None => expected.reviewer = set(Flag),
+        }
+        assert_eq!(config.limits(), expected);
+    }
+}
