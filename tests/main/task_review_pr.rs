@@ -535,6 +535,34 @@ fn a_reviewer_that_cannot_launch_records_no_model() {
     assert_eq!(reviewer_model(&f), ran);
 }
 
+/// Issue 39, review M-5: a review that ran keeps its model when its transcript can't be saved.
+#[test]
+fn a_reviewers_model_is_saved_when_its_transcript_cannot_be() {
+    let mut f = config("");
+    write_lathe_config(
+        &f.env.config_dir(),
+        "[models.reviewer]\ncodex = \"reviewer-x\"\n",
+    );
+    f.config.merge_computer_config(f.env.dirs()).unwrap();
+    let github = github();
+    let backend = backend(&f, &[CLEAN]);
+    let mut prepared = prepared(&f, &backend, &github);
+    // A folder where the file goes can't be written, on any system.
+    let transcript = meta(&f).join("transcripts").join("review-1.jsonl");
+    fs::create_dir_all(&transcript).unwrap();
+    let host = FakeHostRunner::default();
+
+    let err = review_it(&f, &backend, &github, &host, &mut prepared).unwrap_err();
+
+    assert_eq!(count(&backend, "codex"), 1, "the reviewer ran");
+    assert!(err.is::<std::io::Error>(), "{err:#}");
+    let used = ModelUse {
+        model: Some("reviewer-x".into()),
+        from: ModelFrom::ComputerJob,
+    };
+    assert_eq!(saved(&f).models.and_then(|m| m.reviewer), Some(used));
+}
+
 #[test]
 fn host_gates_run_on_a_clean_checkout_of_the_prs_head_and_only_after_the_sandbox_tier() {
     let f = config("\"cargo build\"");

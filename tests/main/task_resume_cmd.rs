@@ -187,6 +187,40 @@ fn a_worker_that_cannot_launch_adds_no_model_to_an_older_record() {
     assert_eq!(saved.models.and_then(|m| m.worker), None);
 }
 
+/// Review M-5: a worker that ran keeps its model when its transcript can't be saved.
+#[test]
+fn an_older_records_worker_model_is_saved_when_its_transcript_cannot_be() {
+    let f = config();
+    let mut prepared = worked_task(&f, &backend(&f, &[CLEAN]));
+    prepared.record.stage = Stage::Working;
+    prepared.record.status = Status::Failed;
+    prepared.record.models = None;
+    record::write(&prepared.meta, &prepared.record).unwrap();
+    // A folder where the file goes can't be written, on any system.
+    let transcript = prepared.meta.join("transcripts").join("worker.jsonl");
+    std::fs::remove_file(&transcript).unwrap();
+    std::fs::create_dir(&transcript).unwrap();
+    let again = backend(&f, &[CLEAN]);
+
+    let err = go(&f, &options(&f, None), &again, &Gone)
+        .result
+        .unwrap_err();
+
+    let ran = again
+        .execs()
+        .iter()
+        .filter(|(_, spec)| spec.argv.iter().any(|a| a == "claude"))
+        .count();
+    assert_eq!(ran, 1, "the worker ran");
+    assert!(err.is::<std::io::Error>(), "{err:#}");
+    let saved = record::read(&prepared.meta.join("task.json")).unwrap();
+    let used = ModelUse {
+        model: None,
+        from: ModelFrom::AgentDefault,
+    };
+    assert_eq!(saved.models.and_then(|m| m.worker), Some(used));
+}
+
 #[test]
 fn rounds_says_how_many_rounds_the_task_now_has_and_a_new_stop_names_rounds_again() {
     let f = config();

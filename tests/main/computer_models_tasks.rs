@@ -14,7 +14,7 @@ use lathe::commands::{task_fix, task_resume, task_review, task_run};
 use lathe::github::fake::FakeGitHub;
 use lathe::github::{Issue, PrInfo};
 use lathe::task::gates::FakeHostRunner;
-use lathe::task::record::{self, ModelFrom, ModelUse, Record, TaskModels};
+use lathe::task::record::{self, ModelFrom, ModelUse, Record, SandboxRole, TaskModels};
 use sbxm::backend::{ExecOutput, FakeBackend, Location};
 
 use ModelFrom::{AgentDefault, ComputerJob, Flag, Repo};
@@ -313,7 +313,15 @@ fn a_fix_round_that_cannot_launch_records_no_model() {
 /// A run that fails or times out did use its model.
 #[test]
 fn a_fix_round_or_review_that_times_out_or_fails_records_its_model() {
-    for exit_code in [124, 1] {
+    let cases = [
+        (
+            124,
+            "timeout: sending signal TERM to command 'agent'\n",
+            "timed-out",
+        ),
+        (1, "no\n", "failed: "),
+    ];
+    for (exit_code, stderr, status) in cases {
         for (job, agent) in [("fix", "claude"), ("reviewer", "codex")] {
             let f = fixture_with(SANDBOX_AND_GATE);
             drop(crate::common::task_fixture::worked_task(
@@ -327,7 +335,7 @@ fn a_fix_round_or_review_that_times_out_or_fails_records_its_model() {
             let reviews = play_reviews(&f.env.base_dir(), "issue-41", vec![ONE.to_owned()]);
             let ended = ExecOutput {
                 stdout: String::new(),
-                stderr: "no".into(),
+                stderr: stderr.into(),
                 exit_code: Some(exit_code),
             };
             let backend = FakeBackend::with_secrets(&["anthropic", "openai"])
@@ -338,11 +346,14 @@ fn a_fix_round_or_review_that_times_out_or_fails_records_its_model() {
 
             let _ = run_review(&f, &backend, &review_options(&f));
 
-            let recorded = task(&f, "issue-41").models.unwrap();
-            let got = match job {
-                "fix" => recorded.fix,
-                _ => recorded.reviewer,
+            let record = task(&f, "issue-41");
+            let recorded = record.models.unwrap();
+            let (got, role) = match job {
+                "fix" => (recorded.fix, SandboxRole::Fix),
+                _ => (recorded.reviewer, SandboxRole::Reviewer),
             };
+            let run = record.runs.iter().rfind(|r| r.role == role).unwrap();
+            assert!(run.status.starts_with(status), "{job}: {}", run.status);
             assert_eq!(got, used("used-model", ComputerJob), "{job} {exit_code}");
         }
     }
