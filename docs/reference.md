@@ -100,8 +100,10 @@ with `lathe config init`; an empty one is valid, and an unknown key is an error.
 
 ## Time limits
 
-A task uses three limits, each enforced inside the sandbox: the worker's (each fix round too), the reviewer's and each
-gate command's. Each one is taken from the first of these that sets it (decision 1003):
+A task uses three limits: the worker's (each fix round too), the reviewer's and each gate command's. The sandbox
+enforces the worker's and the reviewer's. `[gates] timeout` applies to each command of both gate tiers: the sandbox
+enforces it for a sandbox gate, and this computer for a host gate, which runs outside any sandbox. Each limit is taken
+from the first of these that sets it (decision 1003):
 
 | Limit | 1. Flag | 2. The repo's `lathe.toml` | 3. lathe's `config.toml` | 4. Built-in |
 |---|---|---|---|---|
