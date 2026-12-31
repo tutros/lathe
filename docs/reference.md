@@ -112,7 +112,7 @@ gate command's. Each one is taken from the first of these that sets it (decision
 So a computer's own values apply to the tasks of every repo that leaves the limit unset, the loop's included; there is
 no per-repo section. In lathe's `config.toml` each limit is from `1m` to `12h`, both included; anything else is
 refused, naming the key and the file, and so is any other `lathe.toml` table or key put there. Flags and `lathe.toml`
-have no such range. Without a `config.toml` the computer sets nothing.
+have no such range. Which commands need the file at all is unchanged.
 
 `task.json` records the three limits and where each came from, in `limits`
 (`{"worker": {"seconds": 10800, "from": "computer"}, ...}`, with `from` one of `flag`, `repo`, `computer`,
