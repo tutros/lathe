@@ -1228,7 +1228,8 @@ fn a_worker_ttl_too_large_is_refused_before_anything() {
     assert!(message.contains("time_limit"), "{message}");
     // PR 322 review S-1: before the start, the config's fix_rounds is the budget to lower.
     assert!(
-        message.contains("lower those limits or [worker] fix_rounds in lathe.toml"),
+        message.contains("lower those limits (worker.time_limit in lathe.toml, ")
+            && message.contains("or [worker] fix_rounds in lathe.toml"),
         "{message}"
     );
     assert!(backend.creates().is_empty(), "{:?}", backend.log());

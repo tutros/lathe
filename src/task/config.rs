@@ -404,6 +404,46 @@ impl TaskConfig {
         }
     }
 
+    /// Where each limit came from, for a refusal that says to lower one:
+    /// `worker.time_limit in lathe.toml, ...`.
+    pub fn limit_places(&self) -> String {
+        [
+            self.worker_limit_place(),
+            self.reviewer_limit_place(),
+            self.place("gates.timeout", self.limit_sources.gates, ""),
+        ]
+        .join(", ")
+    }
+
+    fn worker_limit_place(&self) -> String {
+        self.place(
+            "worker.time_limit",
+            self.limit_sources.worker,
+            "--time-limit",
+        )
+    }
+
+    /// The reviewer's limit and where it came from.
+    pub fn reviewer_limit_place(&self) -> String {
+        self.place(
+            "reviewer.time_limit",
+            self.limit_sources.reviewer,
+            "--reviewer-time-limit",
+        )
+    }
+
+    /// `key` and the place its value came from; `flag` is the key's command-line flag.
+    fn place(&self, key: &str, from: LimitFrom, flag: &str) -> String {
+        match (from, &self.limit_sources.computer_file) {
+            (LimitFrom::Flag, _) => format!("{key} from {flag}"),
+            (LimitFrom::Repo, _) => format!("{key} in {FILE_NAME}"),
+            (LimitFrom::Computer, Some(file)) => format!("{key} in {}", file.display()),
+            // A computer's limit is only ever merged in with its file.
+            (LimitFrom::Computer, None) => format!("{key} in this computer's config.toml"),
+            (LimitFrom::BuiltIn, _) => format!("{key} at its built-in default"),
+        }
+    }
+
     /// Reads and validates `<repo_root>/lathe.toml`.
     pub fn load(repo_root: &Path) -> Result<Self> {
         refuse_old_file(repo_root)?;

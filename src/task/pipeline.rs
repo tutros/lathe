@@ -1552,7 +1552,7 @@ fn prepare_source_with(
             Some(lifetime::worker_ttl_or(
                 ctx.config,
                 ctx.config.fix_rounds,
-                lifetime::new_task_fix,
+                || lifetime::new_task_fix(ctx.config),
             )?)
         }
     };
@@ -5504,8 +5504,9 @@ fn check_rebuild_ttl(config: &TaskConfig, record: &Record, rounds: Option<u32>) 
     })?;
     lifetime::worker_ttl_or(config, budget, || {
         format!(
-            "resume task {} with a smaller --rounds, or lower the time limits in lathe.toml",
-            record.id
+            "resume task {} with a smaller --rounds, or lower the time limits ({})",
+            record.id,
+            config.limit_places()
         )
     })?;
     Ok(())
@@ -5516,9 +5517,10 @@ fn check_rebuild_ttl(config: &TaskConfig, record: &Record, rounds: Option<u32>) 
 fn rebuild_ttl(config: &TaskConfig, record: &Record) -> Result<Duration> {
     lifetime::worker_ttl_or(config, record.fix_rounds, || {
         format!(
-            "task {}'s {} fix rounds were fixed at its start, so lower the time limits in \
-             lathe.toml",
-            record.id, record.fix_rounds
+            "task {}'s {} fix rounds were fixed at its start, so lower the time limits ({})",
+            record.id,
+            record.fix_rounds,
+            config.limit_places()
         )
     })
 }
@@ -5768,7 +5770,7 @@ pub fn check_worker_inputs(
                 global.cloud_only(),
             )?;
             template::check_strict_cloud(profile_name, &profile, worker.harness, backend)?;
-            lifetime::worker_ttl_or(config, config.fix_rounds, lifetime::new_task_fix)?;
+            lifetime::worker_ttl_or(config, config.fix_rounds, || lifetime::new_task_fix(config))?;
             shape::overrides(&config.sandbox, &global.resources, location)?;
         }
     }

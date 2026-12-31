@@ -705,3 +705,44 @@ fn a_task_over_24_hours_starts_with_a_capped_cloud_sandbox_and_says_so() {
     assert_eq!(task.sandboxes[0].ttl_s, 24 * HOUR);
     assert_eq!(task.stage, Stage::Gating);
 }
+
+// The refusals of a TTL too large to add up name where each limit came from.
+
+#[test]
+fn a_ttl_refusal_names_the_place_each_limit_came_from() {
+    let huge = format!("{}s", u64::MAX);
+    let (_tmp, repo, dirs) = folders(
+        &format!("[reviewer]\ntime_limit = \"{huge}\"\n"),
+        Some("[worker]\ntime_limit = \"3h\"\n"),
+    );
+    let mut config = TaskConfig::load_on(&repo, &dirs).unwrap();
+    let computer = dirs.lathe.join("config.toml").display().to_string();
+
+    let new = lifetime::new_task_fix(&config);
+    let reviewer = format!("{:#}", lifetime::reviewer_ttl(&config).unwrap_err());
+
+    for said in [
+        format!("worker.time_limit in {computer}"),
+        "reviewer.time_limit in lathe.toml".to_owned(),
+        "gates.timeout at its built-in default".to_owned(),
+    ] {
+        assert!(new.contains(&said), "{said}: {new}");
+    }
+    assert!(new.contains("fix_rounds in lathe.toml"), "{new}");
+    assert!(
+        reviewer.contains("lower reviewer.time_limit in lathe.toml"),
+        "{reviewer}"
+    );
+
+    config
+        .set_time_limit_flags(Some("1h"), Some(&huge))
+        .unwrap();
+    let new = lifetime::new_task_fix(&config);
+    let reviewer = format!("{:#}", lifetime::reviewer_ttl(&config).unwrap_err());
+
+    assert!(new.contains("worker.time_limit from --time-limit"), "{new}");
+    assert!(
+        reviewer.contains("lower reviewer.time_limit from --reviewer-time-limit"),
+        "{reviewer}"
+    );
+}
