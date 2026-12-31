@@ -144,7 +144,7 @@ it:
 | judge | none | none | `[models.judge]` | `[models]` | the agent's own default |
 
 So a worker model named by a flag or by `lathe.toml` covers the fix rounds too, and `[models.fix]` applies only when
-neither names one. An entry reaches only its own agent: with `--worker-harness codex` the worker takes the computer's
+neither names one. A held task's merge of the base is no fix round and runs the worker's model. An entry reaches only its own agent: with `--worker-harness codex` the worker takes the computer's
 `codex` model, never its `claude` one (a model `lathe.toml` names is still the one used). A model for an agent no job
 uses has no effect. An empty name, an unknown agent or job, or a value of the wrong kind is refused, naming the key and
 the file.

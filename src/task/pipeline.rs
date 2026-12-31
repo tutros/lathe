@@ -5282,8 +5282,13 @@ fn fix_as(env: &TaskEnv, prepared: &mut Prepared, merge: bool) -> Result<()> {
             prepared.record.round.saturating_add(1)
         )
     });
-    prepared.record.models.get_or_insert_default().fix = Some(env.config.fix_model_use());
-    let model = env.config.fix_model().model;
+    // A merge of the base is no fix round: it runs the worker's model and records none.
+    let model = if merge {
+        worker.model.clone()
+    } else {
+        prepared.record.models.get_or_insert_default().fix = Some(env.config.fix_model_use());
+        env.config.fix_model().model
+    };
     let clone = prepared.sandbox_clone();
     let run = |resume: Option<String>| {
         headless::run(

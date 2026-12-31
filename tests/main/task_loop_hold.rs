@@ -540,6 +540,7 @@ mod pipeline_hold {
 mod release {
     use super::pipeline_hold::{CLEAN, config, reviews_run, saved};
     use super::*;
+    use crate::common::write_lathe_config;
     use common::task_fixture::{CLAUDE_DONE, CODEX_DONE, Fixture, is_bundle, is_headless, ok};
     use common::task_fixture::{play_reviews, worked_task};
     use lathe::task::gates::FakeHostRunner;
@@ -747,6 +748,40 @@ mod release {
         assert!(rec.holds[0].released.is_some());
         assert_eq!(rec.holds[0].conflict, Some(false));
         assert!(rec.fix_runs.is_empty(), "a merge is no fix round");
+    }
+
+    /// Issue 39, review M-1: the computer's model for fix rounds is not the merge's.
+    #[test]
+    fn task_loop_hold_the_merge_of_the_base_runs_the_workers_model_not_the_fix_rounds() {
+        let mut f = config();
+        write_lathe_config(
+            &f.env.config_dir(),
+            "[models.worker]\nclaude = \"worker-c\"\n[models.fix]\nclaude = \"fix-c\"\n",
+        );
+        f.config.merge_computer_config(f.env.dirs()).unwrap();
+        let merges = Arc::new(AtomicUsize::new(0));
+        let backend = backend(&f, Merge::Merges, merges.clone());
+        let mut prepared = held(&f, &backend);
+        move_main(&f, "b.txt", "the merged PR's file\n");
+
+        resume::resume(&env(&f, &backend, None), &mut prepared, None).unwrap();
+
+        assert_eq!(merges.load(Ordering::SeqCst), 1, "one merge round");
+        let models: Vec<String> = backend
+            .execs()
+            .iter()
+            .filter(|(sandbox, spec)| !sandbox.contains("-review-") && is_headless(spec))
+            .map(|(_, spec)| {
+                let at = spec.argv.iter().position(|a| a == "--model").unwrap();
+                spec.argv[at + 1].clone()
+            })
+            .collect();
+        assert_eq!(
+            models,
+            ["worker-c", "worker-c"],
+            "the worker, then the merge"
+        );
+        assert_eq!(saved(&f).models.unwrap().fix, None);
     }
 
     #[test]
