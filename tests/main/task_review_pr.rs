@@ -4,6 +4,7 @@
 //! comment. Nothing is posted unless the review is valid.
 
 use crate::common;
+use crate::common::write_lathe_config;
 
 use std::fs;
 
@@ -16,7 +17,7 @@ use lathe::github::fake::{FakeGitHub, GhCall};
 use lathe::github::{PrInfo, PrState};
 use lathe::task::gates::FakeHostRunner;
 use lathe::task::pipeline::{self, PrReview, Prepared};
-use lathe::task::record::{self, Stage, Status};
+use lathe::task::record::{self, ModelFrom, ModelUse, Stage, Status};
 use lathe::task::review;
 use sbxm::backend::{ExecOutput, FakeBackend};
 
@@ -448,6 +449,54 @@ fn failing_gates_stop_the_review_nothing_is_posted_and_everything_is_removed() {
             .unwrap()
             .contains("cargo test")
     );
+}
+
+/// Issue 39, review M-2: `models` names a reviewer's model only once that reviewer runs.
+#[test]
+fn a_review_stopped_by_its_gates_records_no_reviewer_model() {
+    let mut f = config("");
+    let github = github();
+    let use_model = |f: &mut Fixture, model: &str| {
+        write_lathe_config(
+            &f.env.config_dir(),
+            &format!("[models.reviewer]\ncodex = \"{model}\"\n"),
+        );
+        f.config.merge_computer_config(f.env.dirs()).unwrap();
+    };
+    let red = || {
+        FakeBackend::with_secrets(&["anthropic", "openai"]).with_exec_output_matching(
+            "cargo test",
+            ExecOutput {
+                stdout: String::new(),
+                stderr: "red\n".into(),
+                exit_code: Some(101),
+            },
+        )
+    };
+    let reviewer_model = |f: &Fixture| saved(f).models.and_then(|m| m.reviewer);
+    use_model(&mut f, "reviewer-x");
+    let green = backend(&f, &[CLEAN]);
+    let mut prepared = prepared(&f, &green, &github);
+    let host = FakeHostRunner::default();
+
+    let first = red();
+    review_it(&f, &first, &github, &host, &mut prepared).unwrap();
+    assert_eq!(count(&first, "codex"), 0, "the reviewer never ran");
+    assert_eq!(reviewer_model(&f), None);
+
+    review_it(&f, &green, &github, &host, &mut prepared).unwrap();
+    let ran = Some(ModelUse {
+        model: Some("reviewer-x".into()),
+        from: ModelFrom::ComputerJob,
+    });
+    assert_eq!(reviewer_model(&f), ran);
+
+    add_pr_head(&f, 7);
+    use_model(&mut f, "reviewer-y");
+    let later = red();
+    review_it(&f, &later, &github, &host, &mut prepared).unwrap();
+    assert_eq!(count(&later, "codex"), 0, "the reviewer never ran");
+    assert_eq!(reviewer_model(&f), ran);
 }
 
 #[test]

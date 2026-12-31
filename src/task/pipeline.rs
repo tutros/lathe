@@ -6053,14 +6053,9 @@ fn open_review_workspace(
     // The record goes first: the create takes minutes, and a kill during it must leave the name
     // that `task rm` needs to find the sandbox.
     prepared.record.reviewer = Some(reviewer_agent(env, sandbox, slashes(clone), &plan));
-    record_reviewer_model(env, &mut prepared.record);
     record::write(&prepared.meta, &prepared.record)?;
     plan.create(env.backend, sandbox, reviewer.harness, clone, &log)?;
     Ok(warnings)
-}
-
-fn record_reviewer_model(env: &TaskEnv, record: &mut Record) {
-    record.models.get_or_insert_default().reviewer = Some(env.config.reviewer_model_use());
 }
 
 /// The reviewer's record entry. Its sandbox is rebuilt from the current config every round and is
@@ -6191,7 +6186,6 @@ fn open_cloud_review(
     // The record goes first, as for a local reviewer; the clone's path is known once the sandbox
     // answers `printenv HOME`.
     prepared.record.reviewer = Some(reviewer_agent(env, sandbox, String::new(), &plan));
-    record_reviewer_model(env, &mut prepared.record);
     record::write(&prepared.meta, &prepared.record)?;
     create_cloud_sandbox(env, prepared, &plan, sandbox, SandboxRole::Reviewer, ttl)?;
 
@@ -6481,6 +6475,9 @@ fn run_review_agent(
         Some(tip) => Some((review_scope_base(prepared, &repo_git)?, tip)),
         None => None,
     };
+    // Only now that the reviewer runs: gates or a refusal above leave the last review's model.
+    prepared.record.models.get_or_insert_default().reviewer = Some(env.config.reviewer_model_use());
+    record::write(&prepared.meta, &prepared.record)?;
     let started = Instant::now();
     let workdir = reviewer_clone(prepared, clone);
     let result = headless::run(
