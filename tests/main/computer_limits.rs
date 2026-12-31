@@ -119,6 +119,18 @@ fn a_section_that_is_not_a_table_is_refused_naming_it_and_the_file() {
     }
 }
 
+/// A number past `i64` fails a parse of the whole file into a table, but not one that reads only
+/// an array's first element into a section's field.
+#[test]
+fn an_array_with_a_number_too_large_is_refused_quoting_it() {
+    for (table, _) in KEYS {
+        let line = format!("{table} = [\"40m\", 9223372036854775808]");
+        let err = refusal(&format!("{line}\n"));
+        assert!(err.contains(&line), "{table}: {err}");
+        assert!(err.contains("config.toml"), "{table}: {err}");
+    }
+}
+
 #[test]
 fn a_table_written_dotted_or_inline_is_read() {
     for (table, key) in KEYS {

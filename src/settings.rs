@@ -202,11 +202,11 @@ const REPO_KEYS: [(&str, &[&str]); 3] = [
 
 /// The checks of the file's tables that the parse which follows can't make: a limit's section is
 /// a table (serde would read an array into its fields by position and drop the rest), and no
-/// setting of a repo's `lathe.toml` is here. A text that isn't TOML is left to that parse.
+/// setting of a repo's `lathe.toml` is here. A text these checks can't read is refused here, so
+/// none reaches that parse unchecked.
 fn check_tables(text: &str, path: &Path) -> Result<()> {
-    let Ok(file) = toml::from_str::<toml::Table>(text) else {
-        return Ok(());
-    };
+    let file: toml::Table =
+        toml::from_str(text).with_context(|| format!("invalid config {}", path.display()))?;
     for (table, key) in LIMIT_TABLES {
         if file.get(table).is_some_and(|value| !value.is_table()) {
             bail!(
