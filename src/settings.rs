@@ -309,9 +309,8 @@ impl Models {
         };
         if model.trim().is_empty() {
             bail!(
-                "{key} in {} is empty; name a model, or delete the line for {}'s default",
+                "{key} in {} is empty; name a model or delete the line to use the next applicable default",
                 path.display(),
-                harness.as_str()
             );
         }
         self.0.push((job, harness, model.to_owned()));

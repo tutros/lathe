@@ -843,8 +843,7 @@ impl Validator<'_> {
     ) -> Result<Role> {
         if model.as_deref().is_some_and(|m| m.trim().is_empty()) {
             return Err(self.err(format!(
-                "{table}.model is empty; name a model or remove the key for {}'s default",
-                harness.as_str()
+                "{table}.model is empty; name a model or remove the key to use the next applicable default",
             )));
         }
         Ok(Role {

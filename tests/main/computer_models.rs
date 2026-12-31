@@ -65,6 +65,22 @@ fn an_empty_model_name_is_refused_naming_the_key() {
     }
 }
 
+/// Review S-1: what applies without the line is whatever comes next in the order, not always the
+/// agent's default.
+#[test]
+fn an_empty_models_hint_names_no_particular_fallback() {
+    let computer = "[models.worker]\nclaude = \"worker-c\"\n[models.fix]\nclaude = \"\"\n";
+    let err = refusal(computer);
+    let hint = "delete the line to use the next applicable default";
+    assert!(err.contains(hint), "{err}");
+
+    let tmp = TempDir::new().unwrap();
+    std::fs::write(tmp.path().join(FILE_NAME), "[worker]\nmodel = \"\"\n").unwrap();
+    let err = format!("{:#}", TaskConfig::load(tmp.path()).unwrap_err());
+    let hint = "remove the key to use the next applicable default";
+    assert!(err.contains(hint), "{err}");
+}
+
 #[test]
 fn an_unknown_agent_or_job_is_refused_naming_it() {
     for (config, key) in [

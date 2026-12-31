@@ -260,6 +260,23 @@ fn with_no_computer_model_a_task_runs_as_before() {
 }
 
 #[test]
+fn an_empty_model_flags_hint_names_no_particular_fallback() {
+    let f = fixture_with(SANDBOX_AND_GATE);
+    let backend = local(&f, "issue-41", &[CLEAN]);
+    let opts = task_review::Options {
+        reviewer_model: Some(String::new()),
+        ..review_options(&f)
+    };
+
+    let ran = run_review(&f, &backend, &opts);
+
+    let err = format!("{:#}", ran.unwrap_err());
+    let hint = "omit the flag to use the next applicable default";
+    assert!(err.contains(hint), "{err}");
+    assert!(backend.log().is_empty(), "{:?}", backend.log());
+}
+
+#[test]
 fn a_reviewers_flag_wins_over_the_computer() {
     let f = fixture_with(SANDBOX_AND_GATE);
     write_lathe_config(&f.env.config_dir(), COMPUTER);
@@ -343,8 +360,8 @@ fn an_older_record_counts_a_named_worker_model_as_a_flags_or_the_repos() {
     }
 }
 
-fn review_issue(f: &Fixture, backend: &FakeBackend) {
-    let opts = task_review::Options {
+fn review_options(f: &Fixture) -> task_review::Options {
+    task_review::Options {
         repo_root: f.env.tmp.path().join("target-repo"),
         target: task_review::Target::Issue(41),
         repo: Some("o/r".into()),
@@ -360,10 +377,17 @@ fn review_issue(f: &Fixture, backend: &FakeBackend) {
         disk: Default::default(),
         location: None,
         identity: Some(identity()),
-    };
+    }
+}
+
+fn run_review(
+    f: &Fixture,
+    backend: &FakeBackend,
+    opts: &task_review::Options,
+) -> anyhow::Result<()> {
     task_review::run(
         f.env.dirs(),
-        &opts,
+        opts,
         backend,
         &github(),
         &Probe,
@@ -371,7 +395,6 @@ fn review_issue(f: &Fixture, backend: &FakeBackend) {
         &mut Vec::new(),
         &mut Vec::new(),
     )
-    .unwrap();
 }
 
 #[test]
@@ -382,7 +405,7 @@ fn a_review_run_by_hand_uses_the_computers_models_in_it_and_in_its_fix_round() {
     write_lathe_config(&f.env.config_dir(), COMPUTER);
     let before = runs(&backend, false).len();
 
-    review_issue(&f, &backend);
+    run_review(&f, &backend, &review_options(&f)).unwrap();
 
     assert_eq!(runs(&backend, false)[before..], ["fix-c"]);
     assert_eq!(runs(&backend, true)[0], "reviewer-x");
