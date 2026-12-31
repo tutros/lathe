@@ -8,11 +8,13 @@ use std::ffi::OsStr;
 use std::io::Write as _;
 use std::ops::Deref;
 use std::path::{Path, PathBuf};
+use std::time::Duration;
 
 use anyhow::{Context, Result, bail};
 use serde::Deserialize;
 
 use crate::config;
+use crate::run::config::parse_duration;
 use crate::slot::Provider;
 
 /// The variable naming lathe's config folder.
@@ -140,6 +142,91 @@ impl Default for Notify {
     }
 }
 
+/// The range of a limit set in lathe's `config.toml` (issue 30), both ends included.
+const LIMIT_RANGE: std::ops::RangeInclusive<Duration> =
+    Duration::from_secs(60)..=Duration::from_secs(12 * 3600);
+
+/// This computer's default time limits (issue 30): each applies to the tasks of a repo whose
+/// `lathe.toml` doesn't set its own.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct Limits {
+    /// `[worker] time_limit`.
+    pub worker: Option<Duration>,
+    /// `[reviewer] time_limit`.
+    pub reviewer: Option<Duration>,
+    /// `[gates] timeout`, per gate command.
+    pub gates: Option<Duration>,
+}
+
+/// `[worker]` and `[reviewer]` as written; [`Settings::load`] parses them into [`Limits`].
+#[derive(Debug, Clone, Default, Deserialize)]
+#[serde(deny_unknown_fields, default)]
+struct RoleTable {
+    time_limit: Option<String>,
+}
+
+#[derive(Debug, Clone, Default, Deserialize)]
+#[serde(deny_unknown_fields, default)]
+struct GatesTable {
+    timeout: Option<String>,
+}
+
+/// The tables of `lathe.toml` this file has none of.
+const REPO_TABLES: [&str; 7] = [
+    "sandbox", "prompts", "finish", "fix", "risk", "warm", "loop",
+];
+
+/// The keys of `lathe.toml`'s tables that this file shares which stay the repo's.
+const REPO_KEYS: [(&str, &[&str]); 3] = [
+    ("worker", &["harness", "model", "fix_rounds"]),
+    ("reviewer", &["harness", "model"]),
+    ("gates", &["sandbox", "host"]),
+];
+
+/// Refuses a setting of a repo's `lathe.toml` put in this file, saying where it belongs. A text
+/// that isn't TOML is left to the parse that follows.
+fn refuse_repo_settings(text: &str, path: &Path) -> Result<()> {
+    let Ok(file) = toml::from_str::<toml::Table>(text) else {
+        return Ok(());
+    };
+    let table = REPO_TABLES
+        .into_iter()
+        .find(|table| file.contains_key(*table))
+        .map(|table| format!("[{table}]"));
+    let key = || {
+        REPO_KEYS.into_iter().find_map(|(table, keys)| {
+            let set = file.get(table)?.as_table()?;
+            let key = keys.iter().find(|key| set.contains_key(**key))?;
+            Some(format!("{table}.{key}"))
+        })
+    };
+    match table.or_else(key) {
+        Some(setting) => bail!(
+            "{setting} in {} is a repo setting; put it in the repo's lathe.toml and remove it from \
+             this file",
+            path.display()
+        ),
+        None => Ok(()),
+    }
+}
+
+/// The limit `key` of the file at `path`, within [`LIMIT_RANGE`].
+fn limit(key: &str, text: Option<&str>, path: &Path) -> Result<Option<Duration>> {
+    let Some(text) = text else {
+        return Ok(None);
+    };
+    let limit = parse_duration(key, text)
+        .map_err(|problem| anyhow::anyhow!("invalid config {}: {problem}", path.display()))?;
+    if !LIMIT_RANGE.contains(&limit) {
+        bail!(
+            "{key} \"{text}\" in {} is outside 1m to 12h; set a limit in that range, or delete \
+             the line",
+            path.display()
+        );
+    }
+    Ok(Some(limit))
+}
+
 /// Lathe's `config.toml`. Every key is optional; unknown keys are errors.
 #[derive(Debug, Clone, Default, Deserialize)]
 #[serde(deny_unknown_fields, default)]
@@ -155,6 +242,12 @@ pub struct Settings {
     /// How many reviews per provider may run on this machine at once (issue 757).
     pub review_slots: ReviewSlots,
     pub notify: Notify,
+    worker: RoleTable,
+    reviewer: RoleTable,
+    gates: GatesTable,
+    /// The limits of `[worker]`, `[reviewer]` and `[gates]`, parsed and checked.
+    #[serde(skip)]
+    pub limits: Limits,
     /// The file this was loaded from, for messages that name it.
     #[serde(skip)]
     pub path: PathBuf,
@@ -171,6 +264,7 @@ impl Settings {
         }
         let text = std::fs::read_to_string(&path)
             .with_context(|| format!("cannot read {}", path.display()))?;
+        refuse_repo_settings(&text, &path)?;
         let mut settings: Self =
             toml::from_str(&text).with_context(|| format!("invalid config {}", path.display()))?;
         if settings.cloud_slots == Some(0) {
@@ -195,6 +289,19 @@ impl Settings {
                 );
             }
         }
+        settings.limits = Limits {
+            worker: limit(
+                "worker.time_limit",
+                settings.worker.time_limit.as_deref(),
+                &path,
+            )?,
+            reviewer: limit(
+                "reviewer.time_limit",
+                settings.reviewer.time_limit.as_deref(),
+                &path,
+            )?,
+            gates: limit("gates.timeout", settings.gates.timeout.as_deref(), &path)?,
+        };
         settings.path = path;
         Ok(settings)
     }
@@ -222,6 +329,18 @@ const STARTER: &str = r#"# lathe's settings. Every key is optional; sbxm's own s
 # The loop's toasts; true is the default.
 #[notify]
 #toasts = true
+
+# Default time limits for this computer's tasks, each from 1m to 12h. A command-line flag and then
+# the repo's lathe.toml win over them; unset, the built-in default shown applies.
+#[worker]
+#time_limit = "2h"
+
+#[reviewer]
+#time_limit = "45m"
+
+# The limit of each gate command.
+#[gates]
+#timeout = "20m"
 "#;
 
 /// Writes the starter file in `dir`, creating the folder, and returns its path. Never overwrites.
