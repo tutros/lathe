@@ -510,6 +510,18 @@ const STARTER: &str = r#"# lathe's settings. Every key is optional; sbxm's own s
 # The limit of each gate command.
 #[gates]
 #timeout = "20m"
+
+# Default models for this computer's tasks. A command-line flag and then the repo's lathe.toml win
+# over them; unset, each agent runs its own default. [models] names one per agent: claude, codex or
+# antigravity.
+#[models]
+#claude = "model-x"
+#codex = "model-y"
+
+# One per agent for a single job, which wins over [models]: worker, fix (the worker's fix rounds),
+# reviewer or judge (task ready-check --judge).
+#[models.reviewer]
+#claude = "model-z"
 "#;
 
 /// Writes the starter file in `dir`, creating the folder, and returns its path. Never overwrites.
