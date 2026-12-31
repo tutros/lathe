@@ -128,7 +128,7 @@ fn run_unrecorded(
         Target::Pr(_) => None,
     };
     let mut config = config::load_for_task(&opts.repo_root, config_dir, named.as_deref())?;
-    config.merge_computer_limits(config_dir)?;
+    config.merge_computer_config(config_dir)?;
     let global = GlobalConfig::load(config_dir)?;
     let base_dir = global.base_dir.clone();
     let id = match &opts.target {

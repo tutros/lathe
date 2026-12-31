@@ -439,6 +439,14 @@ pub enum ModelFrom {
     AgentDefault,
 }
 
+/// The model one job of a task uses.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ModelUse {
+    /// `None` when none was named and the agent has no default lathe knows.
+    pub model: Option<String>,
+    pub from: ModelFrom,
+}
+
 /// One time limit a task uses.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Limit {

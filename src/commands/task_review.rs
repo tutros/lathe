@@ -157,7 +157,7 @@ fn run_unrecorded(
             .or_else(|| record::spec_id(path).ok().map(|(id, _)| id)),
     };
     let mut config = config::load_for_task(&opts.repo_root, config_dir, named.as_deref())?;
-    config.merge_computer_limits(config_dir)?;
+    config.merge_computer_config(config_dir)?;
     // Refused before anything else on a cloud-only PC, whatever is under review.
     if opts.location == Some(Location::Local) {
         GlobalConfig::load(config_dir)?.require_local()?;
@@ -175,7 +175,7 @@ fn run_unrecorded(
     }
     if let Some(model) = &opts.reviewer_model {
         check_model_flag("--reviewer-model", model).map_err(|e| anyhow!(e))?;
-        config.reviewer.model = Some(model.clone());
+        config.set_reviewer_model_flag(model);
     }
     config.set_time_limit_flags(
         opts.time_limit.as_deref(),
