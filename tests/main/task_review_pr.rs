@@ -563,6 +563,43 @@ fn a_reviewers_model_is_saved_when_its_transcript_cannot_be() {
     assert_eq!(saved(&f).models.and_then(|m| m.reviewer), Some(used));
 }
 
+/// Issue 39, review M-6: the cleanup removes the reviewer's clone, the only other copy of what
+/// it found, so the review is saved before a record that can't be.
+#[test]
+fn a_completed_review_is_kept_and_not_posted_when_the_record_cannot_be_saved() {
+    let f = config("");
+    let github = github();
+    let tmp = meta(&f).join("task.json.tmp");
+    let reviews = play_reviews(&f.env.base_dir(), "pr-7", vec![CLEAN.to_owned()]);
+    let backend = FakeBackend::with_secrets(&["anthropic", "openai"])
+        .with_exec_output_matching("codex", ok(CODEX_DONE))
+        .with_exec_hook(move |sandbox, spec| {
+            reviews(sandbox, spec);
+            if spec.argv[0] == "timeout" && spec.argv.iter().any(|a| a == "codex") {
+                fs::create_dir(&tmp).unwrap();
+            }
+        });
+    let mut prepared = prepared(&f, &backend, &github);
+    let host = FakeHostRunner::default();
+
+    let err = review_it(&f, &backend, &github, &host, &mut prepared).unwrap_err();
+
+    let err = format!("{err:#}");
+    assert!(err.contains("task.json.tmp"), "{err}");
+    let review = fs::read_to_string(meta(&f).join("review-1.md")).unwrap();
+    assert!(review.contains("Nothing found."), "{review}");
+    assert!(meta(&f).join("transcripts/review-1.jsonl").is_file());
+    assert!(!prepared.workspace.with_file_name("pr-7-review").exists());
+    assert!(
+        !github
+            .calls()
+            .iter()
+            .any(|c| matches!(c, GhCall::PrComment(..) | GhCall::CommitStatus(..))),
+        "{:?}",
+        github.calls()
+    );
+}
+
 #[test]
 fn host_gates_run_on_a_clean_checkout_of_the_prs_head_and_only_after_the_sandbox_tier() {
     let f = config("\"cargo build\"");

@@ -3602,8 +3602,8 @@ fn usage_json(usage: &headless::Usage) -> serde_json::Value {
 /// 39). Only here, once the harness returned a result, so a run that never launched changes
 /// nothing there. `None` for a run that is none of its jobs.
 ///
-/// Saves `task.json`: a caller records its run before anything else that can fail, so no error
-/// after it loses the entry.
+/// In memory only: a save that failed here would discard the run's output. Its caller saves
+/// `task.json` once that is collected, and on an error on the way too.
 fn record_run(
     prepared: &mut Prepared,
     role: SandboxRole,
@@ -3611,7 +3611,7 @@ fn record_run(
     result: &headless::HeadlessResult,
     started: Instant,
     used: Option<record::ModelUse>,
-) -> Result<()> {
+) {
     if let Some(used) = used {
         let models = prepared.record.models.get_or_insert_default();
         let job = match role {
@@ -3629,7 +3629,19 @@ fn record_run(
         usage: usage_json(&result.usage),
         duration_s: started.elapsed().as_secs(),
     });
-    record::write(&prepared.meta, &prepared.record)
+}
+
+/// Saves a worker's or fix round's `transcript` as `name`; when it can't be, saves the record
+/// that has the run before returning why.
+fn save_transcript(prepared: &Prepared, name: &str, transcript: &str) -> Result<()> {
+    let folder = prepared.meta.join("transcripts");
+    let saved = fs::create_dir_all(&folder).and_then(|()| fs::write(folder.join(name), transcript));
+    let Err(e) = saved else { return Ok(()) };
+    let e = anyhow::Error::from(e);
+    Err(match record::write(&prepared.meta, &prepared.record) {
+        Ok(()) => e,
+        Err(unsaved) => e.context(format!("{unsaved:#}")),
+    })
 }
 
 fn run_label(status: &RunStatus) -> String {
@@ -3753,11 +3765,9 @@ pub(super) fn work(env: &TaskEnv, prepared: &mut Prepared) -> Result<Worked> {
     };
     // A new task has the worker's model from its preparation; an older record gets it here.
     let used = Some(env.config.worker_model_use());
-    record_run(prepared, SandboxRole::Worker, 0, &result, started, used)?;
+    record_run(prepared, SandboxRole::Worker, 0, &result, started, used);
 
-    let transcripts = prepared.meta.join("transcripts");
-    fs::create_dir_all(&transcripts)?;
-    fs::write(transcripts.join("worker.jsonl"), &result.transcript)?;
+    save_transcript(prepared, "worker.jsonl", &result.transcript)?;
     // While the sandbox is still there: it may be released or removed before a fix round.
     session::keep(env, prepared, &sandbox, result.session_id.as_deref())?;
     if let Some(agent) = prepared.record.worker.as_mut() {
@@ -5350,13 +5360,13 @@ fn fix_as(env: &TaskEnv, prepared: &mut Prepared, merge: bool) -> Result<()> {
             result,
             started,
             used.clone(),
-        )?;
+        );
         started = Instant::now();
         ran = run(None);
         resumed = false;
     }
     if let Ok(result) = &ran {
-        record_run(prepared, SandboxRole::Fix, round, result, started, used)?;
+        record_run(prepared, SandboxRole::Fix, round, result, started, used);
         // Issue 430: `task finish` says on the issue how each fix round ran. A round run again
         // by `task resume` replaces its entry. A merge of the base is no fix round.
         if !merge {
@@ -5375,9 +5385,7 @@ fn fix_as(env: &TaskEnv, prepared: &mut Prepared, merge: bool) -> Result<()> {
             return Err(e.context(format!("cannot run the fix round in {sandbox}")));
         }
     };
-    let transcripts = prepared.meta.join("transcripts");
-    fs::create_dir_all(&transcripts)?;
-    fs::write(transcripts.join("fix.jsonl"), &result.transcript)?;
+    save_transcript(prepared, "fix.jsonl", &result.transcript)?;
     session::keep(env, prepared, &sandbox, result.session_id.as_deref())?;
     let mut status = result.status;
     prepared.record.finish(match &status {
@@ -6532,7 +6540,7 @@ fn run_review_agent(
         &result,
         started,
         used,
-    )?;
+    );
 
     let transcripts = prepared.meta.join("transcripts");
     fs::create_dir_all(&transcripts)?;

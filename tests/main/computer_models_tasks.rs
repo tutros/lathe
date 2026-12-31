@@ -1,6 +1,7 @@
 //! Issue 39: the models a task's commands run their agents with, and what `task.json` records.
 
 use std::cell::RefCell;
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 use crate::common::cloud_task::{cloud_backend_for, identity};
 use crate::common::task_fixture::{
@@ -114,6 +115,16 @@ struct Flags {
 }
 
 fn run_issue(f: &Fixture, backend: &FakeBackend, location: Option<Location>, flags: Flags) {
+    try_run_issue(f, backend, location, flags, &mut Vec::new()).unwrap();
+}
+
+fn try_run_issue(
+    f: &Fixture,
+    backend: &FakeBackend,
+    location: Option<Location>,
+    flags: Flags,
+    out: &mut Vec<u8>,
+) -> anyhow::Result<()> {
     let opts = task_run::Options {
         repo_root: f.env.tmp.path().join("target-repo"),
         issue: 41,
@@ -139,10 +150,9 @@ fn run_issue(f: &Fixture, backend: &FakeBackend, location: Option<Location>, fla
         &github(),
         &Probe,
         &FakeHostRunner::default(),
-        &mut Vec::new(),
+        out,
         &mut Vec::new(),
     )
-    .unwrap();
 }
 
 fn resume(f: &Fixture, backend: &FakeBackend) {
@@ -669,4 +679,108 @@ fn a_spec_run_uses_the_computers_models() {
     let recorded = task(&f, &id).models.unwrap();
     assert_eq!(recorded.worker, used("worker-c", ComputerJob));
     assert_eq!(recorded.reviewer, used("reviewer-x", ComputerJob));
+}
+
+// ---- Review M-6: a run's output is kept when `task.json` can't be saved ----
+
+/// [`local`], where the `nth` run of an agent (a reviewer's, or else the worker's sandbox's)
+/// makes `task.json.tmp` a folder, so no later save of the record can work, on any system.
+fn blocking_the_record(f: &Fixture, id: &str, reviewer: bool, nth: usize) -> FakeBackend {
+    let tmp = record::task_dir(&f.env.base_dir(), id).join("task.json.tmp");
+    let worker = play_tasks(
+        &f.env.base_dir(),
+        "main",
+        Play {
+            commits: vec!["a.txt".into()],
+            result_md: Some(b"done\n".to_vec()),
+            bundle_bytes: None,
+        },
+    );
+    let reviews = play_reviews(
+        &f.env.base_dir(),
+        id,
+        vec![ONE.to_owned(), CLEAN.to_owned()],
+    );
+    let seen = AtomicUsize::new(0);
+    FakeBackend::with_secrets(&["anthropic", "openai"])
+        .with_exec_output_matching("claude", ok(CLAUDE_DONE))
+        .with_exec_output_matching("codex", ok(CODEX_DONE))
+        .with_exec_hook(move |sandbox, spec| {
+            worker(sandbox, spec);
+            reviews(sandbox, spec);
+            if spec.argv[0] == "timeout"
+                && sandbox.contains("-review-") == reviewer
+                && spec.argv.iter().any(|a| a == "claude" || a == "codex")
+                && seen.fetch_add(1, Ordering::SeqCst) == nth
+            {
+                std::fs::create_dir(&tmp).unwrap();
+            }
+        })
+}
+
+#[test]
+fn a_runs_output_is_kept_when_only_the_record_cannot_be_saved() {
+    // (a reviewer's run, which of them, the files it must leave)
+    let cases: [(bool, usize, &[&str]); 3] = [
+        (false, 0, &["transcripts/worker.jsonl"]),
+        (false, 1, &["transcripts/fix.jsonl"]),
+        (true, 0, &["transcripts/review-1.jsonl", "review-1.md"]),
+    ];
+    for (reviewer, nth, files) in cases {
+        let f = fixture_with(SANDBOX_AND_GATE);
+        let backend = blocking_the_record(&f, "issue-41", reviewer, nth);
+
+        let mut out = Vec::new();
+        let ran = try_run_issue(&f, &backend, None, Flags::default(), &mut out);
+
+        // A failure is returned, or printed as the task's own line.
+        let out = String::from_utf8(out).unwrap();
+        let err = format!("{out}{:#}", ran.unwrap_err());
+        assert!(err.contains("task.json.tmp"), "{files:?}: {err}");
+        let meta = record::task_dir(&f.env.base_dir(), "issue-41");
+        for file in files {
+            assert!(meta.join(file).is_file(), "{file}: {err}");
+        }
+    }
+}
+
+/// The fix round's half of review M-5 (the worker's is in `task_resume_cmd`).
+#[test]
+fn a_fix_rounds_model_is_saved_when_its_transcript_cannot_be() {
+    let f = fixture_with(SANDBOX_AND_GATE);
+    write_lathe_config(&f.env.config_dir(), COMPUTER);
+    let meta = record::task_dir(&f.env.base_dir(), "issue-41");
+    drop(crate::common::task_fixture::worked_task(
+        &f,
+        &local(&f, "issue-41", &[ONE]),
+    ));
+    // A folder where the file goes can't be written, on any system.
+    std::fs::create_dir_all(meta.join("transcripts").join("fix.jsonl")).unwrap();
+    let backend = local(&f, "issue-41", &[ONE, CLEAN]);
+
+    let err = run_review(&f, &backend, &review_options(&f)).unwrap_err();
+
+    assert!(err.is::<std::io::Error>(), "{err:#}");
+    let record = task(&f, "issue-41");
+    assert_eq!(record.models.unwrap().fix, used("fix-c", ComputerJob));
+    assert!(record.runs.iter().any(|r| r.role == SandboxRole::Fix));
+}
+
+/// Neither can be saved: both are reported.
+#[test]
+fn a_transcript_and_a_record_that_cannot_be_saved_are_both_reported() {
+    let f = fixture_with(SANDBOX_AND_GATE);
+    let meta = record::task_dir(&f.env.base_dir(), "issue-41");
+    drop(crate::common::task_fixture::worked_task(
+        &f,
+        &local(&f, "issue-41", &[ONE]),
+    ));
+    let transcript = meta.join("transcripts").join("fix.jsonl");
+    std::fs::create_dir_all(&transcript).unwrap();
+    let backend = blocking_the_record(&f, "issue-41", false, 0);
+
+    let err = run_review(&f, &backend, &review_options(&f)).unwrap_err();
+
+    assert!(err.is::<std::io::Error>(), "{err:#}");
+    assert!(format!("{err:#}").contains("task.json.tmp"), "{err:#}");
 }
