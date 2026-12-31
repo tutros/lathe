@@ -423,6 +423,22 @@ pub enum LimitFrom {
     BuiltIn,
 }
 
+/// Where one of a task's models came from (issue 39), strongest first.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum ModelFrom {
+    /// `--worker-model` or `--reviewer-model`.
+    Flag,
+    /// The repo's `lathe.toml`.
+    Repo,
+    /// This computer's `config.toml` of lathe: the model for the job.
+    ComputerJob,
+    /// This computer's `config.toml` of lathe: the model for the agent.
+    ComputerAgent,
+    /// None was named, so the agent runs its own default.
+    AgentDefault,
+}
+
 /// One time limit a task uses.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Limit {
