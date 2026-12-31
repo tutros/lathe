@@ -499,6 +499,42 @@ fn a_review_stopped_by_its_gates_records_no_reviewer_model() {
     assert_eq!(reviewer_model(&f), ran);
 }
 
+/// Issue 39, review M-4: a reviewer that could not be launched used no model.
+#[test]
+fn a_reviewer_that_cannot_launch_records_no_model() {
+    let mut f = config("");
+    let github = github();
+    let use_model = |f: &mut Fixture, model: &str| {
+        write_lathe_config(
+            &f.env.config_dir(),
+            &format!("[models.reviewer]\ncodex = \"{model}\"\n"),
+        );
+        f.config.merge_computer_config(f.env.dirs()).unwrap();
+    };
+    let reviewer_model = |f: &Fixture| saved(f).models.and_then(|m| m.reviewer);
+    let host = FakeHostRunner::default();
+    use_model(&mut f, "first-model");
+    let green = backend(&f, &[CLEAN]);
+    let mut prepared = prepared(&f, &green, &github);
+
+    let failing = backend(&f, &[CLEAN]).with_failing_exec_matching("first-model");
+    review_it(&f, &failing, &github, &host, &mut prepared).unwrap_err();
+    assert_eq!(reviewer_model(&f), None);
+
+    review_it_forced(&f, &green, &github, &host, &mut prepared, true).unwrap();
+    let ran = Some(ModelUse {
+        model: Some("first-model".into()),
+        from: ModelFrom::ComputerJob,
+    });
+    assert_eq!(reviewer_model(&f), ran);
+
+    add_pr_head(&f, 7);
+    use_model(&mut f, "second-model");
+    let failing = backend(&f, &[CLEAN]).with_failing_exec_matching("second-model");
+    review_it(&f, &failing, &github, &host, &mut prepared).unwrap_err();
+    assert_eq!(reviewer_model(&f), ran);
+}
+
 #[test]
 fn host_gates_run_on_a_clean_checkout_of_the_prs_head_and_only_after_the_sandbox_tier() {
     let f = config("\"cargo build\"");

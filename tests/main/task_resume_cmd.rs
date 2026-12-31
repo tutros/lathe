@@ -168,6 +168,25 @@ fn a_worker_run_again_records_its_model_in_an_older_record() {
     }
 }
 
+/// Review M-4: a worker that could not be launched used no model.
+#[test]
+fn a_worker_that_cannot_launch_adds_no_model_to_an_older_record() {
+    let f = config();
+    let mut prepared = worked_task(&f, &backend(&f, &[CLEAN]));
+    prepared.record.stage = Stage::Working;
+    prepared.record.status = Status::Failed;
+    prepared.record.models = None;
+    record::write(&prepared.meta, &prepared.record).unwrap();
+    let failing = backend(&f, &[CLEAN]).with_failing_exec_matching("claude");
+
+    go(&f, &options(&f, None), &failing, &Gone)
+        .result
+        .unwrap_err();
+
+    let saved = record::read(&prepared.meta.join("task.json")).unwrap();
+    assert_eq!(saved.models.and_then(|m| m.worker), None);
+}
+
 #[test]
 fn rounds_says_how_many_rounds_the_task_now_has_and_a_new_stop_names_rounds_again() {
     let f = config();

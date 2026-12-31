@@ -3597,13 +3597,27 @@ fn usage_json(usage: &headless::Usage) -> serde_json::Value {
 
 /// Appends a worker, fix-round or reviewer run that `started` then to the task's `runs` (issue
 /// 419), with the model its harness reported, or `unknown`.
+///
+/// `used` is the model lathe gave the run, and where it came from, for the task's `models` (issue
+/// 39). Only here, once the harness returned a result, so a run that never launched changes
+/// nothing there. `None` for a run that is none of its jobs.
 fn record_run(
     prepared: &mut Prepared,
     role: SandboxRole,
     round: u32,
     result: &headless::HeadlessResult,
     started: Instant,
+    used: Option<record::ModelUse>,
 ) {
+    if let Some(used) = used {
+        let models = prepared.record.models.get_or_insert_default();
+        let job = match role {
+            SandboxRole::Worker => &mut models.worker,
+            SandboxRole::Fix => &mut models.fix,
+            SandboxRole::Reviewer => &mut models.reviewer,
+        };
+        *job = Some(used);
+    }
     prepared.record.runs.push(record::RunEntry {
         role,
         round,
@@ -3709,11 +3723,6 @@ pub(super) fn work(env: &TaskEnv, prepared: &mut Prepared) -> Result<Worked> {
         started_by(worker.harness.as_str(), worker.model.as_deref())
     ));
 
-    // A new task has it from its preparation; an older record gets it as its worker runs again.
-    let models = prepared.record.models.get_or_insert_default();
-    models
-        .worker
-        .get_or_insert_with(|| env.config.worker_model_use());
     let started = Instant::now();
     let opts = HeadlessOpts {
         model: worker.model.clone(),
@@ -3751,7 +3760,9 @@ pub(super) fn work(env: &TaskEnv, prepared: &mut Prepared) -> Result<Worked> {
             duration_s: started.elapsed().as_secs(),
         });
     }
-    record_run(prepared, SandboxRole::Worker, 0, &result, started);
+    // A new task has the worker's model from its preparation; an older record gets it here.
+    let used = Some(env.config.worker_model_use());
+    record_run(prepared, SandboxRole::Worker, 0, &result, started, used);
     let mut status = result.status;
     prepared.record.finish(match &status {
         RunStatus::Completed => Status::Completed,
@@ -5288,11 +5299,11 @@ fn fix_as(env: &TaskEnv, prepared: &mut Prepared, merge: bool) -> Result<()> {
         )
     });
     // A merge of the base is no fix round: it runs the worker's model and records none.
-    let model = if merge {
-        worker.model.clone()
+    let (model, used) = if merge {
+        (worker.model.clone(), None)
     } else {
-        prepared.record.models.get_or_insert_default().fix = Some(env.config.fix_model_use());
-        env.config.fix_model().model
+        let used = env.config.fix_model_use();
+        (env.config.fix_model().model, Some(used))
     };
     let clone = prepared.sandbox_clone();
     let run = |resume: Option<String>| {
@@ -5328,13 +5339,20 @@ fn fix_as(env: &TaskEnv, prepared: &mut Prepared, merge: bool) -> Result<()> {
             prepared.record.id
         ));
         // The resume that failed was a run too, and may have cost something (issue 419).
-        record_run(prepared, SandboxRole::Fix, round, result, started);
+        record_run(
+            prepared,
+            SandboxRole::Fix,
+            round,
+            result,
+            started,
+            used.clone(),
+        );
         started = Instant::now();
         ran = run(None);
         resumed = false;
     }
     if let Ok(result) = &ran {
-        record_run(prepared, SandboxRole::Fix, round, result, started);
+        record_run(prepared, SandboxRole::Fix, round, result, started, used);
         // Issue 430: `task finish` says on the issue how each fix round ran. A round run again
         // by `task resume` replaces its entry. A merge of the base is no fix round.
         if !merge {
@@ -6480,9 +6498,6 @@ fn run_review_agent(
         Some(tip) => Some((review_scope_base(prepared, &repo_git)?, tip)),
         None => None,
     };
-    // Only now that the reviewer runs: gates or a refusal above leave the last review's model.
-    prepared.record.models.get_or_insert_default().reviewer = Some(env.config.reviewer_model_use());
-    record::write(&prepared.meta, &prepared.record)?;
     let started = Instant::now();
     let workdir = reviewer_clone(prepared, clone);
     let result = headless::run(
@@ -6519,7 +6534,15 @@ fn run_review_agent(
             duration_s: started.elapsed().as_secs(),
         });
     }
-    record_run(prepared, SandboxRole::Reviewer, round, &result, started);
+    let used = Some(env.config.reviewer_model_use());
+    record_run(
+        prepared,
+        SandboxRole::Reviewer,
+        round,
+        &result,
+        started,
+        used,
+    );
     match &result.status {
         RunStatus::Completed => {}
         RunStatus::TimedOut => bail!(

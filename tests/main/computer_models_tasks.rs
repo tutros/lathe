@@ -15,7 +15,7 @@ use lathe::github::fake::FakeGitHub;
 use lathe::github::{Issue, PrInfo};
 use lathe::task::gates::FakeHostRunner;
 use lathe::task::record::{self, ModelFrom, ModelUse, Record, TaskModels};
-use sbxm::backend::{FakeBackend, Location};
+use sbxm::backend::{ExecOutput, FakeBackend, Location};
 
 use ModelFrom::{AgentDefault, ComputerJob, Flag, Repo};
 
@@ -146,6 +146,10 @@ fn run_issue(f: &Fixture, backend: &FakeBackend, location: Option<Location>, fla
 }
 
 fn resume(f: &Fixture, backend: &FakeBackend) {
+    try_resume(f, backend).unwrap();
+}
+
+fn try_resume(f: &Fixture, backend: &FakeBackend) -> anyhow::Result<()> {
     let opts = task_resume::Options {
         repo_root: f.env.tmp.path().join("target-repo"),
         target: task_resume::Target::Issue(41),
@@ -165,7 +169,6 @@ fn resume(f: &Fixture, backend: &FakeBackend) {
         &mut Vec::new(),
         &mut Vec::new(),
     )
-    .unwrap();
 }
 
 #[test]
@@ -274,6 +277,75 @@ fn an_empty_model_flags_hint_names_no_particular_fallback() {
     let hint = "omit the flag to use the next applicable default";
     assert!(err.contains(hint), "{err}");
     assert!(backend.log().is_empty(), "{:?}", backend.log());
+}
+
+/// Review M-4: a run that never launched used no model.
+#[test]
+fn a_fix_round_that_cannot_launch_records_no_model() {
+    let fix_table = |model: &str| format!("[models.fix]\nclaude = \"{model}\"\n");
+    // A first fix round.
+    let f = fixture_with(SANDBOX_AND_GATE);
+    drop(crate::common::task_fixture::worked_task(
+        &f,
+        &local(&f, "issue-41", &[ONE]),
+    ));
+    write_lathe_config(&f.env.config_dir(), &fix_table("first-fix"));
+    let failing = local(&f, "issue-41", &[ONE]).with_failing_exec_matching("first-fix");
+
+    run_review(&f, &failing, &review_options(&f)).unwrap_err();
+
+    assert_eq!(task(&f, "issue-41").models.unwrap().fix, None);
+
+    // A later one keeps the last round's.
+    let f = fixture_with(SANDBOX_AND_GATE);
+    write_lathe_config(&f.env.config_dir(), &fix_table("first-fix"));
+    let backend = local(&f, "issue-41", &[ONE; 5]);
+    run_issue(&f, &backend, None, Flags::default());
+    write_lathe_config(&f.env.config_dir(), &fix_table("second-fix"));
+    let failing = local(&f, "issue-41", &[ONE]).with_failing_exec_matching("second-fix");
+
+    try_resume(&f, &failing).unwrap_err();
+
+    let recorded = task(&f, "issue-41").models.unwrap();
+    assert_eq!(recorded.fix, used("first-fix", ComputerJob));
+}
+
+/// A run that fails or times out did use its model.
+#[test]
+fn a_fix_round_or_review_that_times_out_or_fails_records_its_model() {
+    for exit_code in [124, 1] {
+        for (job, agent) in [("fix", "claude"), ("reviewer", "codex")] {
+            let f = fixture_with(SANDBOX_AND_GATE);
+            drop(crate::common::task_fixture::worked_task(
+                &f,
+                &local(&f, "issue-41", &[ONE]),
+            ));
+            write_lathe_config(
+                &f.env.config_dir(),
+                &format!("[models.{job}]\n{agent} = \"used-model\"\n"),
+            );
+            let reviews = play_reviews(&f.env.base_dir(), "issue-41", vec![ONE.to_owned()]);
+            let ended = ExecOutput {
+                stdout: String::new(),
+                stderr: "no".into(),
+                exit_code: Some(exit_code),
+            };
+            let backend = FakeBackend::with_secrets(&["anthropic", "openai"])
+                .with_exec_output_matching("used-model", ended)
+                .with_exec_output_matching("claude", ok(CLAUDE_DONE))
+                .with_exec_output_matching("codex", ok(CODEX_DONE))
+                .with_exec_hook(reviews);
+
+            let _ = run_review(&f, &backend, &review_options(&f));
+
+            let recorded = task(&f, "issue-41").models.unwrap();
+            let got = match job {
+                "fix" => recorded.fix,
+                _ => recorded.reviewer,
+            };
+            assert_eq!(got, used("used-model", ComputerJob), "{job} {exit_code}");
+        }
+    }
 }
 
 #[test]
