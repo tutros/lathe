@@ -19,6 +19,7 @@ use super::task_start::resolve_repo;
 use crate::backend::SandboxBackend;
 use crate::disk;
 use crate::github::{GitHubBackend, Issue};
+use crate::settings::{Dirs, Job};
 use crate::task::ready::{self, Status, Verdict};
 use crate::task::ready_judge;
 
@@ -41,8 +42,8 @@ struct Report<'a> {
 
 /// What `--judge` adds (issue 726).
 pub struct Judge {
-    /// Where `config.toml` and its profiles are read.
-    pub config_dir: PathBuf,
+    /// Where `config.toml` and its profiles are read, and lathe's own for the judge's model.
+    pub config_dir: Dirs,
     /// The drive check and the sandbox slot, as for every command creating a sandbox.
     pub guard: disk::Guard,
     /// The model's time limit, enforced inside the sandbox.
@@ -113,6 +114,7 @@ pub fn run_judged(
     }
     // The judge runs in a local sandbox (decision 353).
     crate::config::GlobalConfig::load(&judge.config_dir)?.require_local()?;
+    let models = judge.config_dir.settings_if_any()?.models;
     let (repo, issue) = read_issue(opts, github)?;
     let ready = print_rules(opts, &repo, &issue, github, out)?;
     let inputs = ready_judge::gather(&repo, github, &issue)?;
@@ -123,6 +125,9 @@ pub fn run_judged(
         judge.time_limit,
         issue.number,
         &inputs,
+        models
+            .get(Job::Judge, ready_judge::HARNESS)
+            .map(|(model, _)| model),
         backend,
         warn,
     )?;

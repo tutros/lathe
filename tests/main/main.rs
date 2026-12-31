@@ -15,6 +15,7 @@ mod cloud_slot_status;
 mod computer_limits;
 mod computer_limits_tasks;
 mod computer_models;
+mod computer_models_judge;
 mod computer_models_tasks;
 mod config_file_name;
 mod decisions;

@@ -51,8 +51,8 @@ pub const PROFILE: &str = "ready-check";
 /// How long the model may take, enforced inside the sandbox (decision 114).
 pub const TIME_LIMIT: Duration = Duration::from_secs(600);
 
-/// The harness: Claude with its default model, as for workers.
-const HARNESS: Harness = Harness::Claude;
+/// The harness: Claude, with this computer's model for the judge (issue 39), else its default.
+pub const HARNESS: Harness = Harness::Claude;
 
 /// A parsed answer: each section's text, trimmed, its lines kept.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -250,12 +250,14 @@ pub struct Reply {
 /// removes it, also when the run fails: checks the drive and builds the kits before it takes a
 /// sandbox slot (decision 304), then writes the workspace, creates the sandbox and runs. An error
 /// when the sandbox can't be created, the run fails or times out, or the sandbox can't be removed.
+#[allow(clippy::too_many_arguments)]
 pub fn run(
     config_dir: &Path,
     guard: &disk::Guard,
     time_limit: Duration,
     number: u32,
     inputs: &Inputs,
+    model: Option<&str>,
     backend: &dyn SandboxBackend,
     warn: &mut dyn Write,
 ) -> Result<Reply> {
@@ -342,7 +344,7 @@ pub fn run(
                  Your final reply must be only the five sections it asks for."
             ),
             &HeadlessOpts {
-                model: None,
+                model: model.map(str::to_owned),
                 high_effort: false,
                 budget_usd: None,
                 is_git_repo: false,
@@ -362,7 +364,7 @@ pub fn run(
             answer: reply.answer,
             seconds: started.elapsed().as_secs(),
             cost_usd: reply.usage.cost_usd,
-            model: reply.model.or_else(|| HARNESS.model_or_default(None)),
+            model: reply.model.or_else(|| HARNESS.model_or_default(model)),
         })
     })();
 

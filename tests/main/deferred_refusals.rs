@@ -401,7 +401,7 @@ fn ready_judge_refuses_a_strict_profile_naming_752() {
         json: false,
     };
     let judge = task_ready_check::Judge {
-        config_dir: env.config_dir(),
+        config_dir: env.dirs().clone(),
         guard: sbxm::disk::Guard::default(),
         time_limit: std::time::Duration::from_secs(60),
         write_files: false,
