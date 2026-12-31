@@ -14,7 +14,9 @@ use crate::harness::Harness;
 use crate::run::config::{headless_harness, parse_duration};
 use crate::settings::{Dirs, Job, Models};
 pub(crate) use crate::shared::gates::DEFAULT_GATE_TIMEOUT;
-use crate::task::record::{DEFAULT_FIX_ROUNDS, Limit, LimitFrom, ModelFrom, ModelUse, TimeLimits};
+use crate::task::record::{
+    DEFAULT_FIX_ROUNDS, Limit, LimitFrom, ModelFrom, ModelUse, Record, TimeLimits,
+};
 use crate::task::risk::{self, Level, PathRule};
 use crate::task::shape::{self, Shape};
 pub use crate::template::Warm;
@@ -390,6 +392,34 @@ impl TaskConfig {
         self.resolve_models();
     }
 
+    /// The worker of a task that has one is the one it recorded, whatever the files or a flag say
+    /// now: its harness, its model and where that came from.
+    pub fn keep_recorded_worker(&mut self, record: &Record) {
+        let Some(worker) = &record.worker else {
+            return;
+        };
+        if let Ok(harness) = <Harness as clap::ValueEnum>::from_str(&worker.harness, true) {
+            self.set_worker_harness(harness);
+        }
+        let recorded = record.models.as_ref().and_then(|m| m.worker.as_ref());
+        let from = match recorded {
+            Some(used) => used.from,
+            // A task from before its models were recorded, when a computer set none.
+            None if worker.model == self.worker.harness.model_or_default(None) => {
+                ModelFrom::AgentDefault
+            }
+            None => match &self.model_sources.worker {
+                Some(repo) if repo.model == worker.model => repo.from,
+                _ => ModelFrom::Flag,
+            },
+        };
+        self.model_sources.worker = Some(ModelUse {
+            model: worker.model.clone(),
+            from,
+        });
+        self.resolve_models();
+    }
+
     fn resolve_models(&mut self) {
         self.worker.model = self.worker_model().model;
         self.reviewer.model = self.reviewer_model().model;
@@ -419,10 +449,15 @@ impl TaskConfig {
         with_default(self.reviewer_model(), self.reviewer.harness)
     }
 
+    /// The fix rounds' model, as `task.json` records it.
+    pub fn fix_model_use(&self) -> ModelUse {
+        with_default(self.fix_model(), self.worker.harness)
+    }
+
     /// The fix rounds' model: the worker's when a flag or the repo named it, else this computer's
     /// for fix rounds, else the worker's.
-    pub fn fix_model_use(&self) -> ModelUse {
-        let worker = self.worker_model_use();
+    pub fn fix_model(&self) -> ModelUse {
+        let worker = self.worker_model();
         if matches!(worker.from, ModelFrom::Flag | ModelFrom::Repo) {
             return worker;
         }

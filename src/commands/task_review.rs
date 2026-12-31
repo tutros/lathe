@@ -278,12 +278,7 @@ fn run_issue(
     // the file read now can say something else. The fix round runs that harness in that sandbox,
     // and the default reviewer must differ from it (decision 148).
     let mut config = config.clone();
-    if let Some(worker) = &prepared.record.worker {
-        if let Ok(harness) = <Harness as clap::ValueEnum>::from_str(&worker.harness, true) {
-            config.set_worker_harness(harness);
-        }
-        config.worker.model.clone_from(&worker.model);
-    }
+    config.keep_recorded_worker(&prepared.record);
     let config = &config;
     // Before the slot (decision 304(2)): waiting cannot make a deferred feature usable.
     pipeline::check_can_review(&prepared.record, probe)?;
@@ -509,12 +504,7 @@ fn run_spec(
     // As `run_issue`: where the task was started, and the worker it recorded.
     let location = prepared.record.location;
     let mut config = config.clone();
-    if let Some(worker) = &prepared.record.worker {
-        if let Ok(harness) = <Harness as clap::ValueEnum>::from_str(&worker.harness, true) {
-            config.set_worker_harness(harness);
-        }
-        config.worker.model.clone_from(&worker.model);
-    }
+    config.keep_recorded_worker(&prepared.record);
     let config = &config;
     pipeline::check_can_review(&prepared.record, probe)?;
     // Before `sbx` is asked which sandboxes exist: a cloud-only PC reviews no local task.

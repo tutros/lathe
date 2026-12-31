@@ -447,6 +447,16 @@ pub struct ModelUse {
     pub from: ModelFrom,
 }
 
+/// The models a task used (issue 39): for each job, that of its latest run.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TaskModels {
+    pub worker: Option<ModelUse>,
+    /// `None` until a fix round runs.
+    pub fix: Option<ModelUse>,
+    /// `None` until a review runs.
+    pub reviewer: Option<ModelUse>,
+}
+
 /// One time limit a task uses.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Limit {
@@ -543,6 +553,9 @@ pub struct Record {
     /// (decision 1003). Absent in older records.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub limits: Option<TimeLimits>,
+    /// Absent in older records.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub models: Option<TaskModels>,
     /// Set when the task ends `ready` with something left unresolved (spec §5.1).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub stopped: Option<Stopped>,
@@ -812,6 +825,7 @@ impl Record {
             round: 0,
             fix_rounds: DEFAULT_FIX_ROUNDS,
             limits: None,
+            models: None,
             stopped: None,
             last_reviewed_commit: None,
             review: None,

@@ -1739,6 +1739,7 @@ fn prepare_source_with(
         task.checkout = Some(ctx.config.repo_root.to_string_lossy().into_owned());
         task.fix_rounds = ctx.config.fix_rounds;
         task.limits = Some(ctx.config.limits());
+        task.models.get_or_insert_default().worker = Some(ctx.config.worker_model_use());
         task.location = location;
         task.worker = Some(Agent {
             harness: worker.harness.as_str().to_owned(),
@@ -5281,6 +5282,8 @@ fn fix_as(env: &TaskEnv, prepared: &mut Prepared, merge: bool) -> Result<()> {
             prepared.record.round.saturating_add(1)
         )
     });
+    prepared.record.models.get_or_insert_default().fix = Some(env.config.fix_model_use());
+    let model = env.config.fix_model().model;
     let clone = prepared.sandbox_clone();
     let run = |resume: Option<String>| {
         headless::run(
@@ -5290,7 +5293,7 @@ fn fix_as(env: &TaskEnv, prepared: &mut Prepared, merge: bool) -> Result<()> {
             worker.harness,
             FIX_PROMPT,
             &HeadlessOpts {
-                model: worker.model.clone(),
+                model: model.clone(),
                 high_effort: false,
                 budget_usd: None,
                 is_git_repo: true,
@@ -6045,9 +6048,14 @@ fn open_review_workspace(
     // The record goes first: the create takes minutes, and a kill during it must leave the name
     // that `task rm` needs to find the sandbox.
     prepared.record.reviewer = Some(reviewer_agent(env, sandbox, slashes(clone), &plan));
+    record_reviewer_model(env, &mut prepared.record);
     record::write(&prepared.meta, &prepared.record)?;
     plan.create(env.backend, sandbox, reviewer.harness, clone, &log)?;
     Ok(warnings)
+}
+
+fn record_reviewer_model(env: &TaskEnv, record: &mut Record) {
+    record.models.get_or_insert_default().reviewer = Some(env.config.reviewer_model_use());
 }
 
 /// The reviewer's record entry. Its sandbox is rebuilt from the current config every round and is
@@ -6178,6 +6186,7 @@ fn open_cloud_review(
     // The record goes first, as for a local reviewer; the clone's path is known once the sandbox
     // answers `printenv HOME`.
     prepared.record.reviewer = Some(reviewer_agent(env, sandbox, String::new(), &plan));
+    record_reviewer_model(env, &mut prepared.record);
     record::write(&prepared.meta, &prepared.record)?;
     create_cloud_sandbox(env, prepared, &plan, sandbox, SandboxRole::Reviewer, ttl)?;
 
