@@ -3709,6 +3709,11 @@ pub(super) fn work(env: &TaskEnv, prepared: &mut Prepared) -> Result<Worked> {
         started_by(worker.harness.as_str(), worker.model.as_deref())
     ));
 
+    // A new task has it from its preparation; an older record gets it as its worker runs again.
+    let models = prepared.record.models.get_or_insert_default();
+    models
+        .worker
+        .get_or_insert_with(|| env.config.worker_model_use());
     let started = Instant::now();
     let opts = HeadlessOpts {
         model: worker.model.clone(),

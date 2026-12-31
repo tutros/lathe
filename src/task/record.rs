@@ -447,7 +447,8 @@ pub struct ModelUse {
     pub from: ModelFrom,
 }
 
-/// The models a task used (issue 39): for each job, that of its latest run.
+/// The models a task used (issue 39): for each job, that of its latest run. The worker's is
+/// written when the task is prepared, as every later command keeps it.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct TaskModels {
     pub worker: Option<ModelUse>,

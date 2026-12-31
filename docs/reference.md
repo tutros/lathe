@@ -151,10 +151,12 @@ the file.
 
 A later command of a task (`task resume`, `task review`) keeps the model its worker used and where that came from, so
 a flag given at the start still covers the fix rounds; the fix rounds' and the reviewer's models are read again.
-`task.json` records, in `models`, the model of the latest run of each job and where it came from
+`task.json` records, in `models`, the model of the latest run of each job (the worker's from the moment the task is
+prepared) and where it came from
 (`{"worker": {"model": "model-x", "from": "computer-agent"}, "fix": null, ...}`, with `from` one of `flag`, `repo`,
 `computer-job`, `computer-agent`, `agent-default`); `model` is `null` when none was named and `lathe` knows no default
-of the agent's. An older record has none, and a resume of it takes a named worker model as the repo's or a flag's.
+of the agent's. An older record has none until a job runs again, and a resume of it takes a named worker model as the repo's or a
+flag's.
 
 A `lathe` command that reads sbxm's config needs both files and stops at once, before it writes or creates anything,
 when either is missing or invalid. `config init`, `task init`, `task states`, `run init`, `task real-check`,
