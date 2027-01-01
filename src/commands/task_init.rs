@@ -18,7 +18,7 @@ const STARTER: &str = r##"# How `lathe task` works on this repo: a worker agent 
 
 [worker]
 harness = "claude"             # claude | codex | antigravity
-# model = "claude-opus-5-5"    # the harness's default when absent
+# model = "claude-opus-5-5"    # absent: this computer's, else the harness's default
 # time_limit = "2h"
 # fix_rounds = 3                # the round budget; 0 stops at the first must-fix finding or gate failure
 

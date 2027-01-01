@@ -4,6 +4,7 @@
 //! comment. Nothing is posted unless the review is valid.
 
 use crate::common;
+use crate::common::write_lathe_config;
 
 use std::fs;
 
@@ -16,7 +17,7 @@ use lathe::github::fake::{FakeGitHub, GhCall};
 use lathe::github::{PrInfo, PrState};
 use lathe::task::gates::FakeHostRunner;
 use lathe::task::pipeline::{self, PrReview, Prepared};
-use lathe::task::record::{self, Stage, Status};
+use lathe::task::record::{self, ModelFrom, ModelUse, Stage, Status};
 use lathe::task::review;
 use sbxm::backend::{ExecOutput, FakeBackend};
 
@@ -447,6 +448,155 @@ fn failing_gates_stop_the_review_nothing_is_posted_and_everything_is_removed() {
         fs::read_to_string(meta(&f).join("gates.log"))
             .unwrap()
             .contains("cargo test")
+    );
+}
+
+/// Issue 39, review M-2: `models` names a reviewer's model only once that reviewer runs.
+#[test]
+fn a_review_stopped_by_its_gates_records_no_reviewer_model() {
+    let mut f = config("");
+    let github = github();
+    let use_model = |f: &mut Fixture, model: &str| {
+        write_lathe_config(
+            &f.env.config_dir(),
+            &format!("[models.reviewer]\ncodex = \"{model}\"\n"),
+        );
+        f.config.merge_computer_config(f.env.dirs()).unwrap();
+    };
+    let red = || {
+        FakeBackend::with_secrets(&["anthropic", "openai"]).with_exec_output_matching(
+            "cargo test",
+            ExecOutput {
+                stdout: String::new(),
+                stderr: "red\n".into(),
+                exit_code: Some(101),
+            },
+        )
+    };
+    let reviewer_model = |f: &Fixture| saved(f).models.and_then(|m| m.reviewer);
+    use_model(&mut f, "reviewer-x");
+    let green = backend(&f, &[CLEAN]);
+    let mut prepared = prepared(&f, &green, &github);
+    let host = FakeHostRunner::default();
+
+    let first = red();
+    review_it(&f, &first, &github, &host, &mut prepared).unwrap();
+    assert_eq!(count(&first, "codex"), 0, "the reviewer never ran");
+    assert_eq!(reviewer_model(&f), None);
+
+    review_it(&f, &green, &github, &host, &mut prepared).unwrap();
+    let ran = Some(ModelUse {
+        model: Some("reviewer-x".into()),
+        from: ModelFrom::ComputerJob,
+    });
+    assert_eq!(reviewer_model(&f), ran);
+
+    add_pr_head(&f, 7);
+    use_model(&mut f, "reviewer-y");
+    let later = red();
+    review_it(&f, &later, &github, &host, &mut prepared).unwrap();
+    assert_eq!(count(&later, "codex"), 0, "the reviewer never ran");
+    assert_eq!(reviewer_model(&f), ran);
+}
+
+/// Issue 39, review M-4: a reviewer that could not be launched used no model.
+#[test]
+fn a_reviewer_that_cannot_launch_records_no_model() {
+    let mut f = config("");
+    let github = github();
+    let use_model = |f: &mut Fixture, model: &str| {
+        write_lathe_config(
+            &f.env.config_dir(),
+            &format!("[models.reviewer]\ncodex = \"{model}\"\n"),
+        );
+        f.config.merge_computer_config(f.env.dirs()).unwrap();
+    };
+    let reviewer_model = |f: &Fixture| saved(f).models.and_then(|m| m.reviewer);
+    let host = FakeHostRunner::default();
+    use_model(&mut f, "first-model");
+    let green = backend(&f, &[CLEAN]);
+    let mut prepared = prepared(&f, &green, &github);
+
+    let failing = backend(&f, &[CLEAN]).with_failing_exec_matching("first-model");
+    review_it(&f, &failing, &github, &host, &mut prepared).unwrap_err();
+    assert_eq!(reviewer_model(&f), None);
+
+    review_it_forced(&f, &green, &github, &host, &mut prepared, true).unwrap();
+    let ran = Some(ModelUse {
+        model: Some("first-model".into()),
+        from: ModelFrom::ComputerJob,
+    });
+    assert_eq!(reviewer_model(&f), ran);
+
+    add_pr_head(&f, 7);
+    use_model(&mut f, "second-model");
+    let failing = backend(&f, &[CLEAN]).with_failing_exec_matching("second-model");
+    review_it(&f, &failing, &github, &host, &mut prepared).unwrap_err();
+    assert_eq!(reviewer_model(&f), ran);
+}
+
+/// Issue 39, review M-5: a review that ran keeps its model when its transcript can't be saved.
+#[test]
+fn a_reviewers_model_is_saved_when_its_transcript_cannot_be() {
+    let mut f = config("");
+    write_lathe_config(
+        &f.env.config_dir(),
+        "[models.reviewer]\ncodex = \"reviewer-x\"\n",
+    );
+    f.config.merge_computer_config(f.env.dirs()).unwrap();
+    let github = github();
+    let backend = backend(&f, &[CLEAN]);
+    let mut prepared = prepared(&f, &backend, &github);
+    // A folder where the file goes can't be written, on any system.
+    let transcript = meta(&f).join("transcripts").join("review-1.jsonl");
+    fs::create_dir_all(&transcript).unwrap();
+    let host = FakeHostRunner::default();
+
+    let err = review_it(&f, &backend, &github, &host, &mut prepared).unwrap_err();
+
+    assert_eq!(count(&backend, "codex"), 1, "the reviewer ran");
+    assert!(err.is::<std::io::Error>(), "{err:#}");
+    let used = ModelUse {
+        model: Some("reviewer-x".into()),
+        from: ModelFrom::ComputerJob,
+    };
+    assert_eq!(saved(&f).models.and_then(|m| m.reviewer), Some(used));
+}
+
+/// Issue 39, review M-6: the cleanup removes the reviewer's clone, the only other copy of what
+/// it found, so the review is saved before a record that can't be.
+#[test]
+fn a_completed_review_is_kept_and_not_posted_when_the_record_cannot_be_saved() {
+    let f = config("");
+    let github = github();
+    let tmp = meta(&f).join("task.json.tmp");
+    let reviews = play_reviews(&f.env.base_dir(), "pr-7", vec![CLEAN.to_owned()]);
+    let backend = FakeBackend::with_secrets(&["anthropic", "openai"])
+        .with_exec_output_matching("codex", ok(CODEX_DONE))
+        .with_exec_hook(move |sandbox, spec| {
+            reviews(sandbox, spec);
+            if spec.argv[0] == "timeout" && spec.argv.iter().any(|a| a == "codex") {
+                fs::create_dir(&tmp).unwrap();
+            }
+        });
+    let mut prepared = prepared(&f, &backend, &github);
+    let host = FakeHostRunner::default();
+
+    let err = review_it(&f, &backend, &github, &host, &mut prepared).unwrap_err();
+
+    let err = format!("{err:#}");
+    assert!(err.contains("task.json.tmp"), "{err}");
+    let review = fs::read_to_string(meta(&f).join("review-1.md")).unwrap();
+    assert!(review.contains("Nothing found."), "{review}");
+    assert!(meta(&f).join("transcripts/review-1.jsonl").is_file());
+    assert!(!prepared.workspace.with_file_name("pr-7-review").exists());
+    assert!(
+        !github
+            .calls()
+            .iter()
+            .any(|c| matches!(c, GhCall::PrComment(..) | GhCall::CommitStatus(..))),
+        "{:?}",
+        github.calls()
     );
 }
 

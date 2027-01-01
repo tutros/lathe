@@ -1093,7 +1093,7 @@ pub fn run(command: FactoryCommand, matches: &clap::ArgMatches) -> anyhow::Resul
                 let code = commands::task_ready_check::run_judged(
                     &opts,
                     &commands::task_ready_check::Judge {
-                        config_dir: config::config_dir()?,
+                        config_dir: dirs()?,
                         guard: crate::disk::Guard::real(false),
                         time_limit: crate::task::ready_judge::TIME_LIMIT,
                         write_files,

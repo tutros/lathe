@@ -21,7 +21,8 @@ with only warns) and a running Docker Desktop, which builds sbxm's kits on your 
    `[notify]` and `specs_dir` go there, not in sbxm's file. So do this computer's default time limits (`[worker]
    time_limit`, `[reviewer] time_limit`, `[gates] timeout`, each from `1m` to `12h`): each applies where neither a flag
    nor the repo's `lathe.toml` sets the limit, else the built-in 2h, 45m and 20m per gate command (see
-   [*Time limits*](reference.md#time-limits)). Then `lathe doctor`. [*lathe's `config.toml`* in the reference](reference.md#lathes-configtoml) has
+   [*Time limits*](reference.md#time-limits)). Its default models go there too (`[models]`; see [*Default
+   models*](reference.md#default-models)). Then `lathe doctor`. [*lathe's `config.toml`* in the reference](reference.md#lathes-configtoml) has
    the old and new place of each key.
 5. Store the provider secrets in `sbx` (`sbx secret ls`): `anthropic` for Claude, `openai` for Codex (also the default
    reviewer for a Claude worker), `google` for Antigravity. For `lathe task`, run `gh auth setup-git` once.

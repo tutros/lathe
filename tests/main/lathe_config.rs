@@ -227,6 +227,8 @@ fn config_init_writes_a_file_that_loads_as_written_and_with_every_key() {
         "anthropic = ",
         "[notify]",
         "toasts = ",
+        "[models]",
+        "[models.reviewer]",
     ] {
         assert!(all.lines().any(|l| l.starts_with(line)), "{line}: {all}");
     }

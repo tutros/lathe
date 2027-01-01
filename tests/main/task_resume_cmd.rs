@@ -7,7 +7,7 @@ use common::task_fixture::{
 };
 use lathe::commands::task_resume::{Options, Target, run};
 use lathe::task::gates::FakeHostRunner;
-use lathe::task::record::{self, ProcessProbe, Stage, Status};
+use lathe::task::record::{self, ModelFrom, ModelUse, ProcessProbe, Stage, Status};
 use sbxm::backend::FakeBackend;
 
 fn config() -> Fixture {
@@ -135,6 +135,90 @@ fn a_failed_worker_is_resumed_and_the_output_says_from_where_and_how_it_ended() 
         "{}",
         out.out
     );
+}
+
+/// Issue 39, review M-3: a record from before `models` gets the worker's when the worker runs
+/// again.
+#[test]
+fn a_worker_run_again_records_its_model_in_an_older_record() {
+    for (table, model, from) in [
+        ("", None, ModelFrom::AgentDefault),
+        ("model = \"repo-w\"\n", Some("repo-w"), ModelFrom::Repo),
+    ] {
+        let f = fixture_with(&format!(
+            "[sandbox]\nprofile = \"default\"\n\n[worker]\n{table}\n\
+             [gates]\nsandbox = [\"cargo test\"]\n\n[reviewer]\nharness = \"codex\"\n"
+        ));
+        let mut prepared = worked_task(&f, &backend(&f, &[CLEAN]));
+        prepared.record.stage = Stage::Working;
+        prepared.record.status = Status::Failed;
+        prepared.record.models = None;
+        record::write(&prepared.meta, &prepared.record).unwrap();
+
+        go(&f, &options(&f, None), &backend(&f, &[CLEAN]), &Gone)
+            .result
+            .unwrap();
+
+        let saved = record::read(&prepared.meta.join("task.json")).unwrap();
+        let expected = ModelUse {
+            model: model.map(str::to_owned),
+            from,
+        };
+        assert_eq!(saved.models.unwrap().worker, Some(expected), "{table:?}");
+    }
+}
+
+/// Review M-4: a worker that could not be launched used no model.
+#[test]
+fn a_worker_that_cannot_launch_adds_no_model_to_an_older_record() {
+    let f = config();
+    let mut prepared = worked_task(&f, &backend(&f, &[CLEAN]));
+    prepared.record.stage = Stage::Working;
+    prepared.record.status = Status::Failed;
+    prepared.record.models = None;
+    record::write(&prepared.meta, &prepared.record).unwrap();
+    let failing = backend(&f, &[CLEAN]).with_failing_exec_matching("claude");
+
+    go(&f, &options(&f, None), &failing, &Gone)
+        .result
+        .unwrap_err();
+
+    let saved = record::read(&prepared.meta.join("task.json")).unwrap();
+    assert_eq!(saved.models.and_then(|m| m.worker), None);
+}
+
+/// Review M-5: a worker that ran keeps its model when its transcript can't be saved.
+#[test]
+fn an_older_records_worker_model_is_saved_when_its_transcript_cannot_be() {
+    let f = config();
+    let mut prepared = worked_task(&f, &backend(&f, &[CLEAN]));
+    prepared.record.stage = Stage::Working;
+    prepared.record.status = Status::Failed;
+    prepared.record.models = None;
+    record::write(&prepared.meta, &prepared.record).unwrap();
+    // A folder where the file goes can't be written, on any system.
+    let transcript = prepared.meta.join("transcripts").join("worker.jsonl");
+    std::fs::remove_file(&transcript).unwrap();
+    std::fs::create_dir(&transcript).unwrap();
+    let again = backend(&f, &[CLEAN]);
+
+    let err = go(&f, &options(&f, None), &again, &Gone)
+        .result
+        .unwrap_err();
+
+    let ran = again
+        .execs()
+        .iter()
+        .filter(|(_, spec)| spec.argv.iter().any(|a| a == "claude"))
+        .count();
+    assert_eq!(ran, 1, "the worker ran");
+    assert!(err.is::<std::io::Error>(), "{err:#}");
+    let saved = record::read(&prepared.meta.join("task.json")).unwrap();
+    let used = ModelUse {
+        model: None,
+        from: ModelFrom::AgentDefault,
+    };
+    assert_eq!(saved.models.and_then(|m| m.worker), Some(used));
 }
 
 #[test]

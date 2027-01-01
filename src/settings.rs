@@ -14,8 +14,10 @@ use anyhow::{Context, Result, bail};
 use serde::Deserialize;
 
 use crate::config;
+use crate::harness::Harness;
 use crate::run::config::parse_duration;
 use crate::slot::Provider;
+use crate::task::record::ModelFrom;
 
 /// The variable naming lathe's config folder.
 pub const DIR_ENV: &str = "LATHE_CONFIG_DIR";
@@ -63,14 +65,17 @@ impl Dirs {
         Settings::load(&self.lathe)
     }
 
-    /// This computer's default time limits and the file they are in. No `config.toml` sets none,
-    /// so a command that needs nothing else of it works without one (decision 1003).
-    pub fn limits(&self) -> Result<(Limits, PathBuf)> {
+    /// Lathe's settings for a command that needs only this computer's default time limits and
+    /// models: no `config.toml` sets none, so such a command works without one (decision 1003).
+    pub fn settings_if_any(&self) -> Result<Settings> {
         let path = self.lathe.join("config.toml");
         if !path.exists() {
-            return Ok((Limits::default(), path));
+            return Ok(Settings {
+                path,
+                ..Settings::default()
+            });
         }
-        Ok((self.settings()?.limits, path))
+        self.settings()
     }
 }
 
@@ -200,6 +205,132 @@ const REPO_KEYS: [(&str, &[&str]); 3] = [
     ("gates", &["sandbox", "host"]),
 ];
 
+/// A job whose model this computer can set (issue 39).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Job {
+    Worker,
+    /// The worker's fix rounds.
+    Fix,
+    Reviewer,
+    /// The model call of `task ready-check --judge`.
+    Judge,
+}
+
+/// The jobs, by their key in `[models]`.
+const JOBS: [(&str, Job); 4] = [
+    ("worker", Job::Worker),
+    ("fix", Job::Fix),
+    ("reviewer", Job::Reviewer),
+    ("judge", Job::Judge),
+];
+
+/// The agents a model can be set for: those `lathe.toml` can name.
+const AGENTS: [Harness; 3] = [Harness::Claude, Harness::Codex, Harness::Antigravity];
+
+/// This computer's default models (issue 39): `[models]` holds one per agent, and
+/// `[models.<job>]` one per agent for that job alone.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Models(Vec<(Option<Job>, Harness, String)>);
+
+impl Models {
+    /// The model of `harness` for `job`: the job's own, else the agent's. Never another agent's.
+    pub fn get(&self, job: Job, harness: Harness) -> Option<(&str, ModelFrom)> {
+        self.for_job(job, harness)
+            .map(|model| (model, ModelFrom::ComputerJob))
+            .or_else(|| {
+                self.entry(None, harness)
+                    .map(|model| (model, ModelFrom::ComputerAgent))
+            })
+    }
+
+    /// The model set for `job` itself.
+    pub fn for_job(&self, job: Job, harness: Harness) -> Option<&str> {
+        self.entry(Some(job), harness)
+    }
+
+    fn entry(&self, job: Option<Job>, harness: Harness) -> Option<&str> {
+        self.0
+            .iter()
+            .find(|(j, h, _)| *j == job && *h == harness)
+            .map(|(_, _, model)| model.as_str())
+    }
+
+    /// `[models]` as written in the file at `path`.
+    fn parse(value: Option<&toml::Value>, path: &Path) -> Result<Self> {
+        let mut models = Models::default();
+        let Some(value) = value else {
+            return Ok(models);
+        };
+        for (name, value) in model_table("models", value, path)? {
+            // A quoted key can hold a line break: keep the message on one line.
+            let key = format!("models.{}", name.escape_debug());
+            match JOBS.iter().find(|(job, _)| job == name) {
+                Some(&(_, job)) => {
+                    for (name, value) in model_table(&key, value, path)? {
+                        let key = format!("{key}.{}", name.escape_debug());
+                        let harness = agent(name).with_context(|| {
+                            format!(
+                                "{key} in {} isn't an agent; use claude, codex or antigravity",
+                                path.display()
+                            )
+                        })?;
+                        models.add(Some(job), harness, &key, value, path)?;
+                    }
+                }
+                None => {
+                    let harness = agent(name).with_context(|| {
+                        format!(
+                            "{key} in {} isn't an agent or a job; use claude, codex or \
+                             antigravity, or a [models.worker], [models.fix], \
+                             [models.reviewer] or [models.judge] table",
+                            path.display()
+                        )
+                    })?;
+                    models.add(None, harness, &key, value, path)?;
+                }
+            }
+        }
+        Ok(models)
+    }
+
+    fn add(
+        &mut self,
+        job: Option<Job>,
+        harness: Harness,
+        key: &str,
+        value: &toml::Value,
+        path: &Path,
+    ) -> Result<()> {
+        let Some(model) = value.as_str() else {
+            bail!(
+                "{key} in {} isn't a model name; write it in quotes, or delete it",
+                path.display()
+            );
+        };
+        if model.trim().is_empty() {
+            bail!(
+                "{key} in {} is empty; name a model or delete the line to use the next applicable default",
+                path.display(),
+            );
+        }
+        self.0.push((job, harness, model.to_owned()));
+        Ok(())
+    }
+}
+
+fn agent(name: &str) -> Option<Harness> {
+    AGENTS.into_iter().find(|harness| harness.as_str() == name)
+}
+
+fn model_table<'a>(key: &str, value: &'a toml::Value, path: &Path) -> Result<&'a toml::Table> {
+    value.as_table().with_context(|| {
+        format!(
+            "{key} in {} isn't a table; write [{key}] with an agent's model below it, or delete it",
+            path.display()
+        )
+    })
+}
+
 /// The checks of the file's tables that the parse which follows can't make: a limit's section is
 /// a table (serde would read an array into its fields by position and drop the rest), and no
 /// setting of a repo's `lathe.toml` is here. A text these checks can't read is refused here, so
@@ -276,6 +407,11 @@ pub struct Settings {
     worker: RoleTable,
     reviewer: RoleTable,
     gates: GatesTable,
+    #[serde(rename = "models")]
+    models_table: Option<toml::Value>,
+    /// `[models]`, parsed and checked.
+    #[serde(skip)]
+    pub models: Models,
     /// The limits of `[worker]`, `[reviewer]` and `[gates]`, parsed and checked.
     #[serde(skip)]
     pub limits: Limits,
@@ -333,6 +469,7 @@ impl Settings {
             )?,
             gates: limit("gates.timeout", settings.gates.timeout.as_deref(), &path)?,
         };
+        settings.models = Models::parse(settings.models_table.as_ref(), &path)?;
         settings.path = path;
         Ok(settings)
     }
@@ -372,6 +509,18 @@ const STARTER: &str = r#"# lathe's settings. Every key is optional; sbxm's own s
 # The limit of each gate command.
 #[gates]
 #timeout = "20m"
+
+# Default models for this computer's tasks. A command-line flag and then the repo's lathe.toml win
+# over them; unset, each agent runs its own default. [models] names one per agent: claude, codex or
+# antigravity.
+#[models]
+#claude = "model-x"
+#codex = "model-y"
+
+# One per agent for a single job, which wins over [models]: worker, fix (the worker's fix rounds),
+# reviewer or judge (task ready-check --judge).
+#[models.reviewer]
+#claude = "model-z"
 "#;
 
 /// Writes the starter file in `dir`, creating the folder, and returns its path. Never overwrites.

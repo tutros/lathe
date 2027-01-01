@@ -21,7 +21,6 @@ use crate::backend::{Location, SandboxBackend};
 use crate::config::GlobalConfig;
 use crate::disk;
 use crate::github::GitHubBackend;
-use crate::harness::Harness;
 use crate::headless::RunStatus;
 use crate::slot;
 use crate::task::config;
@@ -128,7 +127,7 @@ fn run_unrecorded(
         Target::Pr(_) => None,
     };
     let mut config = config::load_for_task(&opts.repo_root, config_dir, named.as_deref())?;
-    config.merge_computer_limits(config_dir)?;
+    config.merge_computer_config(config_dir)?;
     let global = GlobalConfig::load(config_dir)?;
     let base_dir = global.base_dir.clone();
     let id = match &opts.target {
@@ -140,12 +139,7 @@ fn run_unrecorded(
     let mut prepared = Prepared::open_locked(&base_dir, &id, probe)?;
     // The worker is whoever the task recorded, as for `task review`: its sandbox and clone are
     // that harness's, and the default reviewer must differ from it (decision 148).
-    if let Some(worker) = &prepared.record.worker {
-        if let Ok(harness) = <Harness as clap::ValueEnum>::from_str(&worker.harness, true) {
-            config.set_worker_harness(harness);
-        }
-        config.worker.model.clone_from(&worker.model);
-    }
+    config.keep_recorded_worker(&prepared.record);
     for warning in &config.warnings {
         writeln!(warn, "warning: {warning}")?;
     }

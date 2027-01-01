@@ -121,7 +121,10 @@ fn ready_check_judge_against_real_sbx() {
             json: false,
         },
         &Judge {
-            config_dir: config_dir.path().to_owned(),
+            config_dir: lathe::settings::Dirs {
+                sbxm: config_dir.path().to_owned(),
+                lathe: config_dir.path().join("lathe"),
+            },
             guard: sbxm::disk::Guard::real(false),
             time_limit: lathe::task::ready_judge::TIME_LIMIT,
             write_files: true,

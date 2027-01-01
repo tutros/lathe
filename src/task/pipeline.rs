@@ -1739,6 +1739,7 @@ fn prepare_source_with(
         task.checkout = Some(ctx.config.repo_root.to_string_lossy().into_owned());
         task.fix_rounds = ctx.config.fix_rounds;
         task.limits = Some(ctx.config.limits());
+        task.models.get_or_insert_default().worker = Some(ctx.config.worker_model_use());
         task.location = location;
         task.worker = Some(Agent {
             harness: worker.harness.as_str().to_owned(),
@@ -3596,13 +3597,30 @@ fn usage_json(usage: &headless::Usage) -> serde_json::Value {
 
 /// Appends a worker, fix-round or reviewer run that `started` then to the task's `runs` (issue
 /// 419), with the model its harness reported, or `unknown`.
+///
+/// `used` is the model lathe gave the run, and where it came from, for the task's `models` (issue
+/// 39). Only here, once the harness returned a result, so a run that never launched changes
+/// nothing there. `None` for a run that is none of its jobs.
+///
+/// In memory only: a save that failed here would discard the run's output. Its caller saves
+/// `task.json` once that is collected, and on an error on the way too.
 fn record_run(
     prepared: &mut Prepared,
     role: SandboxRole,
     round: u32,
     result: &headless::HeadlessResult,
     started: Instant,
+    used: Option<record::ModelUse>,
 ) {
+    if let Some(used) = used {
+        let models = prepared.record.models.get_or_insert_default();
+        let job = match role {
+            SandboxRole::Worker => &mut models.worker,
+            SandboxRole::Fix => &mut models.fix,
+            SandboxRole::Reviewer => &mut models.reviewer,
+        };
+        *job = Some(used);
+    }
     prepared.record.runs.push(record::RunEntry {
         role,
         round,
@@ -3611,6 +3629,19 @@ fn record_run(
         usage: usage_json(&result.usage),
         duration_s: started.elapsed().as_secs(),
     });
+}
+
+/// Saves a worker's or fix round's `transcript` as `name`; when it can't be, saves the record
+/// that has the run before returning why.
+fn save_transcript(prepared: &Prepared, name: &str, transcript: &str) -> Result<()> {
+    let folder = prepared.meta.join("transcripts");
+    let saved = fs::create_dir_all(&folder).and_then(|()| fs::write(folder.join(name), transcript));
+    let Err(e) = saved else { return Ok(()) };
+    let e = anyhow::Error::from(e);
+    Err(match record::write(&prepared.meta, &prepared.record) {
+        Ok(()) => e,
+        Err(unsaved) => e.context(format!("{unsaved:#}")),
+    })
 }
 
 fn run_label(status: &RunStatus) -> String {
@@ -3732,10 +3763,11 @@ pub(super) fn work(env: &TaskEnv, prepared: &mut Prepared) -> Result<Worked> {
             return Err(e.context(format!("cannot run the worker in {sandbox}")));
         }
     };
+    // A new task has the worker's model from its preparation; an older record gets it here.
+    let used = Some(env.config.worker_model_use());
+    record_run(prepared, SandboxRole::Worker, 0, &result, started, used);
 
-    let transcripts = prepared.meta.join("transcripts");
-    fs::create_dir_all(&transcripts)?;
-    fs::write(transcripts.join("worker.jsonl"), &result.transcript)?;
+    save_transcript(prepared, "worker.jsonl", &result.transcript)?;
     // While the sandbox is still there: it may be released or removed before a fix round.
     session::keep(env, prepared, &sandbox, result.session_id.as_deref())?;
     if let Some(agent) = prepared.record.worker.as_mut() {
@@ -3745,7 +3777,6 @@ pub(super) fn work(env: &TaskEnv, prepared: &mut Prepared) -> Result<Worked> {
             duration_s: started.elapsed().as_secs(),
         });
     }
-    record_run(prepared, SandboxRole::Worker, 0, &result, started);
     let mut status = result.status;
     prepared.record.finish(match &status {
         RunStatus::Completed => Status::Completed,
@@ -5281,6 +5312,13 @@ fn fix_as(env: &TaskEnv, prepared: &mut Prepared, merge: bool) -> Result<()> {
             prepared.record.round.saturating_add(1)
         )
     });
+    // A merge of the base is no fix round: it runs the worker's model and records none.
+    let (model, used) = if merge {
+        (worker.model.clone(), None)
+    } else {
+        let used = env.config.fix_model_use();
+        (env.config.fix_model().model, Some(used))
+    };
     let clone = prepared.sandbox_clone();
     let run = |resume: Option<String>| {
         headless::run(
@@ -5290,7 +5328,7 @@ fn fix_as(env: &TaskEnv, prepared: &mut Prepared, merge: bool) -> Result<()> {
             worker.harness,
             FIX_PROMPT,
             &HeadlessOpts {
-                model: worker.model.clone(),
+                model: model.clone(),
                 high_effort: false,
                 budget_usd: None,
                 is_git_repo: true,
@@ -5315,13 +5353,20 @@ fn fix_as(env: &TaskEnv, prepared: &mut Prepared, merge: bool) -> Result<()> {
             prepared.record.id
         ));
         // The resume that failed was a run too, and may have cost something (issue 419).
-        record_run(prepared, SandboxRole::Fix, round, result, started);
+        record_run(
+            prepared,
+            SandboxRole::Fix,
+            round,
+            result,
+            started,
+            used.clone(),
+        );
         started = Instant::now();
         ran = run(None);
         resumed = false;
     }
     if let Ok(result) = &ran {
-        record_run(prepared, SandboxRole::Fix, round, result, started);
+        record_run(prepared, SandboxRole::Fix, round, result, started, used);
         // Issue 430: `task finish` says on the issue how each fix round ran. A round run again
         // by `task resume` replaces its entry. A merge of the base is no fix round.
         if !merge {
@@ -5340,9 +5385,7 @@ fn fix_as(env: &TaskEnv, prepared: &mut Prepared, merge: bool) -> Result<()> {
             return Err(e.context(format!("cannot run the fix round in {sandbox}")));
         }
     };
-    let transcripts = prepared.meta.join("transcripts");
-    fs::create_dir_all(&transcripts)?;
-    fs::write(transcripts.join("fix.jsonl"), &result.transcript)?;
+    save_transcript(prepared, "fix.jsonl", &result.transcript)?;
     session::keep(env, prepared, &sandbox, result.session_id.as_deref())?;
     let mut status = result.status;
     prepared.record.finish(match &status {
@@ -6489,6 +6532,15 @@ fn run_review_agent(
     // The provider's quota is spent by now, whatever the run found.
     drop(review_slot);
     let result = result?;
+    let used = Some(env.config.reviewer_model_use());
+    record_run(
+        prepared,
+        SandboxRole::Reviewer,
+        round,
+        &result,
+        started,
+        used,
+    );
 
     let transcripts = prepared.meta.join("transcripts");
     fs::create_dir_all(&transcripts)?;
@@ -6503,7 +6555,6 @@ fn run_review_agent(
             duration_s: started.elapsed().as_secs(),
         });
     }
-    record_run(prepared, SandboxRole::Reviewer, round, &result, started);
     match &result.status {
         RunStatus::Completed => {}
         RunStatus::TimedOut => bail!(

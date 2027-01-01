@@ -239,7 +239,7 @@ fn the_judges_hint_to_write_the_files_line_names_the_executable() {
             json: false,
         },
         &Judge {
-            config_dir: env.config_dir(),
+            config_dir: env.dirs().clone(),
             guard: sbxm::disk::Guard::default(),
             time_limit: std::time::Duration::from_secs(60),
             write_files: true,

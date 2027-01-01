@@ -290,7 +290,7 @@ fn opts() -> task_ready_check::Options {
 
 fn judge(env: &Env, write_files: bool, yes: bool) -> Judge {
     Judge {
-        config_dir: env.config_dir(),
+        config_dir: env.dirs().clone(),
         guard: sbxm::disk::Guard::default(),
         time_limit: std::time::Duration::from_secs(60),
         write_files,

@@ -363,7 +363,7 @@ fn start(
     }
     if let Some(model) = &opts.worker_model {
         check_model_flag("--worker-model", model).map_err(|e| anyhow!(e))?;
-        config.worker.model = Some(model.clone());
+        config.set_worker_model_flag(model);
     }
     config.set_time_limit_flags(
         opts.time_limit.as_deref(),
@@ -855,7 +855,7 @@ pub(crate) fn resolve_spec_start(
     }
     if let Some(model) = &opts.worker_model {
         check_model_flag("--worker-model", model).map_err(|e| anyhow!(e))?;
-        config.worker.model = Some(model.clone());
+        config.set_worker_model_flag(model);
     }
     config.set_time_limit_flags(
         opts.time_limit.as_deref(),

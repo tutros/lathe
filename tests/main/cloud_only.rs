@@ -120,7 +120,7 @@ fn the_ready_check_judge_is_refused() {
             json: false,
         },
         &task_ready_check::Judge {
-            config_dir: env.config_dir(),
+            config_dir: env.dirs().clone(),
             guard: Default::default(),
             time_limit: std::time::Duration::from_secs(60),
             write_files: false,

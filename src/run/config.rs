@@ -666,7 +666,7 @@ pub(crate) fn headless_harness(at: &str, name: &str) -> std::result::Result<Harn
 pub(crate) fn check_model_flag(at: &str, model: &str) -> std::result::Result<(), String> {
     if model.trim().is_empty() {
         Err(format!(
-            "{at} is empty; name a model or omit the flag for the harness's default"
+            "{at} is empty; name a model or omit the flag to use the next applicable default"
         ))
     } else {
         Ok(())

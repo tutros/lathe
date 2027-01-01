@@ -12,9 +12,11 @@ use crate::backend::Location;
 use crate::config::resolve_inside;
 use crate::harness::Harness;
 use crate::run::config::{headless_harness, parse_duration};
-use crate::settings::Dirs;
+use crate::settings::{Dirs, Job, Models};
 pub(crate) use crate::shared::gates::DEFAULT_GATE_TIMEOUT;
-use crate::task::record::{DEFAULT_FIX_ROUNDS, Limit, LimitFrom, TimeLimits};
+use crate::task::record::{
+    DEFAULT_FIX_ROUNDS, Limit, LimitFrom, ModelFrom, ModelUse, Record, TimeLimits,
+};
 use crate::task::risk::{self, Level, PathRule};
 use crate::task::shape::{self, Shape};
 pub use crate::template::Warm;
@@ -85,6 +87,56 @@ pub struct TaskConfig {
     pub task_loop: Loop,
     /// Where each time limit came from (decision 1003).
     limit_sources: LimitSources,
+    /// What each role's `model` is worked out from (issue 39).
+    model_sources: ModelSources,
+}
+
+/// What the models of a [`TaskConfig`] are worked out from. A role's `model` is the named one,
+/// else this computer's for its job and harness, so it is worked out again when either changes.
+#[derive(Debug, Clone, Default)]
+struct ModelSources {
+    /// The worker's model and where it came from, once a flag, the repo or the task's record
+    /// settled it.
+    worker: Option<ModelUse>,
+    /// The reviewer's, from a flag or the repo.
+    reviewer: Option<ModelUse>,
+    /// This computer's models, once merged in.
+    computer: Models,
+}
+
+impl ModelSources {
+    fn named(model: Option<&String>, from: ModelFrom) -> Option<ModelUse> {
+        model.map(|model| ModelUse {
+            model: Some(model.clone()),
+            from,
+        })
+    }
+
+    /// The model `job` names to `harness`, `None` for the agent's own default, and where it came
+    /// from: `named` when something settled it, else this computer's.
+    fn resolve(&self, named: Option<&ModelUse>, job: Job, harness: Harness) -> ModelUse {
+        if let Some(named) = named {
+            return named.clone();
+        }
+        match self.computer.get(job, harness) {
+            Some((model, from)) => ModelUse {
+                model: Some(model.to_owned()),
+                from,
+            },
+            None => ModelUse {
+                model: None,
+                from: ModelFrom::AgentDefault,
+            },
+        }
+    }
+}
+
+/// `used` as `task.json` records it: with the agent's own default model named, if it has one.
+fn with_default(used: ModelUse, harness: Harness) -> ModelUse {
+    ModelUse {
+        model: harness.model_or_default(used.model.as_deref()),
+        ..used
+    }
 }
 
 /// Where the three time limits of a [`TaskConfig`] came from.
@@ -316,6 +368,7 @@ impl TaskConfig {
         if !self.reviewer_chosen {
             self.reviewer.harness = default_reviewer(harness);
         }
+        self.resolve_models();
         self.refresh_warning();
     }
 
@@ -323,7 +376,102 @@ impl TaskConfig {
     pub fn set_reviewer_harness(&mut self, harness: Harness) {
         self.reviewer.harness = harness;
         self.reviewer_chosen = true;
+        self.resolve_models();
         self.refresh_warning();
+    }
+
+    /// `--worker-model`, which wins over every file.
+    pub fn set_worker_model_flag(&mut self, model: &str) {
+        self.model_sources.worker = ModelSources::named(Some(&model.to_owned()), ModelFrom::Flag);
+        self.resolve_models();
+    }
+
+    /// `--reviewer-model`, which wins over every file.
+    pub fn set_reviewer_model_flag(&mut self, model: &str) {
+        self.model_sources.reviewer = ModelSources::named(Some(&model.to_owned()), ModelFrom::Flag);
+        self.resolve_models();
+    }
+
+    /// The worker of a task that has one is the one it recorded, whatever the files or a flag say
+    /// now: its harness, its model and where that came from.
+    pub fn keep_recorded_worker(&mut self, record: &Record) {
+        let Some(worker) = &record.worker else {
+            return;
+        };
+        if let Ok(harness) = <Harness as clap::ValueEnum>::from_str(&worker.harness, true) {
+            self.set_worker_harness(harness);
+        }
+        let recorded = record.models.as_ref().and_then(|m| m.worker.as_ref());
+        let from = match recorded {
+            Some(used) => used.from,
+            // A task from before its models were recorded, when a computer set none.
+            None if worker.model == self.worker.harness.model_or_default(None) => {
+                ModelFrom::AgentDefault
+            }
+            None => match &self.model_sources.worker {
+                Some(repo) if repo.model == worker.model => repo.from,
+                _ => ModelFrom::Flag,
+            },
+        };
+        self.model_sources.worker = Some(ModelUse {
+            model: worker.model.clone(),
+            from,
+        });
+        self.resolve_models();
+    }
+
+    fn resolve_models(&mut self) {
+        self.worker.model = self.worker_model().model;
+        self.reviewer.model = self.reviewer_model().model;
+    }
+
+    fn worker_model(&self) -> ModelUse {
+        let sources = &self.model_sources;
+        sources.resolve(sources.worker.as_ref(), Job::Worker, self.worker.harness)
+    }
+
+    fn reviewer_model(&self) -> ModelUse {
+        let sources = &self.model_sources;
+        sources.resolve(
+            sources.reviewer.as_ref(),
+            Job::Reviewer,
+            self.reviewer.harness,
+        )
+    }
+
+    /// The worker's model, as `task.json` records it.
+    pub fn worker_model_use(&self) -> ModelUse {
+        with_default(self.worker_model(), self.worker.harness)
+    }
+
+    /// The reviewer's model, as `task.json` records it.
+    pub fn reviewer_model_use(&self) -> ModelUse {
+        with_default(self.reviewer_model(), self.reviewer.harness)
+    }
+
+    /// The fix rounds' model, as `task.json` records it.
+    pub fn fix_model_use(&self) -> ModelUse {
+        with_default(self.fix_model(), self.worker.harness)
+    }
+
+    /// The fix rounds' model: the worker's when a flag or the repo named it, else this computer's
+    /// for fix rounds, else the worker's.
+    pub fn fix_model(&self) -> ModelUse {
+        let worker = self.worker_model();
+        if matches!(worker.from, ModelFrom::Flag | ModelFrom::Repo) {
+            return worker;
+        }
+        match self
+            .model_sources
+            .computer
+            .for_job(Job::Fix, self.worker.harness)
+        {
+            Some(model) => ModelUse {
+                model: Some(model.to_owned()),
+                from: ModelFrom::ComputerJob,
+            },
+            None => worker,
+        }
     }
 
     /// Exactly one same-harness warning while the two roles match, none otherwise.
@@ -335,17 +483,20 @@ impl TaskConfig {
         }
     }
 
-    /// [`Self::load`] with this computer's default time limits for what the repo leaves unset:
-    /// what every command that runs a task reads.
+    /// [`Self::load`] with this computer's default time limits and models for what the repo
+    /// leaves unset: what every command that runs a task reads.
     pub fn load_on(repo_root: &Path, dirs: &Dirs) -> Result<Self> {
         let mut config = Self::load(repo_root)?;
-        config.merge_computer_limits(dirs)?;
+        config.merge_computer_config(dirs)?;
         Ok(config)
     }
 
-    /// Takes this computer's limit wherever neither a flag nor the repo set one.
-    pub fn merge_computer_limits(&mut self, dirs: &Dirs) -> Result<()> {
-        let (limits, file) = dirs.limits()?;
+    /// Takes this computer's limit and model wherever neither a flag nor the repo set one.
+    pub fn merge_computer_config(&mut self, dirs: &Dirs) -> Result<()> {
+        let settings = dirs.settings_if_any()?;
+        let (limits, file) = (settings.limits, settings.path);
+        self.model_sources.computer = settings.models;
+        self.resolve_models();
         let sources = &mut self.limit_sources;
         for (limit, value, from) in [
             (
@@ -575,6 +726,11 @@ impl Validator<'_> {
             gates: LimitSources::of(raw.gates.timeout.is_some()),
             computer_file: None,
         };
+        let model_sources = ModelSources {
+            worker: ModelSources::named(raw.worker.model.as_ref(), ModelFrom::Repo),
+            reviewer: ModelSources::named(raw.reviewer.model.as_ref(), ModelFrom::Repo),
+            computer: Models::default(),
+        };
         let worker = self.role(
             "worker",
             worker_harness,
@@ -616,6 +772,7 @@ impl Validator<'_> {
             warm,
             task_loop,
             limit_sources,
+            model_sources,
         })
     }
 
@@ -686,8 +843,7 @@ impl Validator<'_> {
     ) -> Result<Role> {
         if model.as_deref().is_some_and(|m| m.trim().is_empty()) {
             return Err(self.err(format!(
-                "{table}.model is empty; name a model or remove the key for {}'s default",
-                harness.as_str()
+                "{table}.model is empty; name a model or remove the key to use the next applicable default",
             )));
         }
         Ok(Role {

@@ -1126,7 +1126,7 @@ pub fn run_list(
     // What every target would make, after the list's overrides, before the list's slot. A config
     // that can't be read is left to each target's own start, as above.
     if let Ok(mut config) = TaskConfig::load(&opts.repo_root) {
-        config.merge_computer_limits(config_dir)?;
+        config.merge_computer_config(config_dir)?;
         if let Some(harness) = opts.worker_harness {
             config.set_worker_harness(harness);
         }
